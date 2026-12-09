@@ -715,8 +715,6 @@ export class FlightDynamicsModel {
       }
 
       const maxTouchdownMps = spec.fighter?.maxTouchdownMps ?? 4.8;
-      const maxGLoad = spec.fighter?.maxGLoad ?? 6.5;
-      const minGLoad = spec.fighter?.minGLoad ?? -3.5;
 
       // A) Belly / gear-up landing
       if (bellyHit && spec.retractableGear && this.gearPosition < 0.65 && groundSpdKt > 18) {
@@ -753,12 +751,6 @@ export class FlightDynamicsModel {
             'overstress',
             'Překročení max. rychlosti (Vne)',
             `Rychlost ${Math.round(iasKt)} kt výrazně překročila konstrukční limit ${spec.speedsKt.vne} kt.`,
-          );
-        } else if (!this.onGround && (this.smoothGLoad > maxGLoad || this.smoothGLoad < minGLoad)) {
-          triggerCrash(
-            'overstress',
-            'Konstrukční přetížení draku',
-            `Přetížení ${this.smoothGLoad.toFixed(1)} G překročilo pevnost křídla.`,
           );
         }
       }

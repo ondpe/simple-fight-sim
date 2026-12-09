@@ -289,6 +289,12 @@ async function bootstrap(): Promise<void> {
   const flightPlan = new FlightPlanManager();
   const commandRadio = new CommandRadioSystem();
   const audio = new EngineAudio();
+  // G-LOC (Blackout / Redout) full-screen tunnel-vision overlay
+  const gLocOverlay = document.createElement('div');
+  gLocOverlay.style.cssText =
+    'position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;transition:opacity 60ms linear;';
+  document.body.appendChild(gLocOverlay);
+  let gLocLevel = 0; // +0..+1 positive-G blackout, -1..0 negative-G redout
   const instruments = new InstrumentPanel(instrumentsEl, currentSpec);
   const hud = new FlightHud(hudSvg);
 
@@ -1322,6 +1328,38 @@ async function bootstrap(): Promise<void> {
         currentSpec.engine.maxRpm,
         currentSpec.engine.type === 'jet',
       );
+    }
+
+    // Gradual G-LOC (Blackout / Redout) simulation instead of catastrophic over-G crash
+    if (fdm.crashed || fdm.onGround) {
+      gLocLevel = 0;
+    } else if (!paused) {
+      const g = telemetry.gLoad;
+      if (g > 5.5) {
+        gLocLevel = Math.min(1, gLocLevel + (g - 5.5) * 0.28 * rawDt);
+      } else if (g < -2.0) {
+        gLocLevel = Math.max(-1, gLocLevel + (g + 2.0) * 0.35 * rawDt);
+      } else {
+        // Recover consciousness smoothly once G is unloaded
+        if (gLocLevel > 0) gLocLevel = Math.max(0, gLocLevel - 0.55 * rawDt);
+        else if (gLocLevel < 0) gLocLevel = Math.min(0, gLocLevel + 0.55 * rawDt);
+      }
+      // If pilot loses consciousness (G-LOC > 0.85), gently relax stick pitch so G unloads naturally
+      if (Math.abs(gLocLevel) > 0.85) {
+        controls.stickPitch *= Math.max(0, 1 - rawDt * 2.5);
+      }
+    }
+    const absG = Math.abs(gLocLevel);
+    if (absG < 0.02) {
+      gLocOverlay.style.opacity = '0';
+    } else {
+      gLocOverlay.style.opacity = '1';
+      const rgb = gLocLevel >= 0 ? '0,0,0' : '165,12,12';
+      // Tunnel vision closes in from edges, reaching 100% solid blackout at absG >= 0.92
+      const innerAlpha = Math.max(0, Math.min(1, (absG - 0.45) / 0.47));
+      const outerAlpha = Math.min(1, absG * 1.25);
+      const innerStop = Math.max(0, Math.round((1 - absG) * 55));
+      gLocOverlay.style.background = `radial-gradient(circle, rgba(${rgb},${innerAlpha.toFixed(2)}) ${innerStop}%, rgba(${rgb},${outerAlpha.toFixed(2)}) 100%)`;
     }
 
     renderer.render(scene, camera);
