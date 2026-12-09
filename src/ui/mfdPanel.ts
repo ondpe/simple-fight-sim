@@ -40,7 +40,7 @@ export class F15MfdConsole {
     const rngMinus = document.createElement('button');
     rngMinus.className = 'mfd-btn';
     rngMinus.textContent = '−';
-    rngMinus.title = 'Zmenšit dosah radaru ([)';
+    rngMinus.title = 'Decrease radar range ([)';
     rngMinus.onclick = () => callbacks.onRadarRangeCycle(-1);
 
     this.rangeLabel = document.createElement('span');
@@ -50,13 +50,13 @@ export class F15MfdConsole {
     const rngPlus = document.createElement('button');
     rngPlus.className = 'mfd-btn';
     rngPlus.textContent = '+';
-    rngPlus.title = 'Zvětšit dosah radaru (])';
+    rngPlus.title = 'Increase radar range (])';
     rngPlus.onclick = () => callbacks.onRadarRangeCycle(1);
 
     this.modeBtn = document.createElement('button');
     this.modeBtn.className = 'mfd-btn mfd-btn-accent';
     this.modeBtn.textContent = 'A/G';
-    this.modeBtn.title = 'Přepnout režim NAV / A-A / A-G (V)';
+    this.modeBtn.title = 'Master Mode NAV / A-A / A-G (V)';
     this.modeBtn.onclick = () => callbacks.onModeCycle();
 
     leftHdr.append(rngMinus, this.rangeLabel, rngPlus, this.modeBtn);
@@ -93,7 +93,7 @@ export class F15MfdConsole {
     const prevBtn = document.createElement('button');
     prevBtn.className = 'mfd-btn';
     prevBtn.textContent = '◀';
-    prevBtn.title = 'Předchozí cíl (Shift+T)';
+    prevBtn.title = 'Previous target (Shift+T)';
     prevBtn.onclick = () => callbacks.onTargetCycle(-1);
 
     const tgpTitle = document.createElement('span');
@@ -103,13 +103,13 @@ export class F15MfdConsole {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'mfd-btn';
     nextBtn.textContent = '▶';
-    nextBtn.title = 'Další cíl (T)';
+    nextBtn.title = 'Next target (T)';
     nextBtn.onclick = () => callbacks.onTargetCycle(1);
 
     const nearBtn = document.createElement('button');
     nearBtn.className = 'mfd-btn mfd-btn-accent';
     nearBtn.textContent = 'NEAR';
-    nearBtn.title = 'Nejbližší cíl';
+    nearBtn.title = 'Lock nearest target';
     nearBtn.onclick = () => callbacks.onTargetNearest();
 
     rightHdr.append(prevBtn, tgpTitle, nextBtn, nearBtn);

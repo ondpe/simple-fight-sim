@@ -488,6 +488,14 @@ async function bootstrap(): Promise<void> {
       loadout.ecmOn = !loadout.ecmOn;
       combatWorld.postMessage(loadout.ecmOn ? 'ECM JAMMER ACTIVE' : 'ECM STANDBY', 1.8);
     },
+    onGearToggle: (gearDown, blockedOnGround) => {
+      if (blockedOnGround) {
+        combatWorld.postMessage('WOW INTERLOCK — AIRBORNE TO RETRACT GEAR', 1.8);
+      } else {
+        combatWorld.postMessage(gearDown ? 'LANDING GEAR DOWN' : 'LANDING GEAR UP', 1.8);
+      }
+    },
+    isOnGround: () => fdm.onGround,
     onPointerLockChange: () => {},
     isAutopilotEngaged: () => autopilot.state.engaged,
   });

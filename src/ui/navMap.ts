@@ -882,9 +882,6 @@ export class NavMapPanel {
       addItem('➕ Add Waypoint Here', suggested ?? 'Flight plan point', () => {
         this.callbacks.onAddWaypoint(clampedX, clampedZ, suggested, 'waypoint');
       });
-      addItem('✈ Teleport Here (Airborne)', null, () => {
-        this.callbacks.onTeleportAir(clampedX, clampedZ);
-      });
     }
 
     if (nearby.length > 0) {
@@ -905,10 +902,6 @@ export class NavMapPanel {
           this.callbacks.onSetDestinationThreshold(hit.airport, hit.runway, hit.end);
         });
       }
-
-      addItem(`🛬 Final 5 NM: RWY ${best.end.ident}`, '3° glideslope', () => {
-        this.callbacks.onTeleportFinal(best.airport, best.runway, best.end);
-      });
     }
 
     if (!this.ctxMenu.childElementCount) return;

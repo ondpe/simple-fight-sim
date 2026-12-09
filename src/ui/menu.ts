@@ -44,14 +44,12 @@ const ICO_ILS = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15
 const ICO_MAP = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`;
 const ICO_WX = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
 const ICO_HUD = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>`;
-const ICO_YAW = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
 const ICO_MOBILE = `<svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>`;
 const ICO_VOL_ON = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
 const ICO_VOL_OFF = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
 const ICO_RESET = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
 const ICO_HELP = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 const ICO_CLOSE = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
-const ICO_LIVE = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
 
 function normalizeSearch(s: string): string {
   return s
@@ -113,10 +111,9 @@ export function buildTopBar(
       <button id="btn-weather" class="bar-btn wx-btn" title="Weather & Time">${ICO_WX}<span id="btn-weather-txt">${initialWeather.level} · ${formatTime(initialWeather.timeHours)}</span></button>
       <button id="btn-mobile" class="bar-btn icon-btn" title="Mobile / Gyro">${ICO_MOBILE}</button>
       <button id="btn-hud" class="bar-btn icon-btn active" title="HUD [H]">${ICO_HUD}</button>
-      <button id="btn-autoyaw" class="bar-btn icon-btn active" title="Auto-Rudder">${ICO_YAW}</button>
       <button id="btn-audio" class="bar-btn icon-btn" title="Audio">${ICO_VOL_OFF}</button>
       <button id="btn-reset" class="bar-btn icon-btn" title="Reset [Backspace]">${ICO_RESET}</button>
-      <button id="btn-help" class="bar-btn icon-btn" title="Controls">${ICO_HELP}</button>
+      <button id="btn-help" class="bar-btn icon-btn" title="Keyboard Shortcuts [?] / [F1]">${ICO_HELP}</button>
     </div>
   `;
 
@@ -141,26 +138,38 @@ export function buildTopBar(
   helpModal.innerHTML = `
     <div class="help-card">
       <div class="help-header">
-        <strong>Controls</strong>
+        <strong>Keyboard Shortcuts</strong>
         <button id="btn-help-close" class="bar-btn icon-btn" title="Close [Esc]">${ICO_CLOSE}</button>
       </div>
+      <div class="help-section-title">Combat &amp; Weapons</div>
       <div class="help-grid">
         <div><b>V</b></div><div>Master Mode (NAV / A-A / A-G)</div>
         <div><b>T / Shift+T</b></div><div>Next / Previous Target</div>
-        <div><b>U</b></div><div>Cycle Weapon</div>
+        <div><b>U</b></div><div>Cycle Active Weapon</div>
         <div><b>Enter / LMB</b></div><div>Fire Missile / Release Bomb</div>
         <div><b>K (hold)</b></div><div>20mm M61 Vulcan Cannon</div>
         <div><b>X / Q / E</b></div><div>Chaff / Flares / ECM Jammer</div>
-        <div><b>[ / ]</b></div><div>Radar Range (20–160 NM)</div>
-        <div><b>N / H</b></div><div>Tactical Map / HUD Toggle</div>
+        <div><b>[ / ]</b></div><div>HSD Radar Range (20–160 NM)</div>
+      </div>
+      <div class="help-section-title">Flight &amp; Aircraft Systems</div>
+      <div class="help-grid">
         <div><b>M / RMB</b></div><div>Mouse Stick / Free Look</div>
-        <div><b>↑ ↓ ← → / C</b></div><div>Pitch & Roll / Center Stick</div>
+        <div><b>↑ ↓ ← → / C</b></div><div>Pitch &amp; Roll / Center Stick</div>
         <div><b>1 – 8 / 9</b></div><div>Throttle (Idle–MIL / Afterburner)</div>
-        <div><b>A / D / W / S</b></div><div>Rudder & NWS / Pitch Trim</div>
-        <div><b>F / R / G / B</b></div><div>Flaps / Gear / Speed Brake</div>
-        <div><b>Z / Tab</b></div><div>Autopilot / Sim Rate (1×–4×)</div>
+        <div><b>0</b></div><div>Engine On / Off</div>
+        <div><b>G</b></div><div>Retract / Extend Landing Gear</div>
+        <div><b>F / R</b></div><div>Flaps Extend / Retract</div>
+        <div><b>B</b></div><div>Speed Brakes (RET → ARM → EXT)</div>
+        <div><b>W / S / Wheel</b></div><div>Pitch Trim</div>
+        <div><b>A / D</b></div><div>Rudder &amp; Nosewheel Steering</div>
         <div><b>, / . / Space</b></div><div>Wheel Brakes / Parking Brake</div>
-        <div><b>P / Backspace</b></div><div>Pause / Reset</div>
+      </div>
+      <div class="help-section-title">Navigation &amp; Sim</div>
+      <div class="help-grid">
+        <div><b>N / H</b></div><div>Tactical Map / HUD Toggle</div>
+        <div><b>Z / Tab</b></div><div>Autopilot / Sim Rate (1×–4×)</div>
+        <div><b>P / Backspace</b></div><div>Pause / Reset Position</div>
+        <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close Modal</div>
       </div>
     </div>
   `;
@@ -173,16 +182,8 @@ export function buildTopBar(
   weatherModal.innerHTML = `
     <div class="help-card weather-card">
       <div class="help-header">
-        <strong>Weather & Time</strong>
+        <strong>Weather &amp; Time</strong>
         <button id="btn-weather-close" class="bar-btn icon-btn" title="Close [Esc]">${ICO_CLOSE}</button>
-      </div>
-
-      <div class="wx-section wx-live-box">
-        <div class="wx-row">
-          <button id="btn-live-metar" class="bar-btn wx-live-btn" title="Load live METAR">${ICO_LIVE}<span>LIVE METAR</span></button>
-          <span id="wx-live-status" class="wx-sub">Manual</span>
-        </div>
-        <div id="wx-metar-raw" class="wx-metar-raw hidden"></div>
       </div>
 
       <div class="wx-section">
@@ -478,9 +479,6 @@ export function buildTopBar(
   const btnWeather = container.querySelector('#btn-weather') as HTMLButtonElement;
   const btnWeatherTxt = container.querySelector('#btn-weather-txt') as HTMLElement;
   const btnWeatherClose = weatherModal.querySelector('#btn-weather-close') as HTMLButtonElement;
-  const btnLiveMetar = weatherModal.querySelector('#btn-live-metar') as HTMLButtonElement;
-  const wxLiveStatus = weatherModal.querySelector('#wx-live-status') as HTMLElement;
-  const wxMetarRaw = weatherModal.querySelector('#wx-metar-raw') as HTMLElement;
   const wxLevelInput = weatherModal.querySelector('#wx-level') as HTMLInputElement;
   const wxLevelLabel = weatherModal.querySelector('#wx-level-label') as HTMLElement;
   const wxSummary = weatherModal.querySelector('#wx-summary') as HTMLElement;
@@ -492,29 +490,13 @@ export function buildTopBar(
   const wxVisLabel = weatherModal.querySelector('#wx-vis-label') as HTMLElement;
   const wxPerfStatus = weatherModal.querySelector('#wx-perf-status') as HTMLElement;
 
-  const refreshWxSummary = (level: number, metar: ParsedMetar | null = null) => {
-    if (metar) {
-      wxLevelLabel.textContent = `METAR ${metar.icao}`;
-      const visKm = (metar.visibilityM / 1000).toFixed(metar.visibilityM < 10000 ? 1 : 0);
-      const gustTxt = metar.windGustKt > 0 ? `G${metar.windSpeedKt + metar.windGustKt}` : '';
-      const dirTxt = metar.windVariable ? 'VRB' : `${String(metar.windFromDeg).padStart(3, '0')}°`;
-      const tempTxt = metar.tempC !== null ? ` · ${metar.tempC}°C` : '';
-      wxSummary.textContent = `${dirTxt}/${metar.windSpeedKt}${gustTxt} kt · ${visKm} km · ${metar.cloudCoverText} · QNH ${metar.qnhHpa}${tempTxt}`;
-      wxLiveStatus.textContent = `LIVE (${metar.source})`;
-      wxMetarRaw.textContent = metar.raw;
-      wxMetarRaw.classList.remove('hidden');
-      btnLiveMetar.classList.add('active');
-      return;
-    }
+  const refreshWxSummary = (level: number, _metar: ParsedMetar | null = null) => {
     const p = WEATHER_PRESETS[level] ?? WEATHER_PRESETS[0];
     wxLevelLabel.textContent = p.name;
     const visM = level === 0 ? Number(wxVisInput.value) * 1000 : Math.min(p.visibilityM, Number(wxVisInput.value) * 1000);
     const visKm = (visM / 1000).toFixed(visM < 5000 ? 1 : 0);
     const gustTxt = p.gustKt > 0 ? ` G${p.baseWindKt + p.gustKt}` : '';
-    wxSummary.textContent = `${p.baseWindKt}${gustTxt} kt · ${visKm} km · mraky ${Math.round(p.cloudBaseM * 3.28084)} ft`;
-    wxLiveStatus.textContent = 'Ruční';
-    wxMetarRaw.classList.add('hidden');
-    btnLiveMetar.classList.remove('active');
+    wxSummary.textContent = `${p.baseWindKt}${gustTxt} kt · ${visKm} km · clouds ${Math.round(p.cloudBaseM * 3.28084)} ft`;
   };
   refreshWxSummary(initialWeather.level, initialWeather.liveMetar);
 
@@ -530,24 +512,6 @@ export function buildTopBar(
 
   const tscaleBtns = weatherModal.querySelectorAll<HTMLButtonElement>('[data-tscale]');
   const bldgBtns = weatherModal.querySelectorAll<HTMLButtonElement>('[data-bldg]');
-
-  btnLiveMetar.addEventListener('click', async () => {
-    btnLiveMetar.disabled = true;
-    wxLiveStatus.textContent = 'Načítám…';
-    try {
-      const metar = await callbacks.onLoadLiveMetar();
-      wxLevelInput.value = String(metar.estimatedLevel);
-      wxWindDirInput.value = String(Math.round(metar.windFromDeg / 5) * 5);
-      wxWindDirLabel.textContent = `${String(metar.windFromDeg).padStart(3, '0')}°`;
-      tscaleBtns.forEach((x) => x.classList.toggle('active', x.dataset.tscale === '1'));
-      refreshWxSummary(metar.estimatedLevel, metar);
-    } catch (err) {
-      wxLiveStatus.textContent = `Chyba (${String(err).slice(0, 24)})`;
-    } finally {
-      btnLiveMetar.disabled = false;
-      btnLiveMetar.blur();
-    }
-  });
 
   wxLevelInput.addEventListener('input', () => {
     const lvl = Number(wxLevelInput.value);
@@ -655,15 +619,6 @@ export function buildTopBar(
     callbacks.onHudToggle(hudOn);
   });
 
-  const btnAutoYaw = container.querySelector('#btn-autoyaw') as HTMLButtonElement;
-  let autoYawOn = true;
-  btnAutoYaw.addEventListener('click', () => {
-    autoYawOn = !autoYawOn;
-    btnAutoYaw.classList.toggle('active', autoYawOn);
-    btnAutoYaw.blur();
-    callbacks.onAutoYawToggle(autoYawOn);
-  });
-
   const btnAudio = container.querySelector('#btn-audio') as HTMLButtonElement;
   btnAudio.addEventListener('click', () => {
     const on = callbacks.onAudioToggle();
@@ -691,6 +646,14 @@ export function buildTopBar(
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+      if (e.code !== 'Escape') return;
+    }
+    if (e.key === '?' || e.code === 'F1') {
+      e.preventDefault();
+      helpModal.classList.toggle('hidden');
+      return;
+    }
     if (e.code === 'Escape') {
       if (!helpModal.classList.contains('hidden')) closeHelp();
       if (!weatherModal.classList.contains('hidden')) closeWeather();
@@ -717,10 +680,6 @@ export function buildTopBar(
     },
     setMobileActive(on: boolean) {
       btnMobile.classList.toggle('active', on);
-      if (on) {
-        autoYawOn = true;
-        btnAutoYaw.classList.add('active');
-      }
     },
     setAudioActive(on: boolean) {
       btnAudio.classList.toggle('active', on);

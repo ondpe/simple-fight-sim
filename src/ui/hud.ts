@@ -60,6 +60,7 @@ export class FlightHud {
   private rwrAlertText!: SVGTextElement;
   private combatToastText!: SVGTextElement;
   private cmText!: SVGTextElement;
+  private gearHudText!: SVGTextElement;
   private scoreText!: SVGTextElement;
   private gLocOverlay!: SVGRectElement;
 
@@ -337,8 +338,9 @@ export class FlightHud {
     this.rwrAlertText = el('text', { x: cx, y: 160, fill: '#ff4d4d', 'font-size': 16, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
     this.combatToastText = el('text', { x: cx, y: 184, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
     this.cmText = el('text', { x: 256, y: cy + 136, fill: '#8fffbc', 'font-size': 11, 'font-family': 'monospace' }, 'M61 940  CHF 30  FLR 30');
+    this.gearHudText = el('text', { x: 256, y: cy + 154, fill: '#5dff9e', 'font-size': 11.5, 'font-family': 'monospace', 'font-weight': '700' }, 'GEAR DN');
     this.scoreText = el('text', { x: 952, y: cy + 122, fill: '#7cffb2', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, 'SCORE 0');
-    this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.scoreText);
+    this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.gearHudText, this.scoreText);
 
     // G-LOC Blackout / Redout Screen Overlay
     this.gLocOverlay = el('rect', { x: 0, y: 0, width: 1200, height: 700, fill: '#000000', opacity: 0, 'pointer-events': 'none' });
@@ -420,6 +422,20 @@ export class FlightHud {
     this.abBadge.setAttribute('visibility', t.afterburner ? 'visible' : 'hidden');
     this.fuelText.textContent = `FUEL ${Math.round(t.fuelPct)}%`;
     this.fuelText.setAttribute('fill', t.fuelPct < 15 ? '#ff5c5c' : '#5dff9e');
+
+    // Retractable landing gear HUD indicator + overspeed / approach warning
+    if (t.gearPos > 0.9) {
+      const overspeed = !t.onGround && t.iasKt > 265;
+      this.gearHudText.textContent = overspeed ? '⚠ GEAR DN [G]' : 'GEAR DN [G]';
+      this.gearHudText.setAttribute('fill', overspeed ? '#ff5c5c' : '#5dff9e');
+    } else if (t.gearPos < 0.1) {
+      const lowApproach = !t.onGround && t.aglFt < 650 && t.iasKt < 180;
+      this.gearHudText.textContent = lowApproach ? '⚠ GEAR UP [G]' : 'GEAR UP';
+      this.gearHudText.setAttribute('fill', lowApproach ? '#ff5c5c' : 'rgba(93,255,158,0.55)');
+    } else {
+      this.gearHudText.textContent = 'GEAR ---';
+      this.gearHudText.setAttribute('fill', '#ffd166');
+    }
 
     // G-LOC blackout / redout vignette
     if (Math.abs(t.gEffect) > 0.02) {

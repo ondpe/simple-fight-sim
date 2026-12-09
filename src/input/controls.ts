@@ -17,6 +17,8 @@ export interface ControlCallbacks {
   onChaffDeploy?: () => void;
   onFlareDeploy?: () => void;
   onEcmToggle?: () => void;
+  onGearToggle?: (gearDown: boolean, blockedOnGround: boolean) => void;
+  isOnGround?: () => boolean;
   isAutopilotEngaged?: () => boolean;
 }
 
@@ -266,7 +268,12 @@ export class FlightControls {
       } else if (code === 'KeyR') {
         this.state.flapNotch = Math.max(0, this.state.flapNotch - 1);
       } else if (code === 'KeyG' && this.retractableGear) {
-        this.state.gearDown = !this.state.gearDown;
+        if (this.state.gearDown && this.callbacks.isOnGround?.()) {
+          this.callbacks.onGearToggle?.(true, true);
+        } else {
+          this.state.gearDown = !this.state.gearDown;
+          this.callbacks.onGearToggle?.(this.state.gearDown, false);
+        }
       } else if (code === 'KeyB' && this.hasSpeedBrakes) {
         this.cycleSpeedBrakes(e.shiftKey);
       } else if (code === 'Space') {
