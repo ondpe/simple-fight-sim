@@ -1,0 +1,18 @@
+{
+  "theaterId": "vietnam",
+  "region": "Vietnam — Hanoi / Haiphong / Gulf of Tonkin (470×450 km)",
+  "biome": "tropical",
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "defaultAirport": "CVA64",
+  "originLat": 20.6,
+  "originLon": 106.1,
+  "halfSizeX": 235000,
+  "halfSizeZ": 225000,
+  "gridX": 471,
+  "gridZ": 451,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 2902
+}

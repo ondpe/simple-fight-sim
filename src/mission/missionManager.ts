@@ -81,9 +81,11 @@ export interface PilotProfile {
 
 export type TheaterId =
   | 'persian-gulf'
+  | 'libya'
+  | 'vietnam'
+  | 'central-europe'
   | 'iran-strike'
   | 'ukraine-deep-strike'
-  | 'central-europe'
   | 'nato-east-front'
   | 'taiwan-defense';
 
@@ -100,6 +102,24 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: 'Perský záliv — Desert Storm (1991)',
     era: '1991',
     subtitle: 'Dhahran / USS Ranger CV-61 vs. Irák & Kuvajt',
+  },
+  {
+    id: 'libya',
+    label: 'Libye — Záliv Velká Syrta / El Dorado Canyon (1986)',
+    era: '1986',
+    subtitle: 'USS Saratoga CV-60 & USS America CV-66 vs. Tripolis, Syrta SA-5 & Ras Lanuf',
+  },
+  {
+    id: 'vietnam',
+    label: 'Vietnam — Rolling Thunder / Linebacker (1972)',
+    era: '1972',
+    subtitle: 'Yankee Station (CVA-64 / CVA-43) vs. Hanoj, Haiphong, Paul Doumer & Dragon’s Jaw',
+  },
+  {
+    id: 'central-europe',
+    label: 'Střední Evropa — Fulda Gap (Studená válka)',
+    era: 'Studená válka',
+    subtitle: 'Ramstein AB & Německo vs. PVO a tankové sklady',
   },
   {
     id: 'iran-strike',
@@ -124,12 +144,6 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: 'Obrana Tchaj-wanu — Jih & Východ vs. Invaze ČLR (F-35A)',
     era: 'Hypotetická',
     subtitle: 'Hualien / Tainan / Kaohsiung / CVN-76 vs. obsazený sever & invazní flotila',
-  },
-  {
-    id: 'central-europe',
-    label: 'Střední Evropa — Fulda Gap (Studená válka)',
-    era: 'Studená válka',
-    subtitle: 'Ramstein AB & Německo vs. PVO a tankové sklady',
   },
 ];
 

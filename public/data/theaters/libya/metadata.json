@@ -1,0 +1,18 @@
+{
+  "theaterId": "libya",
+  "region": "Libya — Gulf of Sidra / El Dorado Canyon (680×430 km)",
+  "biome": "desert",
+  "timeZone": "Africa/Tripoli",
+  "defaultAirport": "CV60",
+  "originLat": 32.15,
+  "originLon": 16.35,
+  "halfSizeX": 340000,
+  "halfSizeZ": 215000,
+  "gridX": 545,
+  "gridZ": 431,
+  "stepX": 1250,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 941
+}

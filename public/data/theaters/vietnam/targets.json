@@ -1,0 +1,229 @@
+{
+  "targets": [
+    {
+      "id": "vn_paul_doumer_bridge",
+      "name": "Paul Doumer (Long Bien) Bridge — Hanoi",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 21.043,
+      "lon": 105.859,
+      "headingDeg": 75,
+      "radiusM": 300,
+      "samType": "SA-2",
+      "samRangeKm": 34,
+      "points": 2000,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Iconic 1.6 km steel rail & road bridge spanning the Red River into downtown Hanoi.",
+      "x": -25113,
+      "z": -49315,
+      "elevationM": 13.7
+    },
+    {
+      "id": "vn_thanh_hoa_bridge",
+      "name": "Thanh Hoa \"Dragon’s Jaw\" Bridge (Ham Rong)",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 19.839,
+      "lon": 105.792,
+      "headingDeg": 25,
+      "radiusM": 300,
+      "samType": "SA-2",
+      "samRangeKm": 30,
+      "points": 1950,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Heavily defended steel arch bridge over the Ma River — most famous bridge target of Vietnam.",
+      "x": -32094,
+      "z": 84715,
+      "elevationM": 8
+    },
+    {
+      "id": "vn_phuc_yen_has",
+      "name": "Phuc Yen (Noi Bai) MiG Airbase HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 21.221,
+      "lon": 105.807,
+      "headingDeg": 110,
+      "radiusM": 460,
+      "samType": "SA-2",
+      "samRangeKm": 36,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Primary NVAF interceptor base north of Hanoi launching MiG-21 & MiG-17 scrambles.",
+      "x": -30531,
+      "z": -69130,
+      "elevationM": 12.1
+    },
+    {
+      "id": "vn_kep_has",
+      "name": "Kep Airbase Dispersal & Fuel Depot",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 21.388,
+      "lon": 106.265,
+      "headingDeg": 60,
+      "radiusM": 420,
+      "samType": "SA-2",
+      "samRangeKm": 30,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Northeast valley MiG-17/MiG-21 base guarding the rail line from China.",
+      "x": 17193,
+      "z": -87720,
+      "elevationM": 18.4
+    },
+    {
+      "id": "vn_haiphong_pol",
+      "name": "Haiphong POL Oil Storage Terminal",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 20.865,
+      "lon": 106.645,
+      "headingDeg": 90,
+      "radiusM": 500,
+      "samType": "SA-2",
+      "samRangeKm": 32,
+      "points": 1850,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Main North Vietnamese petroleum tank farm supplying the entire Red River Delta.",
+      "x": 56790,
+      "z": -29500,
+      "elevationM": 4
+    },
+    {
+      "id": "vn_hanoi_sam_ring",
+      "name": "Hanoi Central SA-2 Guideline Battery",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 21.005,
+      "lon": 105.745,
+      "headingDeg": 135,
+      "radiusM": 340,
+      "samType": "SA-2",
+      "samRangeKm": 36,
+      "points": 1600,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Dense Fan Song radar & 6-launcher SA-2 ring defending the Route Pack 6 corridor.",
+      "x": -36992,
+      "z": -45085,
+      "elevationM": 9
+    },
+    {
+      "id": "vn_haiphong_radar",
+      "name": "Cat Bi / Haiphong Coastal EW Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 20.818,
+      "lon": 106.725,
+      "headingDeg": 120,
+      "radiusM": 300,
+      "samType": "SA-2",
+      "samRangeKm": 32,
+      "points": 1450,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Coastal early-warning radar tracking Task Force 77 strikes inbound from Yankee Station.",
+      "x": 65126,
+      "z": -24268,
+      "elevationM": 4
+    },
+    {
+      "id": "vn_haiphong_boats",
+      "name": "Haiphong Harbor Torpedo & Missile Boats",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 20.765,
+      "lon": 106.885,
+      "headingDeg": 140,
+      "radiusM": 280,
+      "samType": "SA-N-5",
+      "samRangeKm": 9,
+      "points": 1500,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Fast P-4 torpedo boats and patrol craft operating in Haiphong harbor approaches.",
+      "x": 81799,
+      "z": -18368,
+      "elevationM": 0
+    },
+    {
+      "id": "vn_bac_mai_c2",
+      "name": "Bach Mai Air Defense Command Bunker",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 20.998,
+      "lon": 105.842,
+      "headingDeg": 90,
+      "radiusM": 380,
+      "samType": "SA-2",
+      "samRangeKm": 34,
+      "points": 1800,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Central Hanoi integrated air-defense GCI bunker directing MiGs and SAM batteries.",
+      "x": -26884,
+      "z": -44305,
+      "elevationM": 12
+    },
+    {
+      "id": "vn_vinh_depot",
+      "name": "Vinh Rail Marshalling & Ammo Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 18.682,
+      "lon": 105.665,
+      "headingDeg": 165,
+      "radiusM": 420,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1400,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Southern Route Pack 1 railhead funneling munitions toward the Ho Chi Minh Trail.",
+      "x": -45328,
+      "z": 213512,
+      "elevationM": 7.2
+    },
+    {
+      "id": "vn_thai_nguyen_steel",
+      "name": "Thai Nguyen Steel & Power Works",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 21.558,
+      "lon": 105.848,
+      "headingDeg": 35,
+      "radiusM": 480,
+      "samType": "SA-2",
+      "samRangeKm": 30,
+      "points": 1750,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Strategic northern industrial power plant and metallurgy complex.",
+      "x": -26259,
+      "z": -106645,
+      "elevationM": 35.8
+    }
+  ]
+}

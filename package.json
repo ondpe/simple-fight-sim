@@ -12,7 +12,9 @@
     "data:ukraine": "node scripts/build-theater.mjs --theater ukraine-deep-strike",
     "data:ceurope": "node scripts/build-theater.mjs --theater central-europe",
     "data:nato": "node scripts/build-theater.mjs --theater nato-east-front",
-    "data:taiwan": "node scripts/build-theater.mjs --theater taiwan-defense"
+    "data:taiwan": "node scripts/build-theater.mjs --theater taiwan-defense",
+    "data:libya": "node scripts/build-theater.mjs --theater libya",
+    "data:vietnam": "node scripts/build-theater.mjs --theater vietnam"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

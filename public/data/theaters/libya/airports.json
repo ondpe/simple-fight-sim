@@ -1,0 +1,480 @@
+{
+  "airports": [
+    {
+      "icao": "CV60",
+      "name": "USS Saratoga (CV-60) — Gulf of Sidra West",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 33.35,
+      "lon": 14.35,
+      "x": -188500,
+      "z": -133584,
+      "elevationM": 20,
+      "runways": [
+        {
+          "id": "29/11",
+          "surface": "paved",
+          "lengthM": 324,
+          "widthM": 54,
+          "elevationM": 20,
+          "ends": [
+            {
+              "ident": "29",
+              "x": -188343.4,
+              "z": -133542.1,
+              "headingDeg": 285,
+              "papi": true,
+              "ils": {
+                "ident": "CV60",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "11",
+              "x": -188656.4,
+              "z": -133625.9,
+              "headingDeg": 105,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CV66",
+      "name": "USS America (CV-66) — Gulf of Sidra East",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 33.1,
+      "lon": 18.45,
+      "x": 197925,
+      "z": -105754,
+      "elevationM": 20,
+      "runways": [
+        {
+          "id": "27/09",
+          "surface": "paved",
+          "lengthM": 319,
+          "widthM": 54,
+          "elevationM": 20,
+          "ends": [
+            {
+              "ident": "27",
+              "x": 198084.4,
+              "z": -105754,
+              "headingDeg": 270,
+              "papi": true,
+              "ils": {
+                "ident": "CV66",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "09",
+              "x": 197765.4,
+              "z": -105754,
+              "headingDeg": 90,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HLLM",
+      "name": "Mitiga International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 32.89177,
+      "lon": 13.287878,
+      "x": -288605,
+      "z": -82574,
+      "elevationM": 8.5,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 3377,
+          "widthM": 45,
+          "elevationM": 8.5,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -290255.8,
+              "z": -83020.1,
+              "headingDeg": 105.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -286996.4,
+              "z": -82135.5,
+              "headingDeg": 285.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HLMS",
+      "name": "Misrata International Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 32.325001,
+      "lon": 15.061,
+      "x": -121488,
+      "z": -19481,
+      "elevationM": 9.1,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "paved",
+          "lengthM": 3410,
+          "widthM": 45,
+          "elevationM": 9.1,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -122446.5,
+              "z": -20928.3,
+              "headingDeg": 145.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -120530,
+              "z": -18108.2,
+              "headingDeg": 325.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HLGD",
+      "name": "Sirt International Airport / Ghardabiya Airbase",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 31.058578,
+      "lon": 16.597095,
+      "x": 23289,
+      "z": 121497,
+      "elevationM": 81.4,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 3593,
+          "widthM": 45,
+          "elevationM": 81.4,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 22601.1,
+              "z": 120470.4,
+              "headingDeg": 134.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 25155.3,
+              "z": 122997.6,
+              "headingDeg": 314.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 3607,
+          "widthM": 45,
+          "elevationM": 81.4,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 23081.8,
+              "z": 119657.9,
+              "headingDeg": 179.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 23119.6,
+              "z": 123264.7,
+              "headingDeg": 359.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HL53",
+      "name": "Abu Aisha Agricultural Aviation Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 32.495112,
+      "lon": 13.289911,
+      "x": -288413,
+      "z": -38418,
+      "elevationM": 149.4,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 993,
+          "widthM": 24,
+          "elevationM": 149.4,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -288791.3,
+              "z": -38683.9,
+              "headingDeg": 128.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -288009,
+              "z": -38071.5,
+              "headingDeg": 308.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HL54",
+      "name": "Bani Waled Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 31.739201,
+      "lon": 13.954,
+      "x": -225823,
+      "z": 45730,
+      "elevationM": 300.2,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 1806,
+          "widthM": 43,
+          "elevationM": 300.2,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -225775.7,
+              "z": 44828.7,
+              "headingDeg": 183.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -225879.5,
+              "z": 46631.9,
+              "headingDeg": 3.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HL80",
+      "name": "Sidra Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 30.643,
+      "lon": 18.320801,
+      "x": 185748,
+      "z": 167759,
+      "elevationM": 30.5,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2083,
+          "widthM": 30,
+          "elevationM": 30.5,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 184993.8,
+              "z": 167046.7,
+              "headingDeg": 133.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 186501.8,
+              "z": 168482.9,
+              "headingDeg": 313.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HL83",
+      "name": "Nanur Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 31.7052,
+      "lon": 14.9116,
+      "x": -135569,
+      "z": 49515,
+      "elevationM": 56.4,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 3896,
+          "widthM": 43,
+          "elevationM": 56.4,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -137171.4,
+              "z": 48413.1,
+              "headingDeg": 124.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -133966.9,
+              "z": 50628.3,
+              "headingDeg": 304.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HLMB",
+      "name": "Marsa al Brega Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 30.378099,
+      "lon": 19.576401,
+      "x": 304088,
+      "z": 197248,
+      "elevationM": 15.2,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "paved",
+          "lengthM": 2211,
+          "widthM": 30,
+          "elevationM": 15.2,
+          "ends": [
+            {
+              "ident": "15",
+              "x": 303494.3,
+              "z": 196312.9,
+              "headingDeg": 147.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": 304691.2,
+              "z": 198171.8,
+              "headingDeg": 327.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HLNF",
+      "name": "Ras Lanuf Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 30.5,
+      "lon": 18.527201,
+      "x": 205201,
+      "z": 183678,
+      "elevationM": 12.8,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1499,
+          "widthM": 34,
+          "elevationM": 12.8,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 204249,
+              "z": 183132.5,
+              "headingDeg": 119.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 205549.6,
+              "z": 183878.4,
+              "headingDeg": 299.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 1926,
+          "widthM": 30,
+          "elevationM": 12.8,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 205210.4,
+              "z": 182353.3,
+              "headingDeg": 179.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 205238.6,
+              "z": 184279.1,
+              "headingDeg": 359.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

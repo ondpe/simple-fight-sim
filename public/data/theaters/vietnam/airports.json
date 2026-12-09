@@ -1,0 +1,417 @@
+{
+  "airports": [
+    {
+      "icao": "CVA64",
+      "name": "USS Constellation (CVA-64) — Yankee Station North",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 19.85,
+      "lon": 107.65,
+      "x": 161513,
+      "z": 83490,
+      "elevationM": 20,
+      "runways": [
+        {
+          "id": "34/16",
+          "surface": "paved",
+          "lengthM": 326,
+          "widthM": 54,
+          "elevationM": 20,
+          "ends": [
+            {
+              "ident": "34",
+              "x": 161569.1,
+              "z": 83643.2,
+              "headingDeg": 340,
+              "papi": true,
+              "ils": {
+                "ident": "CVA64",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "16",
+              "x": 161457.6,
+              "z": 83336.8,
+              "headingDeg": 160,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CVA43",
+      "name": "USS Coral Sea (CVA-43) — Yankee Station South",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 19.05,
+      "lon": 107.15,
+      "x": 109412,
+      "z": 172546,
+      "elevationM": 20,
+      "runways": [
+        {
+          "id": "33/15",
+          "surface": "paved",
+          "lengthM": 300,
+          "widthM": 52,
+          "elevationM": 20,
+          "ends": [
+            {
+              "ident": "33",
+              "x": 109487.3,
+              "z": 172675.9,
+              "headingDeg": 330,
+              "papi": true,
+              "ils": {
+                "ident": "CVA43",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "15",
+              "x": 109337.3,
+              "z": 172416.1,
+              "headingDeg": 150,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVNB",
+      "name": "Noi Bai International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 21.221201,
+      "lon": 105.806999,
+      "x": -30531,
+      "z": -69152,
+      "elevationM": 12,
+      "runways": [
+        {
+          "id": "11L/29R",
+          "surface": "paved",
+          "lengthM": 3382,
+          "widthM": 45,
+          "elevationM": 12,
+          "ends": [
+            {
+              "ident": "11L",
+              "x": -32094.3,
+              "z": -69630.7,
+              "headingDeg": 107.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29R",
+              "x": -28864.2,
+              "z": -68628.7,
+              "headingDeg": 287.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "11R/29L",
+          "surface": "paved",
+          "lengthM": 4012,
+          "widthM": 45,
+          "elevationM": 12,
+          "ends": [
+            {
+              "ident": "11R",
+              "x": -32778.8,
+              "z": -69570.2,
+              "headingDeg": 107.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29L",
+              "x": -28945.3,
+              "z": -68386.4,
+              "headingDeg": 287.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVCI",
+      "name": "Cat Bi International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 20.817428,
+      "lon": 106.724315,
+      "x": 65055,
+      "z": -24204,
+      "elevationM": 4,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2408,
+          "widthM": 50,
+          "elevationM": 4,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 63979.8,
+              "z": -24056.1,
+              "headingDeg": 72.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 66272.6,
+              "z": -24791.1,
+              "headingDeg": 252.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVGL",
+      "name": "Gia Lam Air Base",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 21.040501,
+      "lon": 105.886002,
+      "x": -22299,
+      "z": -49037,
+      "elevationM": 15.2,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 2017,
+          "widthM": 30,
+          "elevationM": 15.2,
+          "ends": [
+            {
+              "ident": "02",
+              "x": -22715.7,
+              "z": -48112.5,
+              "headingDeg": 24.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": -21882.5,
+              "z": -49949.3,
+              "headingDeg": 204.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVVH",
+      "name": "Vinh Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 18.7376003265,
+      "lon": 105.67099762,
+      "x": -44703,
+      "z": 207322,
+      "elevationM": 4.7,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 2111,
+          "widthM": 45,
+          "elevationM": 4.7,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -44883.4,
+              "z": 206126.9,
+              "headingDeg": 172.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -44615.5,
+              "z": 208221.3,
+              "headingDeg": 352.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VV03",
+      "name": "Haiphong Kien An Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 20.8034,
+      "lon": 106.605003,
+      "x": 52622,
+      "z": -22642,
+      "elevationM": 15.2,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 2548,
+          "widthM": 40,
+          "elevationM": 15.2,
+          "ends": [
+            {
+              "ident": "05",
+              "x": 51684.3,
+              "z": -21774.3,
+              "headingDeg": 47.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": 53559.7,
+              "z": -23499.7,
+              "headingDeg": 227.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVKP",
+      "name": "Kep Air Base",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 21.3946,
+      "lon": 106.261002,
+      "x": 16777,
+      "z": -88455,
+      "elevationM": 16.8,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2254,
+          "widthM": 46,
+          "elevationM": 16.8,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 15734.5,
+              "z": -88020.7,
+              "headingDeg": 67.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 17819,
+              "z": -88877.8,
+              "headingDeg": 247.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVTX",
+      "name": "Tho Xuan Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 19.901667,
+      "lon": 105.467778,
+      "x": -65879,
+      "z": 77738,
+      "elevationM": 15.8,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 3198,
+          "widthM": 50,
+          "elevationM": 15.8,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -66964.5,
+              "z": 76630.6,
+              "headingDeg": 129.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -64482.6,
+              "z": 78647,
+              "headingDeg": 309.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "VVVD",
+      "name": "Van Don International Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 21.120693,
+      "lon": 107.41539,
+      "x": 137066,
+      "z": -57964,
+      "elevationM": 6.7,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "paved",
+          "lengthM": 3617,
+          "widthM": 45,
+          "elevationM": 6.7,
+          "ends": [
+            {
+              "ident": "03",
+              "x": 136296.1,
+              "z": -56305.8,
+              "headingDeg": 25.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": 137859.1,
+              "z": -59567.2,
+              "headingDeg": 205.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -121,6 +121,26 @@ export const DESERT_PALETTE: SeasonPalette = {
   hemiGround: '#a89270',
 };
 
+export const TROPICAL_PALETTE: SeasonPalette = {
+  id: 'summer',
+  label: 'Tropy',
+  valley: '#528c45', // lush Red River Delta rice paddies
+  fieldA: '#649e4a', // bright tropical lowlands
+  fieldB: '#7aa84d', // irrigated green patchwork
+  upland: '#3d7038', // dense jungle foothills
+  mountain: '#2f5830', // karst limestone jungle peaks
+  forestA: '#1f4f28', // deep emerald rainforest canopy
+  forestB: '#2d6332',
+  urban: '#b29b84', // Southeast Asian urban brick/concrete
+  industrial: '#8c9096',
+  slopeRock: '#646657', // wet karst limestone cliffs
+  cliffRock: '#52544a',
+  water: '#1b6d82', // Gulf of Tonkin tropical sea & muddy delta rivers
+  snow: '#e6ecee',
+  snowLineM: 3200,
+  hemiGround: '#3d5e35',
+};
+
 export interface TerrainSeasonUniforms {
   uValleyCol: { value: THREE.Color };
   uFieldACol: { value: THREE.Color };
@@ -139,7 +159,7 @@ export interface TerrainSeasonUniforms {
 }
 
 export function createTerrainSeasonUniforms(initial: SeasonId = 'summer', biome: string = 'temperate'): TerrainSeasonUniforms {
-  const p = biome === 'desert' ? DESERT_PALETTE : SEASON_PALETTES[initial];
+  const p = biome === 'desert' ? DESERT_PALETTE : biome === 'tropical' ? TROPICAL_PALETTE : SEASON_PALETTE_FOR(initial);
   return {
     uValleyCol: { value: new THREE.Color(p.valley) },
     uFieldACol: { value: new THREE.Color(p.fieldA) },
@@ -158,12 +178,16 @@ export function createTerrainSeasonUniforms(initial: SeasonId = 'summer', biome:
   };
 }
 
+function SEASON_PALETTE_FOR(season: SeasonId): SeasonPalette {
+  return SEASON_PALETTES[season];
+}
+
 export function applyTerrainSeason(
   uniforms: TerrainSeasonUniforms,
   season: SeasonId,
   biome: string = 'temperate',
 ): SeasonPalette {
-  const p = biome === 'desert' ? DESERT_PALETTE : SEASON_PALETTES[season];
+  const p = biome === 'desert' ? DESERT_PALETTE : biome === 'tropical' ? TROPICAL_PALETTE : SEASON_PALETTES[season];
   uniforms.uValleyCol.value.set(p.valley);
   uniforms.uFieldACol.value.set(p.fieldA);
   uniforms.uFieldBCol.value.set(p.fieldB);
