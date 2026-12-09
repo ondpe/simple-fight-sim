@@ -438,7 +438,8 @@ async function bootstrap(): Promise<void> {
       if (avionics.mode === 'AA') {
         avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
       } else {
-        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir);
+        const harmSelected = avionics.mode === 'AG' && loadout.selectedAgId === 'agm88';
+        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected);
       }
     },
     onSelectMissionObjective: () => {
@@ -448,6 +449,12 @@ async function bootstrap(): Promise<void> {
     onWeaponCycle: () => {
       if (avionics.mode === 'NAV') return;
       const spec = cycleLoadoutWeapon(loadout, avionics.mode);
+      if (avionics.mode === 'AG' && spec.id === 'agm88') {
+        const cur = avionics.getLockedTarget();
+        if (!cur || !avionics.isRadarTarget(cur)) {
+          avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, 1, true);
+        }
+      }
       combatWorld.postMessage(`WEAPON: ${spec.shortName} ${spec.longName.toUpperCase()}`, 1.8);
     },
     onWeaponFire: () => {
@@ -566,7 +573,10 @@ async function bootstrap(): Promise<void> {
     onModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => {
       if (avionics.mode === 'AA') avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
-      else avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir);
+      else {
+        const harmSelected = avionics.mode === 'AG' && loadout.selectedAgId === 'agm88';
+        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected);
+      }
     },
     onTargetNearest: () => avionics.selectNearestTarget(fdm.position.x, fdm.position.z),
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),

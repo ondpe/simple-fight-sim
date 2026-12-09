@@ -213,11 +213,20 @@ export class CombatAvionics {
     this.lockedIndex = bestIdx;
   }
 
-  cycleTargetByDistance(acX: number, acZ: number, dir: 1 | -1 = 1): void {
+  isRadarTarget(t: MilitaryTargetData): boolean {
+    if (t.category === 'radar_site') return true;
+    if (t.samRangeKm > 0 && t.samType !== 'SA-13' && t.samType !== 'SA-14' && t.samType !== 'SA-N-5') {
+      return true;
+    }
+    return false;
+  }
+
+  cycleTargetByDistance(acX: number, acZ: number, dir: 1 | -1 = 1, radarOnly = false): void {
     const alive: { idx: number; dist: number }[] = [];
     for (let i = 0; i < this.targets.length; i++) {
       const t = this.targets[i];
       if (this.destroyedIds.has(t.id)) continue;
+      if (radarOnly && !this.isRadarTarget(t)) continue;
       alive.push({ idx: i, dist: Math.hypot(t.x - acX, t.z - acZ) });
     }
     if (alive.length === 0) return;
