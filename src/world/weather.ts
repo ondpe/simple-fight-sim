@@ -277,34 +277,9 @@ export class WeatherSystem {
     this.skyDirty = true;
   }
 
-  sampleWind(x: number, y: number, z: number, aglM: number): WindSample {
-    const p = this.preset;
-    const shear = 0.68 + 0.32 * Math.min(1, Math.max(0, aglM) / 80);
-
-    const gustWave =
-      0.5 +
-      0.32 * Math.sin(this.simTime * 0.42 + x * 0.0003) +
-      0.18 * Math.sin(this.simTime * 1.13 + z * 0.0004);
-    const speedKt = (p.baseWindKt + p.gustKt * gustWave) * shear;
-    const speedMps = speedKt * KT_TO_MPS;
-
-    const dirJitter = p.turbulence * 12 * Math.sin(this.simTime * 0.27);
-    const fromDeg = ((this.state.windFromDeg + dirJitter) % 360 + 360) % 360;
-    const fromRad = fromDeg * DEG_TO_RAD;
-
-    let wx = -Math.sin(fromRad) * speedMps;
-    let wz = Math.cos(fromRad) * speedMps;
-    let wy = 0;
-
-    if (p.turbulence > 0.01) {
-      const turbScale = p.turbulence * (0.3 + 0.7 * Math.min(1, aglM / 35));
-      const t = this.simTime;
-      wx += turbScale * 3.8 * (Math.sin(t * 1.9 + y * 0.03) * 0.6 + Math.cos(t * 3.1 + z * 0.01) * 0.4);
-      wz += turbScale * 3.8 * (Math.cos(t * 1.7 + x * 0.01) * 0.6 + Math.sin(t * 2.8 + y * 0.03) * 0.4);
-      wy += turbScale * 3.4 * (Math.sin(t * 2.3 + x * 0.008 + z * 0.008) * 0.7 + Math.cos(t * 4.1) * 0.3);
-    }
-
-    return { x: wx, y: wy, z: wz, speedKt, fromDeg };
+  sampleWind(_x: number, _y: number, _z: number, _aglM: number): WindSample {
+    // Arcade F-15 SE2 feel: weather is purely visual (clouds, rain, fog, lighting) with no wind/turbulence disturbing flight controls
+    return { x: 0, y: 0, z: 0, speedKt: 0, fromDeg: 0 };
   }
 
   update(dt: number, cameraPos: THREE.Vector3, aircraftVel: THREE.Vector3): void {

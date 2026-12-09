@@ -95,12 +95,12 @@ export function buildTopBar(
         ${ICO_PLANE}
         <select id="sel-aircraft"></select>
       </label>
-      <button id="btn-start" type="button" class="bar-btn start-btn" title="Departure Base / Runway">
+      <button id="btn-start" type="button" class="bar-btn start-btn" style="display:none" title="Departure Base / Runway">
         ${ICO_PIN}
         <span id="btn-start-txt">${firstLabel}</span>
         <span class="start-caret">▾</span>
       </button>
-      <label class="bar-field" title="ILS Frequency">
+      <label class="bar-field" style="display:none" title="ILS Frequency">
         ${ICO_ILS}
         <select id="sel-ils"></select>
       </label>
@@ -109,7 +109,7 @@ export function buildTopBar(
       <button id="btn-nav" class="bar-btn icon-btn" title="Tactical Map [N]">${ICO_MAP}</button>
       <button id="btn-ap" class="bar-btn ap-top-btn" title="Autopilot [A]">AP</button>
       <button id="btn-simrate" class="bar-btn ap-top-btn simrate-btn" title="Sim Rate [Tab]">1×</button>
-      <button id="btn-weather" class="bar-btn wx-btn" title="Weather & Time">${ICO_WX}<span id="btn-weather-txt">${initialWeather.level} · ${formatTime(initialWeather.timeHours)}</span></button>
+      <button id="btn-weather" class="bar-btn wx-btn" style="display:none" title="Weather & Time">${ICO_WX}<span id="btn-weather-txt">${initialWeather.level} · ${formatTime(initialWeather.timeHours)}</span></button>
       <button id="btn-mobile" class="bar-btn icon-btn" title="Mobile / Gyro">${ICO_MOBILE}</button>
       <button id="btn-hud" class="bar-btn icon-btn active" title="HUD [H]">${ICO_HUD}</button>
       <button id="btn-audio" class="bar-btn icon-btn" title="Audio">${ICO_VOL_OFF}</button>

@@ -871,6 +871,14 @@ async function bootstrap(): Promise<void> {
     pilotProfile.callsign = callsign;
     savePilotProfile(pilotProfile);
 
+    // Randomize visual weather & time of day for each sortie (purely visual, no wind/turbulence)
+    const wxChoices = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6];
+    const randWx = wxChoices[Math.floor(Math.random() * wxChoices.length)];
+    const timeChoices = [6.2, 8.5, 11.0, 14.5, 17.5, 19.3, 21.5];
+    const randTime = timeChoices[Math.floor(Math.random() * timeChoices.length)];
+    weather.setLevel(randWx);
+    weather.setTimeHours(randTime);
+
     // Switch fighter aircraft if changed in Briefing (F-15E Strike Eagle vs JAS-39C Gripen)
     const chosenAc = AIRCRAFT_LIST.find((a) => a.id === mission.aircraftId);
     if (chosenAc && chosenAc.id !== currentSpec.id) {
