@@ -1,0 +1,18 @@
+{
+  "theaterId": "balkans-1999",
+  "region": "Srbsko & Balkán — Operation Allied Force 1999 (600×560 km)",
+  "biome": "temperate",
+  "timeZone": "Europe/Belgrade",
+  "defaultAirport": "LIBV",
+  "originLat": 43.05,
+  "originLon": 19.1,
+  "halfSizeX": 300000,
+  "halfSizeZ": 280000,
+  "gridX": 601,
+  "gridZ": 561,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 2608
+}

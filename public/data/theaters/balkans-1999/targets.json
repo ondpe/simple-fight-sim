@@ -1,0 +1,253 @@
+{
+  "targets": [
+    {
+      "id": "sr_budjanovci_sa3",
+      "name": "Buđanovci 250. brigáda PVO (SA-3 Neva)",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 44.892,
+      "lon": 19.895,
+      "headingDeg": 25,
+      "radiusM": 340,
+      "samType": "SA-3",
+      "samRangeKm": 28,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Legendární baterie 250. raketové brigády S-125 Neva u Buđanovců západně od Bělehradu.",
+      "x": 64672,
+      "z": -205051,
+      "elevationM": 75.7
+    },
+    {
+      "id": "sr_batajnica_ab",
+      "name": "Letecká základna Batajnica (MiG-29 HAS)",
+      "category": "hangar",
+      "faction": "enemy",
+      "lat": 44.935,
+      "lon": 20.257,
+      "headingDeg": 120,
+      "radiusM": 460,
+      "samType": "SA-6",
+      "samRangeKm": 24,
+      "points": 1900,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hlavní stíhací základna jugoslávského letectva s odolnými úkryty pro MiG-29.",
+      "x": 94120,
+      "z": -209838,
+      "elevationM": 80.8
+    },
+    {
+      "id": "sr_pancevo_refinery",
+      "name": "Rafinérie Pančevo (NIS)",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 44.828,
+      "lon": 20.662,
+      "headingDeg": 60,
+      "radiusM": 520,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1950,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Klíčový petrochemický a rafinérský komplex na břehu Dunaje východně od Bělehradu.",
+      "x": 127066,
+      "z": -197927,
+      "elevationM": 69.9
+    },
+    {
+      "id": "sr_novi_sad_bridge",
+      "name": "Dunajský most Novi Sad (Most Slobode)",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 45.233,
+      "lon": 19.849,
+      "headingDeg": 15,
+      "radiusM": 320,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1700,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Strategický silniční most přes Dunaj spojující Vojvodinu se středním Srbskem.",
+      "x": 60930,
+      "z": -243012,
+      "elevationM": 75.1
+    },
+    {
+      "id": "sr_strazevica_c2",
+      "name": "Velitelský bunkr Straževica (Bělehrad)",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 44.718,
+      "lon": 20.448,
+      "headingDeg": 0,
+      "radiusM": 380,
+      "samType": "SA-6",
+      "samRangeKm": 24,
+      "points": 2100,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hluboký podzemní velitelský a komunikační uzel PVO jižně od Bělehradu.",
+      "x": 109657,
+      "z": -185682,
+      "elevationM": 141.3
+    },
+    {
+      "id": "sr_kragujevac_zastava",
+      "name": "Zbrojovka Zastava & muniční sklad Kragujevac",
+      "category": "ammo_depot",
+      "faction": "enemy",
+      "lat": 44.005,
+      "lon": 20.905,
+      "headingDeg": 85,
+      "radiusM": 480,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1650,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Průmyslový zbrojní závod a zásobovací sklad jugoslávské armády v Šumadiji.",
+      "x": 146833,
+      "z": -106311,
+      "elevationM": 183.8
+    },
+    {
+      "id": "sr_nis_radar_hub",
+      "name": "PVO a radarový uzel Niš",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 43.337,
+      "lon": 21.854,
+      "headingDeg": 110,
+      "radiusM": 360,
+      "samType": "SA-3",
+      "samRangeKm": 26,
+      "points": 1600,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Jižní přehledový radar a velitelství 3. armády u letiště Niš.",
+      "x": 224032,
+      "z": -31949,
+      "elevationM": 196.4
+    },
+    {
+      "id": "sr_kopaonik_ew",
+      "name": "Horský přehledový radar Kopaonik",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 43.268,
+      "lon": 20.822,
+      "headingDeg": 200,
+      "radiusM": 300,
+      "samType": "SA-13",
+      "samRangeKm": 11,
+      "points": 1550,
+      "missionKinds": [
+        "destroy",
+        "sead",
+        "recon"
+      ],
+      "description": "Vysokohorská radarová stanice na vrcholu Kopaoniku (2 000 m) sledující koridory z Jadranu.",
+      "x": 140081,
+      "z": -24268,
+      "elevationM": 1892.9
+    },
+    {
+      "id": "sr_slatina_hangars",
+      "name": "Podzemní základna Slatina (Priština)",
+      "category": "hangar",
+      "faction": "enemy",
+      "lat": 42.572,
+      "lon": 21.036,
+      "headingDeg": 170,
+      "radiusM": 440,
+      "samType": "SA-6",
+      "samRangeKm": 24,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Odolný podzemní letecký komplex v masivu Goleš u Prištiny.",
+      "x": 157490,
+      "z": 53211,
+      "elevationM": 544.8
+    },
+    {
+      "id": "sr_ponikve_depot",
+      "name": "Letecká základna a sklad paliv Ponikve (Užice)",
+      "category": "ammo_depot",
+      "faction": "enemy",
+      "lat": 43.898,
+      "lon": 19.698,
+      "headingDeg": 110,
+      "radiusM": 400,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1500,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Západní předsunutá základna a podzemní zásobníky paliva v horách u Užice.",
+      "x": 48646,
+      "z": -94399,
+      "elevationM": 907.1
+    },
+    {
+      "id": "sr_podgorica_sam",
+      "name": "PVO baterie Golubovci (Podgorica)",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 42.359,
+      "lon": 19.252,
+      "headingDeg": 225,
+      "radiusM": 350,
+      "samType": "SA-6",
+      "samRangeKm": 24,
+      "points": 1550,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Mobilní baterie 2K12 Kub chránící leteckou základnu Golubovci a přístup od Jadranu.",
+      "x": 12365,
+      "z": 76922,
+      "elevationM": 30.5
+    },
+    {
+      "id": "sr_bar_frigate",
+      "name": "Fregata třídy Kotor u přístavu Bar",
+      "category": "warship",
+      "faction": "enemy",
+      "lat": 42.088,
+      "lon": 19.045,
+      "headingDeg": 295,
+      "radiusM": 280,
+      "samType": "SA-N-4",
+      "samRangeKm": 14,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Jugoslávská raketová fregata operující z námořní základny Bar v Černé Hoře.",
+      "x": -4474,
+      "z": 107090,
+      "elevationM": 0
+    }
+  ]
+}

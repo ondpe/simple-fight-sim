@@ -14,7 +14,8 @@
     "data:nato": "node scripts/build-theater.mjs --theater nato-east-front",
     "data:taiwan": "node scripts/build-theater.mjs --theater taiwan-defense",
     "data:libya": "node scripts/build-theater.mjs --theater libya",
-    "data:vietnam": "node scripts/build-theater.mjs --theater vietnam"
+    "data:vietnam": "node scripts/build-theater.mjs --theater vietnam",
+    "data:balkans": "node scripts/build-theater.mjs --theater balkans-1999"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

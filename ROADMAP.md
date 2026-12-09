@@ -75,8 +75,9 @@
   - **Lockheed F-117A Nighthawk** (`src/aircraft/f117a.json`, 1983) — podzvukový stealth útočný letoun bez přídavného spalování (2× GE F404, 96 kN), **extrémní stealth RCS (`0.30×`, −70 % dosahu nepřátelských radarů)** a interní pumovnice `Stealth Nighthawk (LGB)`.
   - **Saab JAS-39C Gripen** (`src/aircraft/gripenC.json`, 1997) — Volvo RM12, 86.5 kN AB, STOL krátký vzlet/přistání, vysoká obratnost.
   - **Lockheed Martin F-35A Lightning II** (`src/aircraft/f35a.json`, 2016) — P&W F135, 191 kN AB, **stealth RCS (`0.45×`)** zkracující detekční a zaměřovací dosah nepřátelských SAM radarů a stíhačů o 55 %.
-- [x] Celkem **8 předpočítaných bojišť** přes `scripts/build-theater.mjs` přepínatelných v Briefingu:
+- [x] Celkem **9 předpočítaných bojišť** přes `scripts/build-theater.mjs` přepínatelných v Briefingu:
   - **Perský záliv — Desert Storm (1991)** (`persian-gulf`, `OEDR` Dhahran + `USS Ranger CV-61`)
+  - **Srbsko & Balkán — Operation Allied Force (1999)** (`balkans-1999`, `LIBV` Gioia del Colle, `USS Theodore Roosevelt CVN-71`, `LQTZ` Tuzla, `LATI` Tirana vs. Bělehrad, Buđanovci SA-3, Batajnica, Pančevo, Novi Sad, Niš, Slatina)
   - **Libye — Záliv Velká Syrta / El Dorado Canyon (1986)** (`libya`, `USS Saratoga CV-60` & `USS America CV-66` vs. Tripolis, Syrta SA-5, Ras Lanuf & korvety)
   - **Vietnam — Rolling Thunder / Linebacker (1972)** (`vietnam`, tropický biom, `USS Constellation CVA-64` & `USS Coral Sea CVA-43` vs. Hanoj, Haiphong, mosty Paul Doumer & Dragon's Jaw, Phuc Yen, SA-2)
   - **Střední Evropa — Fulda Gap (Studená válka)** (`central-europe`, Ramstein AB & Německo vs. PVO a tankové sklady)

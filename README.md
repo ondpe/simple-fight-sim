@@ -4,15 +4,15 @@ Prohlížečový 3D bojový letecký simulátor kombinující:
 - **Přesnější 6-DoF letový model a on-the-fly streaming reálného světa** z [prague-flight-sim](https://github.com/ondpe/prague-flight-sim) (Three.js + TypeScript + Vite, AWS Mapzen Terrarium DEM, OpenFreeMap MVT, 3D OSM budovy, reálná letiště se skutečnou orientací drah, starty vždy ze země nebo letadlové lodi).
 - **Zjednodušenou, svižnou bojovou mechaniku, mise a kampaň** inspirovanou **F-15 Strike Eagle II** (reference: [neuviemeporte/f15se2-ex](https://github.com/neuviemeporte/f15se2-ex), MIT licence — bez původních proprietárních assetů).
 
-## Letouny (6-DoF) a 8 bojišť
+## Letouny (6-DoF) a 9 bojišť
 
 - **4 hratelné bojové letouny** (vybíratelné pro všechna bojiště od roku zavedení daného letounu dále):
   - `F-15E Strike Eagle` (1972) — víceúčelová stíhačka pro všechna bojiště.
   - `Lockheed F-117A Nighthawk` (1983) — podzvukový stealth bombardér pro tajné údery (RCS −70 % proti SAM radarům, interní pumovnice `Stealth Nighthawk (LGB)`).
   - `Saab JAS-39C Gripen` (1997) — STOL, vysoká obratnost.
   - `Lockheed Martin F-35A Lightning II` (2016) — víceúčelová 5. generace, stealth RCS −55 %.
-- **8 předpočítaných bojišť** (přepínatelných v Briefingu, okolní svět streamován on-the-fly z AWS DEM + OpenFreeMap OSM):
-  - *Historická F-15 SE2:* **Vietnam (1972)**, **Libye (1986)**, **Střední Evropa — Fulda Gap (1988)**, **Perský záliv (1991)**.
+- **9 předpočítaných bojišť** (přepínatelných v Briefingu, okolní svět streamován on-the-fly z AWS DEM + OpenFreeMap OSM):
+  - *Historická:* **Vietnam (1972)**, **Libye (1986)**, **Střední Evropa — Fulda Gap (1988)**, **Perský záliv (1991)**, **Srbsko & Balkán — Operation Allied Force (1999)**.
   - *Současná & hypotetická (2026):* **Perský záliv / Írán (US Strike)**, **Obrana Ukrajiny (ruské rafinérie v týlu)**, **Obrana NATO (CZ/PL vs. RU/SK/HU)**, **Obrana Tchaj-wanu (jih & východ + CVN-76 vs. invaze ČLR)**.
 
 ## Architektura v kostce

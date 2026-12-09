@@ -1,0 +1,1715 @@
+{
+  "airports": [
+    {
+      "icao": "LIBV",
+      "name": "Gioia del Colle Antonio Ramirez Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 40.767799,
+      "lon": 16.9333,
+      "x": -176257,
+      "z": 254055,
+      "elevationM": 350.1,
+      "runways": [
+        {
+          "id": "14L/32R",
+          "surface": "paved",
+          "lengthM": 2969,
+          "widthM": 30,
+          "elevationM": 350.1,
+          "ends": [
+            {
+              "ident": "14L",
+              "x": -177159.8,
+              "z": 252507.1,
+              "headingDeg": 141.9,
+              "papi": true,
+              "ils": {
+                "ident": "GIO",
+                "freqMhz": 109.7,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "32R",
+              "x": -175329.3,
+              "z": 254844.9,
+              "headingDeg": 321.9,
+              "papi": true,
+              "ils": {
+                "ident": "GIC",
+                "freqMhz": 110.5,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "14R/32L",
+          "surface": "paved",
+          "lengthM": 2987,
+          "widthM": 45,
+          "elevationM": 350.1,
+          "ends": [
+            {
+              "ident": "14R",
+              "x": -177159.8,
+              "z": 253252.8,
+              "headingDeg": 142.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "32L",
+              "x": -175329.3,
+              "z": 255613,
+              "headingDeg": 322.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CVN71",
+      "name": "USS Theodore Roosevelt (CVN-71) — Adriatic Sea",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 41.8,
+      "lon": 17.35,
+      "x": -142359,
+      "z": 139150,
+      "elevationM": 22,
+      "runways": [
+        {
+          "id": "32/14",
+          "surface": "paved",
+          "lengthM": 333,
+          "widthM": 56,
+          "elevationM": 22,
+          "ends": [
+            {
+              "ident": "32",
+              "x": -142252,
+              "z": 139277.5,
+              "headingDeg": 320,
+              "papi": true,
+              "ils": {
+                "ident": "CVN71",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "14",
+              "x": -142466,
+              "z": 139022.5,
+              "headingDeg": 140,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LIBA",
+      "name": "Amendola Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 41.538443,
+      "lon": 15.717181,
+      "x": -275186,
+      "z": 168267,
+      "elevationM": 54.6,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2609,
+          "widthM": 44,
+          "elevationM": 54.6,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -276640.2,
+              "z": 167603.5,
+              "headingDeg": 114.4,
+              "papi": true,
+              "ils": {
+                "ident": "AMD",
+                "freqMhz": 109.9,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "29",
+              "x": -274264.8,
+              "z": 168683.4,
+              "headingDeg": 294.4,
+              "papi": true,
+              "ils": {
+                "ident": "AMA",
+                "freqMhz": 111.1,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LIBR",
+      "name": "Brindisi Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 40.6576,
+      "lon": 17.947001,
+      "x": -93794,
+      "z": 266322,
+      "elevationM": 8.7,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 1828,
+          "widthM": 45,
+          "elevationM": 8.7,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -94624,
+              "z": 266911.8,
+              "headingDeg": 51.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -93200.4,
+              "z": 265765.2,
+              "headingDeg": 231.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2854,
+          "widthM": 45,
+          "elevationM": 8.7,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -95422.1,
+              "z": 264423.3,
+              "headingDeg": 138.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -93525.8,
+              "z": 266555.9,
+              "headingDeg": 318.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LQTZ",
+      "name": "Tuzla International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 44.459858,
+      "lon": 18.723627,
+      "x": -30617,
+      "z": -156945,
+      "elevationM": 234.5,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2535,
+          "widthM": 45,
+          "elevationM": 234.5,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -31782.7,
+              "z": -156939,
+              "headingDeg": 95.8,
+              "papi": true,
+              "ils": {
+                "ident": "TZL",
+                "freqMhz": 110.3,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "27",
+              "x": -29260.9,
+              "z": -156683,
+              "headingDeg": 275.8,
+              "papi": true,
+              "ils": {
+                "ident": "TZA",
+                "freqMhz": 109.5,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LQSA",
+      "name": "Sarajevo International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 43.8246,
+      "lon": 18.331499,
+      "x": -62516,
+      "z": -86228,
+      "elevationM": 507.9,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2633,
+          "widthM": 46,
+          "elevationM": 507.9,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -63687.3,
+              "z": -86829.8,
+              "headingDeg": 117.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -61344.6,
+              "z": -85627.2,
+              "headingDeg": 297.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LATI",
+      "name": "Tirana International Airport Mother Teresa",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 41.4147,
+      "lon": 19.7206,
+      "x": 50485,
+      "z": 182042,
+      "elevationM": 35.8,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 2740,
+          "widthM": 45,
+          "elevationM": 35.8,
+          "ends": [
+            {
+              "ident": "17",
+              "x": 50346.4,
+              "z": 180672.6,
+              "headingDeg": 174.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": 50614.7,
+              "z": 183399.7,
+              "headingDeg": 354.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LWSK",
+      "name": "Skopje International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 41.958087,
+      "lon": 21.622581,
+      "x": 205207,
+      "z": 121552,
+      "elevationM": 236.1,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 2446,
+          "widthM": 45,
+          "elevationM": 236.1,
+          "ends": [
+            {
+              "ident": "16",
+              "x": 204809.9,
+              "z": 119969.4,
+              "headingDeg": 165.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": 205411.8,
+              "z": 122340.7,
+              "headingDeg": 345.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYBT",
+      "name": "Batajnica Air Base",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 44.935299,
+      "lon": 20.2575,
+      "x": 94160,
+      "z": -209871,
+      "elevationM": 80.8,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1005,
+          "widthM": 58,
+          "elevationM": 80.8,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 93574.6,
+              "z": -209749.2,
+              "headingDeg": 124.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 94404.4,
+              "z": -209181.4,
+              "headingDeg": 304.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12L/30R",
+          "surface": "paved",
+          "lengthM": 2549,
+          "widthM": 45,
+          "elevationM": 80.8,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": 92549.6,
+              "z": -211229.5,
+              "headingDeg": 124.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30R",
+              "x": 94648.4,
+              "z": -209782.7,
+              "headingDeg": 304.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYBE",
+      "name": "Belgrade Nikola Tesla Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 44.818401,
+      "lon": 20.309099,
+      "x": 98358,
+      "z": -196858,
+      "elevationM": 99.5,
+      "runways": [
+        {
+          "id": "12L/30R",
+          "surface": "paved",
+          "lengthM": 3472,
+          "widthM": 45,
+          "elevationM": 99.5,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": 96883,
+              "z": -197762.1,
+              "headingDeg": 121.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30R",
+              "x": 99850.9,
+              "z": -195960.3,
+              "headingDeg": 301.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12R/30L",
+          "surface": "paved",
+          "lengthM": 3578,
+          "widthM": 45,
+          "elevationM": 99.5,
+          "ends": [
+            {
+              "ident": "12R",
+              "x": 96794.9,
+              "z": -197591.8,
+              "headingDeg": 121.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30L",
+              "x": 99853.4,
+              "z": -195735.6,
+              "headingDeg": 301.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYNI",
+      "name": "Niš Constantine the Great Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 43.336538,
+      "lon": 21.856242,
+      "x": 224215,
+      "z": -31897,
+      "elevationM": 196.6,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2499,
+          "widthM": 45,
+          "elevationM": 196.6,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 222999.2,
+              "z": -32416.6,
+              "headingDeg": 113.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 225293.3,
+              "z": -31425.4,
+              "headingDeg": 293.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYPG",
+      "name": "Podgorica Airport / Podgorica Golubovci Airbase",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 42.359402,
+      "lon": 19.2519,
+      "x": 12357,
+      "z": 76877,
+      "elevationM": 30.5,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 2501,
+          "widthM": 45,
+          "elevationM": 30.5,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 12446.3,
+              "z": 75630.6,
+              "headingDeg": 184.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 12259.1,
+              "z": 78124.2,
+              "headingDeg": 4.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "BKPR",
+      "name": "Priština Adem Jashari International Airport",
+      "type": "large_airport",
+      "faction": "neutral",
+      "lat": 42.5728,
+      "lon": 21.035801,
+      "x": 157474,
+      "z": 53122,
+      "elevationM": 544.8,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 3047,
+          "widthM": 45,
+          "elevationM": 544.8,
+          "ends": [
+            {
+              "ident": "17",
+              "x": 157375.8,
+              "z": 51726.5,
+              "headingDeg": 175.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": 157601.6,
+              "z": 54765.3,
+              "headingDeg": 355.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HR-0034",
+      "name": "Udbina Airfield",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 44.557598,
+      "lon": 15.7744,
+      "x": -270531,
+      "z": -167826,
+      "elevationM": 718.6,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2791,
+          "widthM": 30,
+          "elevationM": 718.6,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -271661.7,
+              "z": -168649.6,
+              "headingDeg": 126.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -269408.3,
+              "z": -167002.4,
+              "headingDeg": 306.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LAKU",
+      "name": "Kukës International Airport",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 42.035802,
+      "lon": 20.415955,
+      "x": 107050,
+      "z": 112901,
+      "elevationM": 352.3,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 1905,
+          "widthM": 30,
+          "elevationM": 352.3,
+          "ends": [
+            {
+              "ident": "01",
+              "x": 106822.5,
+              "z": 113868,
+              "headingDeg": 12.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": 107243.4,
+              "z": 112010.2,
+              "headingDeg": 192.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LAKV",
+      "name": "Kuçovë Air Base",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 40.7719,
+      "lon": 19.901899,
+      "x": 65233,
+      "z": 253598,
+      "elevationM": 41.1,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "paved",
+          "lengthM": 2797,
+          "widthM": 67,
+          "elevationM": 41.1,
+          "ends": [
+            {
+              "ident": "14",
+              "x": 64313.8,
+              "z": 252540.7,
+              "headingDeg": 139.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": 66144,
+              "z": 254655.5,
+              "headingDeg": 319.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LDDU",
+      "name": "Dubrovnik Ruđer Bošković Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 42.562247,
+      "lon": 18.265543,
+      "x": -67881,
+      "z": 54297,
+      "elevationM": 152.9,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 3209,
+          "widthM": 45,
+          "elevationM": 152.9,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -69346.9,
+              "z": 53481.2,
+              "headingDeg": 118.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -66527.1,
+              "z": 55012.1,
+              "headingDeg": 298.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LDOS",
+      "name": "Osijek Airport",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 45.462355,
+      "lon": 18.811278,
+      "x": -23487,
+      "z": -268543,
+      "elevationM": 88.5,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2586,
+          "widthM": 45,
+          "elevationM": 88.5,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -24697.3,
+              "z": -268982.6,
+              "headingDeg": 109.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -22265,
+              "z": -268103.2,
+              "headingDeg": 289.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LDSB",
+      "name": "Brač Airport",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 43.284454,
+      "lon": 16.678362,
+      "x": -196995,
+      "z": -26099,
+      "elevationM": 530.4,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "paved",
+          "lengthM": 1764,
+          "widthM": 30,
+          "elevationM": 530.4,
+          "ends": [
+            {
+              "ident": "03",
+              "x": -197485.1,
+              "z": -25386.9,
+              "headingDeg": 35.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": -196470.3,
+              "z": -26830.2,
+              "headingDeg": 215.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LDSH",
+      "name": "Hvar Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 43.181702,
+      "lon": 16.633301,
+      "x": -200661,
+      "z": -14661,
+      "elevationM": 24.8,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "grass",
+          "lengthM": 743,
+          "widthM": 30,
+          "elevationM": 24.8,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -201010.9,
+              "z": -14727.7,
+              "headingDeg": 102.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -200285.8,
+              "z": -14567.1,
+              "headingDeg": 282.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LDSP",
+      "name": "Split Saint Jerome Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 43.538898,
+      "lon": 16.298,
+      "x": -227937,
+      "z": -54424,
+      "elevationM": 18.3,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 2555,
+          "widthM": 45,
+          "elevationM": 18.3,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -228945.8,
+              "z": -53667.4,
+              "headingDeg": 52.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -226912.1,
+              "z": -55214.9,
+              "headingDeg": 232.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LIBD",
+      "name": "Bari Karol Wojtyła International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 41.138901,
+      "lon": 16.760599,
+      "x": -190306,
+      "z": 212744,
+      "elevationM": 43.3,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2919,
+          "widthM": 45,
+          "elevationM": 43.3,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -191930.3,
+              "z": 213415.8,
+              "headingDeg": 68.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -189208.6,
+              "z": 212361.4,
+              "headingDeg": 248.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LIBF",
+      "name": "Foggia Gino Lisa Airport",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 41.433596,
+      "lon": 15.534566,
+      "x": -290041,
+      "z": 179938,
+      "elevationM": 80,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "paved",
+          "lengthM": 1731,
+          "widthM": 47,
+          "elevationM": 80,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -290399.5,
+              "z": 179078.4,
+              "headingDeg": 157.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -289724.8,
+              "z": 180672.6,
+              "headingDeg": 337.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LQBI",
+      "name": "Bihać Golubić Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 44.797061,
+      "lon": 15.904474,
+      "x": -259950,
+      "z": -194483,
+      "elevationM": 226.3,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1085,
+          "widthM": 76,
+          "elevationM": 226.3,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -260421.8,
+              "z": -194764.5,
+              "headingDeg": 120.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -259485.1,
+              "z": -194216.1,
+              "headingDeg": 300.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LQBK",
+      "name": "Banja Luka International Airport",
+      "type": "large_airport",
+      "faction": "neutral",
+      "lat": 44.941399,
+      "lon": 17.297501,
+      "x": -146630,
+      "z": -210551,
+      "elevationM": 118.4,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 2494,
+          "widthM": 45,
+          "elevationM": 118.4,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -146865.7,
+              "z": -211775.2,
+              "headingDeg": 169.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -146393.9,
+              "z": -209326.2,
+              "headingDeg": 349.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LQMO",
+      "name": "Mostar International Airport",
+      "type": "large_airport",
+      "faction": "neutral",
+      "lat": 43.282489,
+      "lon": 17.846101,
+      "x": -102002,
+      "z": -25881,
+      "elevationM": 44.7,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "paved",
+          "lengthM": 2392,
+          "widthM": 48,
+          "elevationM": 44.7,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -102474.1,
+              "z": -27039.6,
+              "headingDeg": 157.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -101571.1,
+              "z": -24824.2,
+              "headingDeg": 337.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LRCS",
+      "name": "Caransebeş Airport",
+      "type": "medium_airport",
+      "faction": "neutral",
+      "lat": 45.420142,
+      "lon": 22.252507,
+      "x": 256450,
+      "z": -263844,
+      "elevationM": 255,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2072,
+          "widthM": 45,
+          "elevationM": 255,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 255587.3,
+              "z": -264229.1,
+              "headingDeg": 108.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 257555.9,
+              "z": -263583.6,
+              "headingDeg": 288.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LW66",
+      "name": "Malo Konjari Sport Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 41.333099,
+      "lon": 21.4491,
+      "x": 191095,
+      "z": 191125,
+      "elevationM": 620,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 1076,
+          "widthM": 80,
+          "elevationM": 620,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 190744.8,
+              "z": 191537.3,
+              "headingDeg": 40,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 191436.3,
+              "z": 190713.5,
+              "headingDeg": 220,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LW67",
+      "name": "Kumanovo Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 42.154242,
+      "lon": 21.699328,
+      "x": 211450,
+      "z": 99716,
+      "elevationM": 370.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 907,
+          "widthM": 81,
+          "elevationM": 370.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 211049.3,
+              "z": 99453.2,
+              "headingDeg": 128.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 211757,
+              "z": 100020.9,
+              "headingDeg": 308.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LW74",
+      "name": "Logovardi Sport Aerodrome",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 41.017721,
+      "lon": 21.426186,
+      "x": 189231,
+      "z": 226233,
+      "elevationM": 594.4,
+      "runways": [
+        {
+          "id": "17L/35R",
+          "surface": "grass",
+          "lengthM": 1211,
+          "widthM": 98,
+          "elevationM": 594.4,
+          "ends": [
+            {
+              "ident": "17L",
+              "x": 189223.6,
+              "z": 225434.3,
+              "headingDeg": 169.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35R",
+              "x": 189443.3,
+              "z": 226625.4,
+              "headingDeg": 349.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LW75",
+      "name": "Stenkovec Brazda Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 42.0594,
+      "lon": 21.388514,
+      "x": 186166,
+      "z": 110274,
+      "elevationM": 350.5,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1186,
+          "widthM": 51,
+          "elevationM": 350.5,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 185863.9,
+              "z": 109995.2,
+              "headingDeg": 121.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 186872.6,
+              "z": 110618.6,
+              "headingDeg": 301.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LWOH",
+      "name": "Ohrid St. Paul the Apostle Airport",
+      "type": "large_airport",
+      "faction": "neutral",
+      "lat": 41.18,
+      "lon": 20.7423,
+      "x": 133598,
+      "z": 208168,
+      "elevationM": 700.6,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 2540,
+          "widthM": 45,
+          "elevationM": 700.6,
+          "ends": [
+            {
+              "ident": "01",
+              "x": 133223.6,
+              "z": 209393,
+              "headingDeg": 17.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": 133972.1,
+              "z": 206966.1,
+              "headingDeg": 197.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LY87",
+      "name": "Kovin Airstrip",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 44.7743,
+      "lon": 20.9613,
+      "x": 151413,
+      "z": -191949,
+      "elevationM": 85.3,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2224,
+          "widthM": 30,
+          "elevationM": 85.3,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 150623.9,
+              "z": -192728.3,
+              "headingDeg": 134.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 152210.3,
+              "z": -191169.8,
+              "headingDeg": 314.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LY89",
+      "name": "Bor Airport",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 44.0182,
+      "lon": 22.1371,
+      "x": 247062,
+      "z": -107780,
+      "elevationM": 379.9,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "paved",
+          "lengthM": 1067,
+          "widthM": 30,
+          "elevationM": 379.9,
+          "ends": [
+            {
+              "ident": "15",
+              "x": 246842.4,
+              "z": -108269.6,
+              "headingDeg": 155.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": 247289.8,
+              "z": -107301.4,
+              "headingDeg": 335.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYKV",
+      "name": "Morava Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 43.817519,
+      "lon": 20.586662,
+      "x": 120937,
+      "z": -85440,
+      "elevationM": 209.4,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2278,
+          "widthM": 30,
+          "elevationM": 209.4,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 120145.4,
+              "z": -86323.2,
+              "headingDeg": 137.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 121679.3,
+              "z": -84638.6,
+              "headingDeg": 317.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYLE",
+      "name": "Leskovac / Mira Sport Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 43.019665,
+      "lon": 21.931963,
+      "x": 230375,
+      "z": 3377,
+      "elevationM": 224,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "grass",
+          "lengthM": 1115,
+          "widthM": 100,
+          "elevationM": 224,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 230483.3,
+              "z": 2727.2,
+              "headingDeg": 182.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 230434.4,
+              "z": 3840.6,
+              "headingDeg": 2.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYSM",
+      "name": "Sremska Mitrovica / Veliki Radinci Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 45.037414,
+      "lon": 19.660184,
+      "x": 45570,
+      "z": -221239,
+      "elevationM": 96,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 1140,
+          "widthM": 58,
+          "elevationM": 96,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 45038.2,
+              "z": -221261.3,
+              "headingDeg": 91.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 46177.8,
+              "z": -221225.5,
+              "headingDeg": 271.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYTV",
+      "name": "Tivat Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 42.404701,
+      "lon": 18.723301,
+      "x": -30644,
+      "z": 71835,
+      "elevationM": 3.5,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "paved",
+          "lengthM": 2487,
+          "widthM": 45,
+          "elevationM": 3.5,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -31457.2,
+              "z": 70899.6,
+              "headingDeg": 139.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -29830.4,
+              "z": 72781.2,
+              "headingDeg": 319.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYUZ",
+      "name": "Ponikve Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 43.898899,
+      "lon": 19.697701,
+      "x": 48622,
+      "z": -94499,
+      "elevationM": 907.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 3122,
+          "widthM": 45,
+          "elevationM": 907.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 47124.9,
+              "z": -94955.9,
+              "headingDeg": 107,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 50110.3,
+              "z": -94042.9,
+              "headingDeg": 287,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LYVR",
+      "name": "Vršac Airfield",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 45.147736,
+      "lon": 21.309374,
+      "x": 179728,
+      "z": -233520,
+      "elevationM": 84.1,
+      "runways": [
+        {
+          "id": "01L/19R",
+          "surface": "grass",
+          "lengthM": 843,
+          "widthM": 70,
+          "elevationM": 84.1,
+          "ends": [
+            {
+              "ident": "01L",
+              "x": 179591.9,
+              "z": -233126.3,
+              "headingDeg": 12.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "19R",
+              "x": 179771,
+              "z": -233950.1,
+              "headingDeg": 192.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "01R/19L",
+          "surface": "paved",
+          "lengthM": 1002,
+          "widthM": 22,
+          "elevationM": 84.1,
+          "ends": [
+            {
+              "ident": "01R",
+              "x": 179665.2,
+              "z": -232937.3,
+              "headingDeg": 12.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "19L",
+              "x": 179876.7,
+              "z": -233916.6,
+              "headingDeg": 192.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "XK-0010",
+      "name": "Gjakovë Air Base",
+      "type": "small_airport",
+      "faction": "neutral",
+      "lat": 42.435066,
+      "lon": 20.427768,
+      "x": 108011,
+      "z": 68454,
+      "elevationM": 410.4,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 1795,
+          "widthM": 30,
+          "elevationM": 410.4,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 107965.1,
+              "z": 67626.8,
+              "headingDeg": 177.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 108054.6,
+              "z": 69419.2,
+              "headingDeg": 357.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

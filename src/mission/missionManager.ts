@@ -96,6 +96,7 @@ export type TheaterId =
   | 'libya'
   | 'vietnam'
   | 'central-europe'
+  | 'balkans-1999'
   | 'iran-strike'
   | 'ukraine-deep-strike'
   | 'nato-east-front'
@@ -116,6 +117,13 @@ export const THEATER_CATALOG: TheaterOption[] = [
     era: '1991',
     year: 1991,
     subtitle: 'Dhahran / USS Ranger CV-61 vs. Irák & Kuvajt',
+  },
+  {
+    id: 'balkans-1999',
+    label: 'Srbsko & Balkán — Operation Allied Force (1999)',
+    era: '1999',
+    year: 1999,
+    subtitle: 'Gioia del Colle / USS Theodore Roosevelt CVN-71 / Tuzla vs. Bělehrad, Batajnica, Pančevo & SA-3',
   },
   {
     id: 'libya',
