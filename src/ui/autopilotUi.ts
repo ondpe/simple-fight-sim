@@ -45,40 +45,40 @@ export class AutopilotPanel {
     this.el.className = 'ap-panel hidden';
     this.el.innerHTML = `
       <div class="ap-row">
-        <button id="ap-master" class="bar-btn ap-btn" title="Zapnout / vypnout autopilota [Z]">AP</button>
+        <button id="ap-master" class="bar-btn ap-btn" title="Autopilot [Z]">AP</button>
 
         <div class="ap-group">
-          <button id="ap-hdg-mode" class="bar-btn ap-btn" title="Režim udržování kurzu (Heading Select)">HDG</button>
-          <button id="ap-hdg-m10" class="bar-btn ap-step" title="Kurz −10°">−10</button>
-          <button id="ap-hdg-m1" class="bar-btn ap-step" title="Kurz −1°">−1</button>
-          <button id="ap-hdg-val" class="bar-btn ap-val" title="Klikem synchronizovat aktuální kurz">240°</button>
-          <button id="ap-hdg-p1" class="bar-btn ap-step" title="Kurz +1°">+1</button>
-          <button id="ap-hdg-p10" class="bar-btn ap-step" title="Kurz +10°">+10</button>
+          <button id="ap-hdg-mode" class="bar-btn ap-btn" title="Heading Select">HDG</button>
+          <button id="ap-hdg-m10" class="bar-btn ap-step" title="HDG −10°">−10</button>
+          <button id="ap-hdg-m1" class="bar-btn ap-step" title="HDG −1°">−1</button>
+          <button id="ap-hdg-val" class="bar-btn ap-val" title="Sync current heading">240°</button>
+          <button id="ap-hdg-p1" class="bar-btn ap-step" title="HDG +1°">+1</button>
+          <button id="ap-hdg-p10" class="bar-btn ap-step" title="HDG +10°">+10</button>
         </div>
 
         <div class="ap-group">
-          <button id="ap-alt-m5" class="bar-btn ap-step" title="Výška −500 ft">−500</button>
-          <button id="ap-alt-m1" class="bar-btn ap-step" title="Výška −100 ft">−100</button>
-          <button id="ap-alt-val" class="bar-btn ap-val" title="Klikem synchronizovat aktuální výšku">3000 ft</button>
-          <button id="ap-alt-p1" class="bar-btn ap-step" title="Výška +100 ft">+100</button>
-          <button id="ap-alt-p5" class="bar-btn ap-step" title="Výška +500 ft">+500</button>
+          <button id="ap-alt-m5" class="bar-btn ap-step" title="ALT −500 ft">−500</button>
+          <button id="ap-alt-m1" class="bar-btn ap-step" title="ALT −100 ft">−100</button>
+          <button id="ap-alt-val" class="bar-btn ap-val" title="Sync current altitude">3000 ft</button>
+          <button id="ap-alt-p1" class="bar-btn ap-step" title="ALT +100 ft">+100</button>
+          <button id="ap-alt-p5" class="bar-btn ap-step" title="ALT +500 ft">+500</button>
         </div>
 
         <div class="ap-group">
-          <button id="ap-nav-mode" class="bar-btn ap-btn" title="NAV: sleduje waypointy a cíl letového plánu">NAV</button>
-          <button id="ap-wp-skip" class="bar-btn ap-step hidden" title="Přeskočit aktivní waypoint">⏭</button>
+          <button id="ap-nav-mode" class="bar-btn ap-btn" title="NAV Flight Plan">NAV</button>
+          <button id="ap-wp-skip" class="bar-btn ap-step hidden" title="Skip Waypoint">⏭</button>
         </div>
 
-        <button id="ap-ils-mode" class="bar-btn ap-btn" title="ILS APR: natočí na průsečík osy v hladině a přistane">ILS</button>
+        <button id="ap-ils-mode" class="bar-btn ap-btn" title="ILS Approach">ILS</button>
 
         <div id="ap-at-wrap" class="ap-group hidden">
-          <button id="ap-at-btn" class="bar-btn ap-btn" title="Autothrottle (automatický plyn)">A/T</button>
-          <button id="ap-spd-m10" class="bar-btn ap-step" title="Rychlost −10 kt">−</button>
-          <button id="ap-spd-val" class="bar-btn ap-val" title="Cílová rychlost A/T">140 kt</button>
-          <button id="ap-spd-p10" class="bar-btn ap-step" title="Rychlost +10 kt">+</button>
+          <button id="ap-at-btn" class="bar-btn ap-btn" title="Autothrottle">A/T</button>
+          <button id="ap-spd-m10" class="bar-btn ap-step" title="Speed −10 kt">−</button>
+          <button id="ap-spd-val" class="bar-btn ap-val" title="Target Speed">140 kt</button>
+          <button id="ap-spd-p10" class="bar-btn ap-step" title="Speed +10 kt">+</button>
         </div>
 
-        <button id="ap-close" class="bar-btn icon-btn" title="Skrýt panel AP">✕</button>
+        <button id="ap-close" class="bar-btn icon-btn" title="Hide AP">✕</button>
       </div>
       <div id="ap-status" class="ap-status hidden"></div>
     `;

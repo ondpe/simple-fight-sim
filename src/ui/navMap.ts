@@ -196,28 +196,28 @@ export class NavMapPanel {
     this.drawer.innerHTML = `
       <div class="nav-header">
         <div class="nav-title">
-          <strong>ČR</strong>
-          <span class="nav-sub" title="Klik na letiště: start/cíl • Pravý klik nebo +WP: waypoint">510×310 km • ${airports.length} letišť</span>
+          <strong>TACTICAL MAP</strong>
+          <span class="nav-sub">${airports.length} airbases</span>
         </div>
         <div class="nav-actions">
-          <button id="nav-btn-wp" class="bar-btn nav-wp-btn" title="Přidávat waypointy kliknutím na mapu">+WP</button>
-          <button id="nav-btn-asp" class="bar-btn icon-btn active" title="Vzdušné prostory ČR">${ICO_AIRSPACE}</button>
-          <button id="nav-btn-rds" class="bar-btn icon-btn active" title="Dálnice a hlavní silnice">${ICO_ROAD}</button>
-          <button id="nav-btn-flw" class="bar-btn icon-btn" title="Sledovat polohu letadla">${ICO_FOLLOW}</button>
-          <button id="nav-btn-center" class="bar-btn icon-btn" title="Vycentrovat na letadlo">${ICO_TARGET}</button>
-          <button id="nav-btn-all" class="bar-btn icon-btn" title="Zobrazit celou ČR">${ICO_FIT}</button>
-          <button id="nav-close-btn" class="bar-btn icon-btn" title="Zavřít mapu [N]">${ICO_CLOSE}</button>
+          <button id="nav-btn-wp" class="bar-btn nav-wp-btn" title="Add Waypoint">+WP</button>
+          <button id="nav-btn-asp" class="bar-btn icon-btn active" title="SAM Threat Rings">${ICO_AIRSPACE}</button>
+          <button id="nav-btn-rds" class="bar-btn icon-btn active" title="Roads">${ICO_ROAD}</button>
+          <button id="nav-btn-flw" class="bar-btn icon-btn" title="Follow Aircraft">${ICO_FOLLOW}</button>
+          <button id="nav-btn-center" class="bar-btn icon-btn" title="Center on Aircraft">${ICO_TARGET}</button>
+          <button id="nav-btn-all" class="bar-btn icon-btn" title="Fit Theater">${ICO_FIT}</button>
+          <button id="nav-close-btn" class="bar-btn icon-btn" title="Close [N]">${ICO_CLOSE}</button>
         </div>
       </div>
       <div class="nav-canvas-wrap">
         <canvas id="nav-canvas"></canvas>
         <div class="nav-zoom-stack">
-          <button id="nav-zoom-in" class="nav-zoom-btn" type="button" title="Přiblížit">+</button>
-          <button id="nav-zoom-out" class="nav-zoom-btn" type="button" title="Oddálit">−</button>
+          <button id="nav-zoom-in" class="nav-zoom-btn" type="button" title="Zoom In">+</button>
+          <button id="nav-zoom-out" class="nav-zoom-btn" type="button" title="Zoom Out">−</button>
         </div>
       </div>
       <div id="nav-fpl" class="nav-fpl hidden"></div>
-      <div id="nav-footer" class="nav-footer" title="Klik na letiště vybere start/cíl • Pravý klik nebo +WP přidá waypoint"></div>
+      <div id="nav-footer" class="nav-footer"></div>
     `;
     document.body.appendChild(this.drawer);
 
@@ -879,10 +879,10 @@ export class NavMapPanel {
 
     if (includeTeleportAir) {
       const suggested = this.suggestPlaceName(clampedX, clampedZ);
-      addItem('➕ Přidat waypoint sem', suggested ?? 'Bod letového plánu', () => {
+      addItem('➕ Add Waypoint Here', suggested ?? 'Flight plan point', () => {
         this.callbacks.onAddWaypoint(clampedX, clampedZ, suggested, 'waypoint');
       });
-      addItem('✈ Přesunout sem (ve vzduchu)', null, () => {
+      addItem('✈ Teleport Here (Airborne)', null, () => {
         this.callbacks.onTeleportAir(clampedX, clampedZ);
       });
     }
@@ -890,7 +890,7 @@ export class NavMapPanel {
     if (nearby.length > 0) {
       addHeader(`${nearby[0].airport.icao} • ${nearby[0].airport.name}`);
       const best = nearby[0];
-      addItem(`➕ Waypoint přes: ${best.airport.icao}`, 'Průlet v okruhu 5 km', () => {
+      addItem(`➕ Waypoint via ${best.airport.icao}`, 'Flyover 5 km', () => {
         this.callbacks.onAddWaypoint(best.airport.x, best.airport.z, best.airport.icao, 'airport');
       });
       for (const hit of nearby) {
@@ -898,15 +898,15 @@ export class NavMapPanel {
         const ilsTxt = hit.end.ils
           ? `ILS ${hit.end.ils.ident} ${hit.end.ils.freqMhz.toFixed(2)}`
           : 'VFR';
-        addItem(`🛫 Start: ${tag}`, 'Na prahu dráhy', () => {
+        addItem(`🛫 Depart: ${tag}`, 'Runway threshold', () => {
           this.callbacks.onSetStartThreshold(hit.airport, hit.runway, hit.end);
         });
-        addItem(`🎯 Cíl: ${tag}`, ilsTxt, () => {
+        addItem(`🎯 Destination: ${tag}`, ilsTxt, () => {
           this.callbacks.onSetDestinationThreshold(hit.airport, hit.runway, hit.end);
         });
       }
 
-      addItem(`🛬 Finále 5 NM: RWY ${best.end.ident}`, '3° sestup + cíl', () => {
+      addItem(`🛬 Final 5 NM: RWY ${best.end.ident}`, '3° glideslope', () => {
         this.callbacks.onTeleportFinal(best.airport, best.runway, best.end);
       });
     }
@@ -927,7 +927,7 @@ export class NavMapPanel {
   }
 
   private updateFooter(): void {
-    let destHtml = '<span class="nav-dest-none">Bez letového plánu • klik na letiště nebo +WP</span>';
+    let destHtml = '<span class="nav-dest-none">No flight plan • click airbase or +WP</span>';
     const activeWp =
       this.flightPlan.activeIndex >= 0 ? this.flightPlan.waypoints[this.flightPlan.activeIndex] : null;
     if (activeWp) {

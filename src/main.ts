@@ -23,14 +23,14 @@ import {
   type MissionBriefing,
   type TheaterId,
 } from './mission/missionManager';
-import { AtcSystem } from './nav/atc';
+import { CommandRadioSystem } from './combat/commandRadio';
 import { AutopilotController } from './nav/autopilot';
 import { FlightPlanManager } from './nav/flightPlan';
 import { buildIlsStations, computeIlsReading } from './nav/ils';
 import { DEG_TO_RAD, KT_TO_MPS, M_TO_NM, RAD_TO_DEG } from './physics/atmosphere';
 import { FlightDynamicsModel } from './physics/fdm';
 import { TerrainQuery } from './physics/terrainQuery';
-import { AtcPanel } from './ui/atcUi';
+import { CommandRadioPanel } from './ui/commandRadioUi';
 import { AutopilotPanel } from './ui/autopilotUi';
 import { FlightHud } from './ui/hud';
 import { InstrumentPanel } from './ui/instruments';
@@ -121,8 +121,8 @@ function buildPresets(_meta: RegionMetadata, airports: AirportData[], _ilsStatio
       id: `${ap.icao}_${end.ident}_thr`,
       label:
         ap.type === 'carrier'
-          ? `${ap.icao} ${shortName} • Paluba ${end.ident}`
-          : `${ap.icao} ${shortName} ${end.ident} • Vzlet`,
+          ? `${ap.icao} ${shortName} • Deck ${end.ident}`
+          : `${ap.icao} ${shortName} ${end.ident}`,
       x: end.x + Math.sin(rad) * offsetM,
       y: r.elevationM + 2.1,
       z: end.z - Math.cos(rad) * offsetM,
@@ -167,7 +167,6 @@ async function bootstrap(): Promise<void> {
   const hudSvg = document.getElementById('hud') as unknown as SVGSVGElement;
   const topBarEl = document.getElementById('top-bar')!;
   const instrumentsEl = document.getElementById('instruments')!;
-  const pointerHintEl = document.getElementById('pointer-hint')!;
 
   // Register PWA Service Worker for offline play & standalone installation
   if ('serviceWorker' in navigator) {
@@ -181,7 +180,7 @@ async function bootstrap(): Promise<void> {
   // Small unobtrusive streaming status pill (fades out once lazy layers finish)
   const loadPill = document.createElement('div');
   loadPill.className = 'load-pill';
-  loadPill.textContent = 'Načítám terén…';
+  loadPill.textContent = 'Loading terrain…';
   document.body.appendChild(loadPill);
 
   // PHASE 1: Instant terrain + real Persian Gulf airports + carrier + military target complexes
@@ -288,8 +287,7 @@ async function bootstrap(): Promise<void> {
   const fdm = new FlightDynamicsModel(currentSpec);
   const autopilot = new AutopilotController(currentSpec);
   const flightPlan = new FlightPlanManager();
-  const atc = new AtcSystem(airports);
-  atc.setAircraft(currentSpec.id);
+  const commandRadio = new CommandRadioSystem();
   const audio = new EngineAudio();
   const instruments = new InstrumentPanel(instrumentsEl, currentSpec);
   const hud = new FlightHud(hudSvg);
@@ -297,7 +295,7 @@ async function bootstrap(): Promise<void> {
   let topBarHandle!: ReturnType<typeof buildTopBar>;
   let mobileCtrl!: MobileFlightController;
   let apPanel!: AutopilotPanel;
-  let atcPanel!: AtcPanel;
+  let commandRadioPanel!: CommandRadioPanel;
 
   const syncApUi = () => {
     topBarHandle?.setApStatus(autopilot.state.available, autopilot.state.engaged);
@@ -307,12 +305,6 @@ async function bootstrap(): Promise<void> {
   const syncFlightPlanUi = () => {
     navMap?.setFlightPlan(flightPlan.getSnapshot());
     syncApUi();
-  };
-
-  const resetAtcForCurrentPosition = (x: number, z: number, airborne: boolean, headingDeg: number) => {
-    const w = weather.sampleWind(x, fdm.position.y, z, airborne ? 600 : 10);
-    atc.resetForFlight(x, z, airborne, headingDeg, w.fromDeg, w.speedKt, weather.state.qnhHpa, activeDestination);
-    atcPanel?.sync();
   };
 
   const togglePause = () => {
@@ -368,10 +360,9 @@ async function bootstrap(): Promise<void> {
     autopilot.disengage();
     flightPlan.setOrigin(`${airport.icao} ${end.ident}`, startX, startZ);
     flightPlan.resetProgress();
-    topBarHandle?.setStartLabel(`${airport.icao} ${end.ident} • Vzlet`);
+    topBarHandle?.setStartLabel(`${airport.icao} ${end.ident}`);
     syncFlightPlanUi();
     navMap?.clearTrail();
-    resetAtcForCurrentPosition(startX, startZ, false, end.headingDeg);
   };
 
   const applyPreset = (preset: StartPreset) => {
@@ -405,38 +396,11 @@ async function bootstrap(): Promise<void> {
     flightPlan.resetProgress();
     topBarHandle?.setStartLabel(preset.label);
     syncFlightPlanUi();
-    resetAtcForCurrentPosition(preset.x, preset.z, preset.airborne, preset.headingDeg);
   };
 
   const toggleNavMap = () => {
     const isOpen = navMap.toggle();
     topBarHandle.setNavMapActive(isOpen);
-  };
-
-  const handleAtcConfirm = () => {
-    const res = atc.confirmPending();
-    if (!res) return;
-    if (autopilot.state.available) {
-      let apChanged = false;
-      const tel = fdm.getTelemetry(terrain, controls.state);
-      if (res.apHeadingDeg !== undefined) {
-        autopilot.setHeadingBug(res.apHeadingDeg);
-        if (!res.apArmIls && autopilot.state.engaged && autopilot.state.lateralMode === 'NAV') {
-          autopilot.setLateralMode('HDG', tel, activeIls, null);
-        }
-        apChanged = true;
-      }
-      if (res.apAltitudeFt !== undefined) {
-        autopilot.setAltitudeBug(res.apAltitudeFt);
-        apChanged = true;
-      }
-      if (res.apArmIls && activeIls && autopilot.state.hasIls && autopilot.state.engaged) {
-        autopilot.setLateralMode('ILS', tel, activeIls, null);
-        apChanged = true;
-      }
-      if (apChanged) syncApUi();
-    }
-    atcPanel?.sync();
   };
 
   const SIM_RATES = [1, 2, 4] as const;
@@ -465,7 +429,7 @@ async function bootstrap(): Promise<void> {
       hud.setVisible(!hud.visible);
       topBarHandle?.setHudActive(hud.visible);
     },
-    onAtcConfirm: handleAtcConfirm,
+    onAtcConfirm: () => {},
     onSimRateCycle: cycleSimRate,
     onCombatModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => {
@@ -524,9 +488,7 @@ async function bootstrap(): Promise<void> {
       loadout.ecmOn = !loadout.ecmOn;
       combatWorld.postMessage(loadout.ecmOn ? 'ECM JAMMER ACTIVE' : 'ECM STANDBY', 1.8);
     },
-    onPointerLockChange: (locked) => {
-      pointerHintEl.classList.toggle('locked', locked);
-    },
+    onPointerLockChange: () => {},
     isAutopilotEngaged: () => autopilot.state.engaged,
   });
   const combatAudio = new CombatAudio();
@@ -539,19 +501,35 @@ async function bootstrap(): Promise<void> {
       combatAudio.playKillChime();
       targetComplexes.markTargetDestroyed(t.id);
       navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
+      const homeAp = airports.find((a) => a.icao === activeMission?.homeBaseIcao);
+      commandRadio.notifyTargetDestroyed(
+        t,
+        activeMission?.primary.id === t.id,
+        activeMission?.secondary.id === t.id,
+        homeAp,
+        fdm.position.x,
+        fdm.position.z,
+      );
+      commandRadioPanel?.sync();
     },
   });
   scene.add(combatWorld.group);
   const threats = new ThreatManager(targets, avionics.destroyedIds, {
     onMissileLaunched: (name, launcher) => {
-      combatWorld.postMessage(`⚠ ${name} LAUNCHED BY ${launcher.toUpperCase()}! DEPLOY CHAFF/FLARES!`, 4.0);
+      combatWorld.postMessage(`⚠ ${name} LAUNCH — ${launcher.toUpperCase()}! CHAFF / FLARES!`, 4.0);
+      commandRadio.notifyMissileLaunch(name, launcher);
+      commandRadioPanel?.sync();
     },
     onMissileEvaded: (name) => {
-      combatWorld.postMessage(`${name} EVADED / DECOYED`, 2.2);
+      combatWorld.postMessage(`${name} DEFEATED`, 2.2);
+      commandRadio.notifyMissileEvaded(name);
+      commandRadioPanel?.sync();
     },
-    onEnemyFighterDestroyed: () => {
+    onEnemyFighterDestroyed: (fighter) => {
       combatAudio.playExplosion(true);
       combatAudio.playKillChime();
+      commandRadio.notifyAirKill(`${fighter.spec.type} ${fighter.spec.natoName}`);
+      commandRadioPanel?.sync();
     },
     onPlayerHit: (dmg, missileName, launcher) => {
       combatAudio.playExplosion(true);
@@ -559,12 +537,14 @@ async function bootstrap(): Promise<void> {
       combatWorld.spawnExplosion(fdm.position.clone(), 1.4);
       if (playerHealthPct <= 0) {
         fdm.triggerCombatDestruction(
-          `Sestřelen raketou ${missileName}`,
-          `Zásah z ${launcher} zničil letoun (skóre ${combatWorld.score} b.).`,
+          `Shot down by ${missileName}`,
+          `Hit by ${launcher} destroyed aircraft (score ${combatWorld.score}).`,
         );
       } else {
         fdm.damageThrustScale = Math.max(0.62, playerHealthPct / 100);
         combatWorld.postMessage(`⚠ HIT BY ${missileName}! AIRFRAME ${playerHealthPct}% • THRUST REDUCED`, 4.5);
+        commandRadio.notifyBattleDamage(missileName, playerHealthPct);
+        commandRadioPanel?.sync();
       }
     },
   });
@@ -601,11 +581,10 @@ async function bootstrap(): Promise<void> {
       controls.resetForFlight(true, 0.72, 0);
       autopilot.disengage();
       if (flightPlan.waypoints.length === 0) {
-        flightPlan.setOrigin('Pozice (vzduch)', x, z);
+        flightPlan.setOrigin('Airborne', x, z);
       }
       syncFlightPlanUi();
       navMap.clearTrail();
-      resetAtcForCurrentPosition(x, z, true, hdg);
     },
     onSetStartThreshold: (airport, runway, end) => {
       placeOnRunwayThreshold(airport, runway, end);
@@ -630,10 +609,9 @@ async function bootstrap(): Promise<void> {
       fdm.reset(fx, altM, fz, end.headingDeg, appKt * KT_TO_MPS, -2.0, false);
       controls.resetForFlight(true, 0.45, 0.08);
       autopilot.disengage();
-      flightPlan.setOrigin(`${airport.icao} Finále`, fx, fz);
+      flightPlan.setOrigin(`${airport.icao} Final`, fx, fz);
       syncFlightPlanUi();
       navMap.clearTrail();
-      resetAtcForCurrentPosition(fx, fz, true, end.headingDeg);
     },
     onAddWaypoint: (x, z, suggestedName, kind) => {
       flightPlan.addWaypoint(x, z, suggestedName, kind ?? 'waypoint');
@@ -669,7 +647,6 @@ async function bootstrap(): Promise<void> {
       currentSpec = next;
       fdm.setAircraft(next);
       autopilot.setAircraft(next);
-      atc.setAircraft(next.id);
       controls.setAircraftCapabilities(
         next.flapDetentsDeg.length,
         next.retractableGear,
@@ -742,13 +719,30 @@ async function bootstrap(): Promise<void> {
     onStateChanged: syncApUi,
   });
 
-  atcPanel = new AtcPanel(atc, {
-    onConfirm: handleAtcConfirm,
-    onRequestVectors: () => {
-      const tel = fdm.getTelemetry(terrain, controls.state);
-      const leg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
-      atc.requestVectors(fdm.position.x, fdm.position.z, tel, activeDestination, leg);
-      atcPanel.sync();
+  commandRadioPanel = new CommandRadioPanel(commandRadio, {
+    onRequestPicture: () => {
+      commandRadio.requestPicture(fdm.position.x, fdm.position.z, threats.getActiveFighters());
+      commandRadioPanel.sync();
+    },
+    onRequestTarget: () => {
+      const locked = avionics.getLockedTarget();
+      const tgt =
+        locked && !avionics.destroyedIds.has(locked.id)
+          ? locked
+          : !avionics.destroyedIds.has(activeMission.primary.id)
+            ? activeMission.primary
+            : !avionics.destroyedIds.has(activeMission.secondary.id)
+              ? activeMission.secondary
+              : null;
+      commandRadio.requestTargetVector(fdm.position.x, fdm.position.z, tgt);
+      commandRadioPanel.sync();
+    },
+    onRequestRtb: () => {
+      const homeAp =
+        airports.find((a) => a.icao === activeMission?.homeBaseIcao) ??
+        airports.find((a) => a.faction === 'coalition' || a.type === 'carrier');
+      commandRadio.requestRtbVector(fdm.position.x, fdm.position.z, homeAp);
+      commandRadioPanel.sync();
     },
   });
 
@@ -850,7 +844,6 @@ async function bootstrap(): Promise<void> {
       currentSpec = chosenAc;
       fdm.setAircraft(currentSpec);
       autopilot.setAircraft(currentSpec);
-      atc.setAircraft(currentSpec.id);
       instruments.setAircraft(currentSpec);
       controls.setAircraftCapabilities(
         currentSpec.flapDetentsDeg.length,
@@ -900,7 +893,15 @@ async function bootstrap(): Promise<void> {
     avionics.setMode('AG');
     avionics.selectTargetById(mission.primary.id);
     navMap.setAirspaces(buildSamThreatRings(targets));
-    combatWorld.postMessage(`OPERACE ${mission.codename} • ${currentSpec.name.toUpperCase()} • ${mission.homeBaseIcao}`, 4.0);
+    commandRadio.resetForMission(
+      callsign,
+      mission.homeBaseIcao,
+      mission.primary,
+      fdm.position.x,
+      fdm.position.z,
+    );
+    commandRadioPanel?.sync();
+    combatWorld.postMessage(`OPERATION ${mission.codename} • ${currentSpec.name.toUpperCase()} • ${mission.homeBaseIcao}`, 4.0);
     paused = false;
   };
 
@@ -960,7 +961,7 @@ async function bootstrap(): Promise<void> {
   navMap.setAirspaces(buildSamThreatRings(targets));
   void (async () => {
     try {
-      loadPill.textContent = 'Načítám taktickou mapu Perského zálivu…';
+      loadPill.textContent = 'Loading tactical map…';
       const overviewRes = await fetch(`${THEATER_BASE_URL}/overview.json`);
       const overview = (await overviewRes.json()) as OverviewData;
       navMap.setOverviewData(overview);
@@ -1080,20 +1081,17 @@ async function bootstrap(): Promise<void> {
 
     const telemetry = fdm.getTelemetry(terrain, controls.state, wind);
     if (!paused) {
-      const activeNavLeg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
-      atc.update(
+      const homeAp = airports.find((a) => a.icao === activeMission?.homeBaseIcao);
+      commandRadio.update(
         simDt,
         fdm.position.x,
         fdm.position.z,
         telemetry,
-        wind.fromDeg,
-        wind.speedKt,
-        weather.state.qnhHpa,
-        activeDestination,
-        activeNavLeg,
+        threats.getActiveFighters(),
+        homeAp,
       );
     }
-    atcPanel.sync();
+    commandRadioPanel.sync();
     const ilsReading = activeIls
       ? computeIlsReading(activeIls, fdm.position.x, fdm.position.y, fdm.position.z)
       : null;
@@ -1165,12 +1163,14 @@ async function bootstrap(): Promise<void> {
         telemetry.gsKt < 16 &&
         (avionics.destroyedIds.has(activeMission.primary.id) || avionics.destroyedIds.has(activeMission.secondary.id))
       ) {
-        const atFriendly = airports.some(
+        const friendlyBase = airports.find(
           (a) =>
             (a.faction === 'coalition' || a.type === 'carrier') &&
             Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
         );
-        if (atFriendly) {
+        if (friendlyBase) {
+          commandRadio.notifySafeRtb(friendlyBase.icao);
+          commandRadioPanel.sync();
           finishSortieDebrief(true);
         }
       }

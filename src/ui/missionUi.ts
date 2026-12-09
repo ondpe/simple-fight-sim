@@ -52,11 +52,10 @@ export class MissionModalController {
     this.overlay.className = 'mission-modal-overlay';
     document.body.appendChild(this.overlay);
 
-    // Compact always-accessible Mission/Debrief button at top-right below top-bar
     this.pillBtn = document.createElement('button');
     this.pillBtn.className = 'mission-pill-btn';
-    this.pillBtn.textContent = '★ MISE / DEBRIEF';
-    this.pillBtn.title = 'Otevřít briefing mise nebo ukončit let do debriefingu';
+    this.pillBtn.textContent = '★ MISSION';
+    this.pillBtn.title = 'Mission Briefing / Debrief';
     this.pillBtn.onclick = () => this.callbacks.onEndMissionDebrief();
     document.body.appendChild(this.pillBtn);
   }
@@ -84,7 +83,7 @@ export class MissionModalController {
         const yr = ac.introYear ? ` (${ac.introYear}` : '';
         const stealth =
           ac.fighter?.stealthRcsFactor && ac.fighter.stealthRcsFactor < 0.9
-            ? ` • Stealth −${Math.round((1 - ac.fighter.stealthRcsFactor) * 100)} %`
+            ? ` • Stealth −${Math.round((1 - ac.fighter.stealthRcsFactor) * 100)}%`
             : '';
         const suffix = yr ? `${yr}${stealth})` : '';
         return `<option value="${ac.id}" ${ac.id === mission.aircraftId ? 'selected' : ''}>${ac.name}${suffix}</option>`;
@@ -100,9 +99,7 @@ export class MissionModalController {
       .join('');
 
     const diffOpts = Object.values(DIFFICULTIES)
-      .map(
-        (d) => `<option value="${d.id}" ${d.id === mission.difficulty ? 'selected' : ''}>${d.label}</option>`,
-      )
+      .map((d) => `<option value="${d.id}" ${d.id === mission.difficulty ? 'selected' : ''}>${d.label}</option>`)
       .join('');
 
     const loadOpts = LOADOUT_PRESETS.map(
@@ -112,19 +109,19 @@ export class MissionModalController {
     const medalsHtml =
       profile.medals.length > 0
         ? profile.medals.map((m) => `<span class="medal-chip">★ ${m}</span>`).join('')
-        : '<span class="muted">Zatím bez vyznamenání</span>';
+        : '<span class="muted">No decorations yet</span>';
 
     this.overlay.innerHTML = `
       <div class="mission-card">
         <div class="mission-top">
           <div>
             <div class="mission-kicker">${activeTheaterMeta.label.toUpperCase()}</div>
-            <h2 class="mission-title">OPERACE ${mission.codename}</h2>
+            <h2 class="mission-title">OPERATION ${mission.codename}</h2>
           </div>
           <div class="pilot-badge">
             <div class="pilot-rank">${rank}</div>
             <input id="pilot-callsign" class="pilot-input" value="${profile.callsign}" maxlength="16" />
-            <div class="pilot-stats">${profile.careerScore.toLocaleString('cs-CZ')} PTS • ${profile.sorties} misí • ${profile.airKills} A/A • ${profile.groundKills} A/G</div>
+            <div class="pilot-stats">${profile.careerScore.toLocaleString('en-US')} PTS • ${profile.sorties} sorties • ${profile.airKills} A/A • ${profile.groundKills} A/G</div>
           </div>
         </div>
 
@@ -132,45 +129,43 @@ export class MissionModalController {
 
         <div class="mission-targets-grid">
           <div class="tgt-card tgt-primary">
-            <div class="tgt-tag">PRIMÁRNÍ CÍL (+2500)</div>
+            <div class="tgt-tag">PRIMARY (+2500)</div>
             <div class="tgt-name">${mission.primary.name}</div>
-            <div class="tgt-meta">${mission.primaryDistNm.toFixed(0)} NM od základny • PVO: ${mission.primary.samType} (${mission.primary.samRangeKm} km)</div>
-            <div class="tgt-desc">${mission.primary.description}</div>
+            <div class="tgt-meta">${mission.primaryDistNm.toFixed(0)} NM • SAM: ${mission.primary.samType} (${mission.primary.samRangeKm} km)</div>
           </div>
           <div class="tgt-card tgt-secondary">
-            <div class="tgt-tag">SEKUNDÁRNÍ CÍL (+1200)</div>
+            <div class="tgt-tag">SECONDARY (+1200)</div>
             <div class="tgt-name">${mission.secondary.name}</div>
-            <div class="tgt-meta">${mission.secondaryDistNm.toFixed(0)} NM od základny • PVO: ${mission.secondary.samType} (${mission.secondary.samRangeKm} km)</div>
-            <div class="tgt-desc">${mission.secondary.description}</div>
+            <div class="tgt-meta">${mission.secondaryDistNm.toFixed(0)} NM • SAM: ${mission.secondary.samType} (${mission.secondary.samRangeKm} km)</div>
           </div>
         </div>
 
         <div class="mission-form">
           <label class="full-span">
-            <span>Bojiště / Kampaň</span>
+            <span>Theater</span>
             <select id="m-theater">${theaterOpts}</select>
           </label>
           <label>
-            <span>Stíhací letoun</span>
+            <span>Aircraft</span>
             <select id="m-aircraft">${aircraftOpts}</select>
           </label>
           <label>
-            <span>Obtížnost</span>
+            <span>Difficulty</span>
             <select id="m-diff">${diffOpts}</select>
           </label>
           <label class="full-span">
-            <span>Výchozí základna (start ze země / paluby letadlové lodi)</span>
+            <span>Home Base (Ground / Carrier Takeoff)</span>
             <select id="m-base">${baseOpts}</select>
           </label>
           <label class="full-span">
-            <span>Výzbroj na závěsníky</span>
+            <span>Loadout</span>
             <select id="m-loadout">${loadOpts}</select>
           </label>
         </div>
 
         <div class="mission-actions">
-          <button id="m-regen" class="m-btn m-btn-sec">↻ Nové cíle</button>
-          <button id="m-launch" class="m-btn m-btn-go">▶ ZAHÁJIT MISI (VZLET ZE ZÁKLADNY)</button>
+          <button id="m-regen" class="m-btn m-btn-sec">↻ New Targets</button>
+          <button id="m-launch" class="m-btn m-btn-go">▶ LAUNCH SORTIE</button>
         </div>
       </div>
     `;
@@ -226,18 +221,18 @@ export class MissionModalController {
     this.profile = profile;
     const promoted = summary.rankBefore !== summary.rankAfter;
     const headerStatus = summary.crashed
-      ? 'LETOUN ZTRACEN'
+      ? 'AIRCRAFT LOST'
       : summary.primaryDestroyed && summary.safeRtb
-        ? 'MISE ÚSPĚŠNĚ SPLNĚNA'
+        ? 'MISSION ACCOMPLISHED'
         : summary.safeRtb
-          ? 'NÁVRAT NA ZÁKLADNU (RTB)'
-          : 'LET UKONČEN';
+          ? 'RETURN TO BASE (RTB)'
+          : 'SORTIE ENDED';
 
     const awardsHtml =
       promoted || summary.newMedals.length > 0
         ? `<div class="debrief-award">
-            ${promoted ? `<div>🎖 POVÝŠENÍ: <strong>${summary.rankBefore} → ${summary.rankAfter}</strong></div>` : ''}
-            ${summary.newMedals.map((m) => `<div>★ NOVÉ VYZNAMENÁNÍ: <strong>${m}</strong></div>`).join('')}
+            ${promoted ? `<div>🎖 PROMOTION: <strong>${summary.rankBefore} → ${summary.rankAfter}</strong></div>` : ''}
+            ${summary.newMedals.map((m) => `<div>★ NEW DECORATION: <strong>${m}</strong></div>`).join('')}
           </div>`
         : '';
 
@@ -245,28 +240,28 @@ export class MissionModalController {
       <div class="mission-card">
         <div class="mission-top">
           <div>
-            <div class="mission-kicker">DEBRIEFING • OPERACE ${summary.mission.codename}</div>
+            <div class="mission-kicker">DEBRIEFING • OPERATION ${summary.mission.codename}</div>
             <h2 class="mission-title">${headerStatus}</h2>
           </div>
           <div class="pilot-badge">
             <div class="pilot-rank">${summary.rankAfter}</div>
-            <div class="pilot-stats">${profile.callsign} • Celkem ${profile.careerScore.toLocaleString('cs-CZ')} PTS</div>
+            <div class="pilot-stats">${profile.callsign} • Total ${profile.careerScore.toLocaleString('en-US')} PTS</div>
           </div>
         </div>
 
         ${awardsHtml}
 
         <div class="debrief-rows">
-          <div class="d-row"><span>Primární cíl (${summary.mission.primary.name})</span><strong class="${summary.primaryDestroyed ? 'ok' : 'miss'}">${summary.primaryDestroyed ? 'ZNIČEN' : 'NESPLNĚN'}</strong></div>
-          <div class="d-row"><span>Sekundární cíl (${summary.mission.secondary.name})</span><strong class="${summary.secondaryDestroyed ? 'ok' : 'miss'}">${summary.secondaryDestroyed ? 'ZNIČEN' : 'NESPLNĚN'}</strong></div>
-          <div class="d-row"><span>Bezpečné přistání na základně (RTB)</span><strong class="${summary.safeRtb ? 'ok' : 'miss'}">${summary.safeRtb ? `+${summary.rtbBonus} PTS` : '0 PTS'}</strong></div>
-          <div class="d-row"><span>Zničené pozemní cíle / sestřely A/A</span><strong>${summary.groundKills} A/G • ${summary.airKills} A/A</strong></div>
-          <div class="d-row d-total"><span>CELKOVÉ SKÓRE MISE</span><strong>+${summary.totalSortieScore.toLocaleString('cs-CZ')} PTS</strong></div>
+          <div class="d-row"><span>Primary (${summary.mission.primary.name})</span><strong class="${summary.primaryDestroyed ? 'ok' : 'miss'}">${summary.primaryDestroyed ? 'DESTROYED' : 'FAILED'}</strong></div>
+          <div class="d-row"><span>Secondary (${summary.mission.secondary.name})</span><strong class="${summary.secondaryDestroyed ? 'ok' : 'miss'}">${summary.secondaryDestroyed ? 'DESTROYED' : 'MISSED'}</strong></div>
+          <div class="d-row"><span>Safe RTB Landing</span><strong class="${summary.safeRtb ? 'ok' : 'miss'}">${summary.safeRtb ? `+${summary.rtbBonus} PTS` : '0 PTS'}</strong></div>
+          <div class="d-row"><span>Kills</span><strong>${summary.groundKills} A/G • ${summary.airKills} A/A</strong></div>
+          <div class="d-row d-total"><span>SORTIE SCORE</span><strong>+${summary.totalSortieScore.toLocaleString('en-US')} PTS</strong></div>
         </div>
 
         <div class="mission-actions">
-          <button id="d-resume" class="m-btn m-btn-sec">Zpět do kokpitu</button>
-          <button id="d-next" class="m-btn m-btn-go">▶ DALŠÍ MISE (BRIEFING)</button>
+          <button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>
+          <button id="d-next" class="m-btn m-btn-go">▶ NEXT SORTIE</button>
         </div>
       </div>
     `;

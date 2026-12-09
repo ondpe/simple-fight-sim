@@ -307,39 +307,39 @@ export class InstrumentPanel {
     const gearState = t.gearPos > 0.9 ? 'DN' : t.gearPos < 0.1 ? 'UP' : '…';
     const gearCls = t.gearPos > 0.9 ? 'ok' : t.gearPos < 0.1 ? 'muted' : 'warn';
     const gearBadge = this.spec.retractableGear
-      ? `<span class="badge ${gearCls}" title="Podvozek [G]">◎ ${gearState}</span>`
+      ? `<span class="badge ${gearCls}" title="Gear [G]">◎ ${gearState}</span>`
       : '';
     let sbBadge = '';
     if (this.spec.speedBrakes) {
       const sbPct = Math.round(t.speedBrakePos * 100);
       if (t.speedBrakeGroundActive && sbPct > 20) {
-        sbBadge = `<span class="badge warn" title="Ground spoilery vysunuty [B]">⇕ GND</span>`;
+        sbBadge = `<span class="badge warn" title="Ground Spoilers [B]">⇕ GND</span>`;
       } else if (t.speedBrakeMode === 'extended' || sbPct > 8) {
-        sbBadge = `<span class="badge warn" title="Speed brakes vysunuty [B]">⇕ ${sbPct}%</span>`;
+        sbBadge = `<span class="badge warn" title="Speed Brakes [B]">⇕ ${sbPct}%</span>`;
       } else if (t.speedBrakeMode === 'armed') {
-        sbBadge = `<span class="badge info" title="Speed brakes ARMED — vysunou se po dosednutí [B]">⇕ ARM</span>`;
+        sbBadge = `<span class="badge info" title="Speed Brakes ARMED [B]">⇕ ARM</span>`;
       } else {
-        sbBadge = `<span class="badge muted" title="Speed brakes zataženy [B]">⇕ RET</span>`;
+        sbBadge = `<span class="badge muted" title="Speed Brakes Retracted [B]">⇕ RET</span>`;
       }
     }
     const brakeActive = inputs.brakeLeft > 0.1 || inputs.brakeRight > 0.1;
-    const brakeSides = `${inputs.brakeLeft > 0.1 ? 'L' : ''}${inputs.brakeRight > 0.1 ? 'P' : ''}`;
+    const brakeSides = `${inputs.brakeLeft > 0.1 ? 'L' : ''}${inputs.brakeRight > 0.1 ? 'R' : ''}`;
 
     const isJet = this.spec.engine.type === 'jet';
     const powerLabel = isJet ? `N1 ${Math.round(t.rpm)}%` : `${rpmRounded} RPM`;
-    const powerTitle = isJet ? 'Otáčky dmychadla N1' : 'Otáčky motoru';
+    const powerTitle = isJet ? 'Fan N1 %' : 'Engine RPM';
 
     const nextHtml = `
-      <span class="badge ${inputs.engineOn ? 'ok' : 'danger'}" title="Motor [0]">⚡ ${inputs.engineOn ? 'ON' : 'OFF'}</span>
-      <span class="badge" title="Tah motoru [1–9]">▲ ${thrPct}%</span>
+      <span class="badge ${inputs.engineOn ? 'ok' : 'danger'}" title="Engine [0]">⚡ ${inputs.engineOn ? 'ON' : 'OFF'}</span>
+      <span class="badge" title="Throttle [1–9]">▲ ${thrPct}%</span>
       <span class="badge" title="${powerTitle}">${powerLabel}</span>
-      <span class="badge ${flapDeg > 1 ? 'info' : ''}" title="Klapky [F/R]">◿ ${flapDeg}°</span>
-      <span class="badge" title="Trim výškovky [W/S / kolečko]">↕ ${trimPct >= 0 ? '+' : ''}${trimPct}%</span>
+      <span class="badge ${flapDeg > 1 ? 'info' : ''}" title="Flaps [F/R]">◿ ${flapDeg}°</span>
+      <span class="badge" title="Pitch Trim [W/S]">↕ ${trimPct >= 0 ? '+' : ''}${trimPct}%</span>
       ${gearBadge}
       ${sbBadge}
-      ${inputs.parkingBrake ? '<span class="badge warn" title="Parkovací brzda [Mezerník]">🅿</span>' : ''}
-      ${brakeActive ? `<span class="badge warn" title="Brzdy [, / .]">B ${brakeSides}</span>` : ''}
-      ${t.stallWarning ? '<span class="badge danger blink" title="Varování před pádem">⚠ STALL</span>' : ''}
+      ${inputs.parkingBrake ? '<span class="badge warn" title="Parking Brake [Space]">🅿</span>' : ''}
+      ${brakeActive ? `<span class="badge warn" title="Brakes [, / .]">B ${brakeSides}</span>` : ''}
+      ${t.stallWarning ? '<span class="badge danger blink" title="Stall Warning">⚠ STALL</span>' : ''}
     `;
     if (nextHtml !== this.lastStatusHtml) {
       this.lastStatusHtml = nextHtml;
