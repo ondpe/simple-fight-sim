@@ -482,6 +482,7 @@ export class FlightHud {
         rangeNm: number,
         inWeaponRange: boolean,
         inCannonRange: boolean,
+        objPrefix = '',
       ) => {
         const useHex = inCannonRange || inWeaponRange;
         const color = inCannonRange ? '#ff3b3b' : '#ffffff';
@@ -490,31 +491,45 @@ export class FlightHud {
         this.tdBoxRect.setAttribute('stroke', color);
         this.tdBoxHex.setAttribute('stroke', color);
         this.tdBoxArrow.setAttribute('fill', color);
-        this.tdBoxLabel.setAttribute('fill', color);
+        this.tdBoxLabel.setAttribute('fill', objPrefix === '★ PRI' ? '#ffd166' : objPrefix === '★ SEC' ? '#38bdf8' : color);
         if (hudPos.inView) {
           this.tdBoxRect.setAttribute('visibility', useHex ? 'hidden' : 'visible');
           this.tdBoxHex.setAttribute('visibility', useHex ? 'visible' : 'hidden');
           this.tdBoxArrow.setAttribute('visibility', 'hidden');
           const tag = inCannonRange ? 'GUNS' : inWeaponRange ? 'IN RNG' : '';
-          this.tdBoxLabel.textContent = tag ? `${rangeNm.toFixed(1)} NM • ${tag}` : `${rangeNm.toFixed(1)} NM`;
+          const parts = [objPrefix, `${rangeNm.toFixed(1)} NM`, tag].filter(Boolean);
+          this.tdBoxLabel.textContent = parts.join(' • ');
         } else {
           this.tdBoxRect.setAttribute('visibility', 'hidden');
           this.tdBoxHex.setAttribute('visibility', 'hidden');
           this.tdBoxArrow.setAttribute('visibility', 'visible');
           this.tdBoxArrow.setAttribute('transform', `rotate(${((hudPos.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
-          this.tdBoxLabel.textContent = `${rangeNm.toFixed(0)}NM`;
+          this.tdBoxLabel.textContent = objPrefix ? `${objPrefix} ${rangeNm.toFixed(0)}NM` : `${rangeNm.toFixed(0)}NM`;
         }
       };
 
       if (airTgt) {
+        this.tgtReadoutLine1.setAttribute('fill', '#ff6b6b');
         this.tgtReadoutLine1.textContent = `BANDIT ${airTgt.label.toUpperCase()}`;
         this.tgtReadoutLine2.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM • FL${String(Math.round(airTgt.altFt / 100)).padStart(3, '0')} • ${Math.round(airTgt.speedKt)}KT`;
         applyTargetSymbol(airTgt.hud, airTgt.slantRangeNm, airTgt.inWeaponRange, airTgt.inCannonRange);
       } else if (lt) {
-        this.tgtReadoutLine1.textContent = `TGT ${lt.target.name.slice(0, 18).toUpperCase()}`;
+        const isActiveObj = lt.target.id === combat.activeObjectiveId;
+        const objPrefix =
+          isActiveObj && combat.activeObjectiveRole === 'primary'
+            ? '★ PRI'
+            : isActiveObj && combat.activeObjectiveRole === 'secondary'
+              ? '★ SEC'
+              : '';
+        this.tgtReadoutLine1.setAttribute(
+          'fill',
+          objPrefix === '★ PRI' ? '#ffd166' : objPrefix === '★ SEC' ? '#38bdf8' : '#8fffbc',
+        );
+        const tag = objPrefix || 'TGT';
+        this.tgtReadoutLine1.textContent = `${tag} ${lt.target.name.slice(0, 17).toUpperCase()}`;
         const ttgStr = lt.ttgSec !== null && lt.ttgSec < 999 ? ` • ${Math.round(lt.ttgSec)}s` : '';
         this.tgtReadoutLine2.textContent = `${lt.slantRangeNm.toFixed(1)} NM • ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°${ttgStr}`;
-        applyTargetSymbol(lt.hud, lt.slantRangeNm, lt.inWeaponRange, lt.inCannonRange);
+        applyTargetSymbol(lt.hud, lt.slantRangeNm, lt.inWeaponRange, lt.inCannonRange, objPrefix);
       } else {
         this.tgtReadoutLine1.textContent = '';
         this.tgtReadoutLine2.textContent = '';

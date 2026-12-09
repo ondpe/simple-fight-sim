@@ -34,6 +34,7 @@ export interface LockedTargetInfo {
   destroyed: boolean;
   inWeaponRange: boolean;
   inCannonRange: boolean;
+  missionRole: 'primary' | 'secondary' | null;
 }
 
 export interface RwrContact {
@@ -75,6 +76,8 @@ export interface CombatAvionicsSnapshot {
   mode: MasterMode;
   lockedTarget: LockedTargetInfo | null;
   lockedAirTarget: LockedAirTargetInfo | null;
+  activeObjectiveId: string | null;
+  activeObjectiveRole: 'primary' | 'secondary' | null;
   hudOrdnance: HudOrdnanceBox[];
   ccip: CcipSolution | null;
   rwrContacts: RwrContact[];
@@ -148,6 +151,9 @@ export class CombatAvionics {
   readonly targets: MilitaryTargetData[];
   readonly destroyedIds = new Set<string>();
   private lockedIndex = -1;
+  private primaryTargetId: string | null = null;
+  private secondaryTargetId: string | null = null;
+  private priorityObjectiveInView = false;
 
   private readonly radarRanges = [20, 40, 80, 160];
 
@@ -156,6 +162,21 @@ export class CombatAvionics {
     if (targets.length > 0) {
       this.lockedIndex = 0;
     }
+  }
+
+  setMissionObjectives(primaryId: string | null, secondaryId: string | null): void {
+    this.primaryTargetId = primaryId;
+    this.secondaryTargetId = secondaryId;
+  }
+
+  getActiveObjective(): { id: string; role: 'primary' | 'secondary' } | null {
+    if (this.primaryTargetId && !this.destroyedIds.has(this.primaryTargetId)) {
+      return { id: this.primaryTargetId, role: 'primary' };
+    }
+    if (this.secondaryTargetId && !this.destroyedIds.has(this.secondaryTargetId)) {
+      return { id: this.secondaryTargetId, role: 'secondary' };
+    }
+    return null;
   }
 
   cycleMode(): MasterMode {
@@ -194,6 +215,16 @@ export class CombatAvionics {
 
   cycleTarget(dir: 1 | -1 = 1): void {
     if (this.targets.length === 0) return;
+    // If active mission objective (Primary, or Secondary after Primary is destroyed) is in view and not currently selected, snap to it first!
+    const activeObj = this.getActiveObjective();
+    const cur = this.getLockedTarget();
+    if (activeObj && this.priorityObjectiveInView && cur?.id !== activeObj.id) {
+      const objIdx = this.targets.findIndex((t) => t.id === activeObj.id);
+      if (objIdx >= 0) {
+        this.lockedIndex = objIdx;
+        return;
+      }
+    }
     const n = this.targets.length;
     for (let step = 1; step <= n; step++) {
       const idx = (this.lockedIndex + dir * step + n) % n;
@@ -331,6 +362,16 @@ export class CombatAvionics {
     const activeAaSpec = loadout ? WEAPON_CATALOG[loadout.selectedAaId] : undefined;
     const activeAaAmmo = loadout ? (loadout.counts[loadout.selectedAaId] ?? 0) : 0;
 
+    const activeObj = this.getActiveObjective();
+    this.priorityObjectiveInView = false;
+    if (activeObj) {
+      const objTarget = this.targets.find((x) => x.id === activeObj.id);
+      if (objTarget) {
+        const oy = objTarget.category === 'naval_vessel' ? 4 : terrain.sample(objTarget.x, objTarget.z).heightM + 8;
+        this.priorityObjectiveInView = projectWorldToHud(objTarget.x, oy, objTarget.z, camera).inView;
+      }
+    }
+
     let lockedInfo: LockedTargetInfo | null = null;
     const t = this.getLockedTarget();
     if (t) {
@@ -351,6 +392,8 @@ export class CombatAvionics {
       const agMaxRange = activeAgSpec ? activeAgSpec.maxRangeM : 12000;
       const inWeaponRange = !this.destroyedIds.has(t.id) && activeAgAmmo > 0 && slantRangeM <= agMaxRange;
       const inCannonRange = !this.destroyedIds.has(t.id) && slantRangeM <= CANNON_RANGE_M;
+      const missionRole: 'primary' | 'secondary' | null =
+        t.id === this.primaryTargetId ? 'primary' : t.id === this.secondaryTargetId ? 'secondary' : null;
 
       lockedInfo = {
         target: t,
@@ -363,6 +406,7 @@ export class CombatAvionics {
         destroyed: this.destroyedIds.has(t.id),
         inWeaponRange,
         inCannonRange,
+        missionRole,
       };
     }
 
@@ -486,6 +530,8 @@ export class CombatAvionics {
       mode: this.mode,
       lockedTarget: lockedInfo,
       lockedAirTarget,
+      activeObjectiveId: activeObj?.id ?? null,
+      activeObjectiveRole: activeObj?.role ?? null,
       hudOrdnance,
       ccip,
       rwrContacts,

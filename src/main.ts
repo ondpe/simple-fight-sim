@@ -901,6 +901,7 @@ async function bootstrap(): Promise<void> {
     syncFlightPlanUi();
 
     // Lock Primary Target on HUD & TGP and switch to A/G mode
+    avionics.setMissionObjectives(mission.primary.id, mission.secondary.id);
     avionics.setMode('AG');
     avionics.selectTargetById(mission.primary.id);
     navMap.setAirspaces(buildSamThreatRings(targets));
@@ -918,6 +919,7 @@ async function bootstrap(): Promise<void> {
 
   resetActiveSortie = () => {
     hideCrashModal();
+    missionUi.hide();
     startMission(activeMission, pilotProfile.callsign);
   };
 

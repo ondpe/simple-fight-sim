@@ -239,26 +239,34 @@ export class F15MfdConsole {
       }
     }
 
-    // Draw military targets
+    // Draw military targets (highlight active mission objective: PRI gold -> SEC cyan)
     const lockedId = combat.lockedTarget?.target.id;
+    const objId = combat.activeObjectiveId;
+    const objColor = combat.activeObjectiveRole === 'secondary' ? '#38bdf8' : '#ffd166';
     for (const t of this.targets) {
       if (destroyedIds.has(t.id)) continue;
       const [sx, sy] = toScreen(t.x, t.z);
       if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
       const isLocked = t.id === lockedId;
-      ctx.strokeStyle = isLocked ? '#ffd166' : '#facc15';
-      ctx.fillStyle = isLocked ? '#ffd166' : 'rgba(250, 204, 21, 0.7)';
+      const isObj = t.id === objId;
+      ctx.strokeStyle = isObj ? objColor : isLocked ? '#ffffff' : '#facc15';
+      ctx.fillStyle = isObj ? objColor : isLocked ? '#ffffff' : 'rgba(250, 204, 21, 0.7)';
+      const rDia = isObj ? 5.5 : 4;
       ctx.beginPath();
-      ctx.moveTo(sx, sy - 4);
-      ctx.lineTo(sx + 4, sy);
-      ctx.lineTo(sx, sy + 4);
-      ctx.lineTo(sx - 4, sy);
+      ctx.moveTo(sx, sy - rDia);
+      ctx.lineTo(sx + rDia, sy);
+      ctx.lineTo(sx, sy + rDia);
+      ctx.lineTo(sx - rDia, sy);
       ctx.closePath();
       ctx.fill();
+      if (isObj) {
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillText(combat.activeObjectiveRole === 'secondary' ? 'SEC' : 'PRI', sx + 7, sy - 5);
+      }
       if (isLocked && combat.mode !== 'AA') {
         ctx.strokeRect(sx - 7, sy - 7, 14, 14);
         // Bearing cue line from ownship to locked target
-        ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
+        ctx.strokeStyle = isObj ? objColor : 'rgba(255, 255, 255, 0.45)';
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(sx, sy);
@@ -739,9 +747,16 @@ export class F15MfdConsole {
     }
 
     // Target intel telemetry header & footer
-    ctx.fillStyle = '#ffd166';
+    const isActiveObj = t.id === combat.activeObjectiveId;
+    const objTag =
+      isActiveObj && combat.activeObjectiveRole === 'primary'
+        ? '★PRI '
+        : isActiveObj && combat.activeObjectiveRole === 'secondary'
+          ? '★SEC '
+          : '';
+    ctx.fillStyle = objTag === '★SEC ' ? '#38bdf8' : '#ffd166';
     ctx.font = 'bold 10px monospace';
-    ctx.fillText(t.name.slice(0, 20).toUpperCase(), 8, 14);
+    ctx.fillText(`${objTag}${t.name}`.slice(0, 21).toUpperCase(), 8, 14);
     ctx.fillStyle = '#8fffbc';
     ctx.font = '9px monospace';
     ctx.textAlign = 'right';
