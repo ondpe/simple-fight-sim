@@ -377,18 +377,36 @@ export class FlightDynamicsModel {
       _vTorque.x += this.speedBrakePos * sb.pitchMoment * (qDyn / 900);
     }
 
-    // Horizontal tail (elevator + trim):
+    // Horizontal tail (elevator + automatic FBW Level-Flight Hold):
     // - Crisp, responsive positive-G pull-up (up to ~8.5G combat break turn)
-    // - Strict negative-G FBW limiter on push-over (caps comfortably around -1.6G so you never snap wings pushing down!)
-    const rawPitch = inputs.pitch + inputs.trim * 0.45;
+    // - Strict negative-G FBW limiter on push-over (caps comfortably around -1.6G)
+    // - Automatic Level-Flight Hold when pitch stick is released (drives vertical velocity -> 0 cleanly)
+    let rawPitch = isFighterFbw ? inputs.pitch : inputs.pitch + inputs.trim * 0.45;
     let pitchScale = isFighterFbw && !this.onGround ? Math.max(0.88, Math.min(1.45, fbwGain * 1.55)) : 1.0;
     if (isFighterFbw && !this.onGround) {
-      if (rawPitch > 0) {
+      if (Math.abs(inputs.pitch) < 0.04) {
+        const spdNow = Math.max(1, this.velocity.length());
+        const iasNowKt = tasToIas(spdNow, atm.density) * MPS_TO_KT;
+        if (iasNowKt > 125) {
+          _right.set(1, 0, 0).applyQuaternion(this.orientation);
+          _up.set(0, 1, 0).applyQuaternion(this.orientation);
+          const cosBank = Math.max(0.25, _up.y);
+          const gammaRad = Math.asin(Math.max(-1, Math.min(1, this.velocity.y / spdNow)));
+          // Pull gently to zero out climb/sink rate (level flight) and compensate bank angle in turns
+          const bankLiftComp = Math.min(0.32, Math.max(0, (1 / cosBank - 1) * 0.22));
+          const levelCmd = Math.max(-0.55, Math.min(0.65, -gammaRad * 2.5 - this.angularVelocity.x * 0.55 + bankLiftComp));
+          // Only apply full level hold when not inverted
+          if (_up.y > 0.35) {
+            rawPitch = levelCmd;
+            pitchScale = Math.max(0.55, fbwGain * 1.05);
+          }
+        }
+      } else if (rawPitch > 0) {
         if (this.smoothGLoad > 7.8) {
           pitchScale *= Math.max(0.12, 1 - (this.smoothGLoad - 7.8) * 0.42);
         }
       } else if (rawPitch < 0) {
-        // Gentle, strongly limited push-over: tapers hard past -0.8G so negative G stays safely around -1.5G..-2.0G
+        // Gentle, strongly limited push-over: tapers hard past -0.6G so negative G stays safely around -1.5G..-2.0G
         pitchScale *= 0.42;
         if (this.smoothGLoad < -0.6) {
           pitchScale *= Math.max(0.04, 1 - (-0.6 - this.smoothGLoad) * 0.72);

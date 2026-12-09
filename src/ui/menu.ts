@@ -161,7 +161,6 @@ export function buildTopBar(
         <div><b>0</b></div><div>Engine On / Off</div>
         <div><b>G</b></div><div>Retract / Extend Landing Gear</div>
         <div><b>B</b></div><div>Speed Brakes (RET → ARM → EXT)</div>
-        <div><b>W / S / Wheel</b></div><div>Pitch Trim</div>
         <div><b>, / . / Space</b></div><div>Wheel Brakes / Parking Brake</div>
       </div>
       <div class="help-section-title">Navigation &amp; Sim</div>

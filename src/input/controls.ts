@@ -198,17 +198,6 @@ export class FlightControls {
       this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + e.movementY * sensY));
     });
 
-    // Mouse wheel adjusts elevator trim finely
-    window.addEventListener(
-      'wheel',
-      (e) => {
-        if (!this.pointerLocked) return;
-        e.preventDefault();
-        this.state.trim = Math.max(-1, Math.min(1, this.state.trim + Math.sign(e.deltaY) * 0.04));
-      },
-      { passive: false },
-    );
-
     window.addEventListener('keydown', (e) => {
       // Ignore keyboard shortcuts if user is typing in a select/input
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -378,12 +367,8 @@ export class FlightControls {
     const targetYaw = onGround ? this.state.roll : 0;
     this.state.yaw += (targetYaw - this.state.yaw) * Math.min(1, dt * 10);
 
-    // Elevator trim: S/W or mobile trim buttons
-    const trimDir =
-      this.touchTrimDir !== 0 ? this.touchTrimDir : (this.keys.has('KeyS') ? 1 : 0) - (this.keys.has('KeyW') ? 1 : 0);
-    if (trimDir !== 0) {
-      this.state.trim = Math.max(-1, Math.min(1, this.state.trim + trimDir * dt * 0.45));
-    }
+    // Elevator trim is automatic (FBW level-flight hold)
+    this.state.trim = 0;
 
     // Brakes: Comma/Period on desktop OR mobile hold-to-brake pad
     const bl = this.touchBrake || this.keys.has('Comma') ? 1 : 0;

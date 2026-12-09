@@ -37,7 +37,6 @@ export class InstrumentPanel {
 
   update(t: AircraftTelemetry, inputs: ControlInputs): void {
     const thrPct = Math.round(inputs.throttle * 100);
-    const trimPct = Math.round(inputs.trim * 100);
     const gearBadge =
       this.spec.retractableGear && t.gearPos >= 0.1
         ? `<span class="badge ${t.gearPos > 0.9 ? 'ok' : 'warn'}" title="Landing Gear [G]">◎ ${t.gearPos > 0.9 ? 'GEAR DN' : 'GEAR …'}</span>`
@@ -63,7 +62,6 @@ export class InstrumentPanel {
       <span class="badge ${inputs.engineOn ? 'ok' : 'danger'}" title="Engine [0]">⚡ ${inputs.engineOn ? 'ON' : 'OFF'}</span>
       <span class="badge ${t.afterburner ? 'warn' : ''}" title="Throttle [1–8 / 9 AB]">▲ ${t.afterburner ? 'AB' : `${thrPct}%`}</span>
       <span class="badge" title="Engine N1 %">${powerLabel}</span>
-      <span class="badge" title="Pitch Trim [W/S]">↕ ${trimPct >= 0 ? '+' : ''}${trimPct}%</span>
       ${gearBadge}
       ${sbBadge}
       ${inputs.parkingBrake ? '<span class="badge warn" title="Parking Brake [Space]">🅿 PARK</span>' : ''}
