@@ -131,4 +131,16 @@ export interface AircraftSpec {
     /** Subtle pitching moment shift at full deployment */
     pitchMoment: number;
   };
+  /** Optional fighter propulsion, fuel & structural envelope */
+  fighter?: {
+    hasAfterburner: boolean;
+    /** Dry military power fraction of maxStaticThrustN (e.g. 0.62) */
+    milThrustFraction: number;
+    maxFuelKg: number;
+    milFuelBurnKgS: number;
+    abFuelBurnKgS: number;
+    maxGLoad: number;
+    minGLoad: number;
+    maxTouchdownMps: number;
+  };
 }

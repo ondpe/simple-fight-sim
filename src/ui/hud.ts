@@ -1,3 +1,4 @@
+import type { CombatAvionicsSnapshot } from '../combat/avionics';
 import type { IlsReading } from '../nav/ils';
 import type { AircraftTelemetry } from '../physics/fdm';
 
@@ -29,6 +30,28 @@ export class FlightHud {
   private altBoxText!: SVGTextElement;
   private aglBoxText!: SVGTextElement;
   private hdgBoxText!: SVGTextElement;
+
+  // F-15E Combat HUD elements
+  private machText!: SVGTextElement;
+  private gLoadText!: SVGTextElement;
+  private aoaText!: SVGTextElement;
+  private abBadge!: SVGTextElement;
+  private modeText!: SVGTextElement;
+  private weaponText!: SVGTextElement;
+  private fuelText!: SVGTextElement;
+  private tgtReadoutLine1!: SVGTextElement;
+  private tgtReadoutLine2!: SVGTextElement;
+  private tdBoxGroup!: SVGGElement;
+  private tdBoxRect!: SVGRectElement;
+  private tdBoxArrow!: SVGPolygonElement;
+  private tdBoxLabel!: SVGTextElement;
+  private ccipGroup!: SVGGElement;
+  private ccipLine!: SVGLineElement;
+  private ccipRing!: SVGCircleElement;
+  private ccipDot!: SVGCircleElement;
+  private aaReticle!: SVGGElement;
+  private rwrAlertText!: SVGTextElement;
+  private gLocOverlay!: SVGRectElement;
 
   // ILS overlay elements
   private ilsGroup!: SVGGElement;
@@ -242,6 +265,52 @@ export class FlightHud {
     this.windText = el('text', { x: -5, y: 2, fill: '#5dff9e', 'font-size': 11, 'font-family': 'monospace', 'font-weight': '700' }, 'CALM');
     windBox.appendChild(this.windText);
     this.svg.appendChild(windBox);
+
+    // === F-15E Combat HUD Symbology ===
+    // Left fighter data block (below IAS box): Mach, G-Load, AoA, AB, Master Mode, Weapon
+    this.machText = el('text', { x: 256, y: cy + 38, fill: '#5dff9e', 'font-size': 13, 'font-family': 'monospace', 'font-weight': '700' }, 'M 0.00');
+    this.gLoadText = el('text', { x: 256, y: cy + 56, fill: '#5dff9e', 'font-size': 13, 'font-family': 'monospace', 'font-weight': '700' }, 'G 1.0');
+    this.aoaText = el('text', { x: 256, y: cy + 74, fill: '#8fffbc', 'font-size': 12, 'font-family': 'monospace' }, 'α 0.0°');
+    this.abBadge = el('text', { x: 334, y: cy + 38, fill: '#ffae34', 'font-size': 13, 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, 'AB');
+    this.modeText = el('text', { x: 256, y: cy + 102, fill: '#7cffb2', 'font-size': 14, 'font-family': 'monospace', 'font-weight': '800' }, 'A/G');
+    this.weaponText = el('text', { x: 256, y: cy + 119, fill: '#5dff9e', 'font-size': 11.5, 'font-family': 'monospace' }, 'MK-82 CCIP');
+    this.svg.append(this.machText, this.gLoadText, this.aoaText, this.abBadge, this.modeText, this.weaponText);
+
+    // Right fighter data block (below AGL): Fuel & Locked Target Readout
+    this.fuelText = el('text', { x: 952, y: cy + 56, fill: '#5dff9e', 'font-size': 12.5, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, 'FUEL 100%');
+    this.tgtReadoutLine1 = el('text', { x: 952, y: cy + 84, fill: '#ffd166', 'font-size': 12.5, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, '');
+    this.tgtReadoutLine2 = el('text', { x: 952, y: cy + 101, fill: '#8fffbc', 'font-size': 11.5, 'text-anchor': 'end', 'font-family': 'monospace' }, '');
+    this.svg.append(this.fuelText, this.tgtReadoutLine1, this.tgtReadoutLine2);
+
+    // Target Designation Box (TD Box) + off-boresight arrow
+    this.tdBoxGroup = el('g', { visibility: 'hidden' });
+    this.tdBoxRect = el('rect', { x: -16, y: -16, width: 32, height: 32, fill: 'none', stroke: '#ffd166', 'stroke-width': 2 });
+    this.tdBoxArrow = el('polygon', { points: '18,0 6,-7 6,7', fill: '#ffd166', visibility: 'hidden' });
+    this.tdBoxLabel = el('text', { x: 0, y: -22, fill: '#ffd166', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, '');
+    this.tdBoxGroup.append(this.tdBoxRect, this.tdBoxArrow, this.tdBoxLabel);
+    this.svg.appendChild(this.tdBoxGroup);
+
+    // CCIP Bomb Fall Line & Impact Piper (A/G mode)
+    this.ccipGroup = el('g', { visibility: 'hidden' });
+    this.ccipLine = el('line', { x1: cx, y1: cy, x2: cx, y2: cy + 80, stroke: '#5dff9e', 'stroke-width': 1.5, 'stroke-dasharray': '5,4' });
+    this.ccipRing = el('circle', { cx: cx, cy: cy + 80, r: 14, fill: 'none', stroke: '#5dff9e', 'stroke-width': 1.8 });
+    this.ccipDot = el('circle', { cx: cx, cy: cy + 80, r: 2.5, fill: '#5dff9e' });
+    this.ccipGroup.append(this.ccipLine, this.ccipRing, this.ccipDot);
+    this.svg.appendChild(this.ccipGroup);
+
+    // A/A Gun & Missile Reticle
+    this.aaReticle = el('g', { transform: `translate(${cx} ${cy})`, visibility: 'hidden' });
+    this.aaReticle.appendChild(el('circle', { cx: 0, cy: 0, r: 44, fill: 'none', stroke: 'rgba(93,255,158,0.65)', 'stroke-width': 1.5, 'stroke-dasharray': '8,6' }));
+    this.aaReticle.appendChild(el('circle', { cx: 0, cy: 0, r: 2.5, fill: '#5dff9e' }));
+    this.svg.appendChild(this.aaReticle);
+
+    // RWR Threat Alert Banner
+    this.rwrAlertText = el('text', { x: cx, y: 132, fill: '#ff4d4d', 'font-size': 16, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
+    this.svg.appendChild(this.rwrAlertText);
+
+    // G-LOC Blackout / Redout Screen Overlay
+    this.gLocOverlay = el('rect', { x: 0, y: 0, width: 1200, height: 700, fill: '#000000', opacity: 0, 'pointer-events': 'none' });
+    this.svg.appendChild(this.gLocOverlay);
   }
 
   update(
@@ -254,6 +323,7 @@ export class FlightHud {
     windFromDeg = 0,
     windSpeedKt = 0,
     apFmaText = '',
+    combat: CombatAvionicsSnapshot | null = null,
   ): void {
     if (!this.visible) return;
     const cx = 600;
@@ -281,6 +351,86 @@ export class FlightHud {
     this.hdgBoxText.textContent = `${String(Math.round(t.headingDeg) % 360).padStart(3, '0')}°`;
     this.destLabel.textContent = destSummary ?? '';
     this.apFmaLabel.textContent = apFmaText;
+
+    // F-15E fighter telemetry readouts
+    this.machText.textContent = `M ${t.mach.toFixed(2)}`;
+    this.gLoadText.textContent = `G ${t.gLoad.toFixed(1)}`;
+    this.gLoadText.setAttribute('fill', t.gLoad > 7.5 || t.gLoad < -2.2 ? '#ff5c5c' : '#5dff9e');
+    this.aoaText.textContent = `α ${t.aoaDeg.toFixed(1)}°`;
+    this.abBadge.setAttribute('visibility', t.afterburner ? 'visible' : 'hidden');
+    this.fuelText.textContent = `FUEL ${Math.round(t.fuelPct)}%`;
+    this.fuelText.setAttribute('fill', t.fuelPct < 15 ? '#ff5c5c' : '#5dff9e');
+
+    // G-LOC blackout / redout vignette
+    if (Math.abs(t.gEffect) > 0.02) {
+      this.gLocOverlay.setAttribute('fill', t.gEffect > 0 ? '#000000' : '#8a0000');
+      this.gLocOverlay.setAttribute('opacity', Math.min(0.82, Math.abs(t.gEffect) * 0.85).toFixed(2));
+    } else {
+      this.gLocOverlay.setAttribute('opacity', '0');
+    }
+
+    if (combat) {
+      this.modeText.textContent = combat.mode === 'AA' ? 'A/A' : combat.mode === 'AG' ? 'A/G' : 'NAV';
+      this.weaponText.textContent = combat.selectedWeaponLabel;
+      this.aaReticle.setAttribute('visibility', combat.mode === 'AA' ? 'visible' : 'hidden');
+
+      // Locked target TD Box + readout
+      const lt = combat.lockedTarget;
+      if (lt) {
+        this.tgtReadoutLine1.textContent = `TGT ${lt.target.name.slice(0, 18).toUpperCase()}`;
+        const ttgStr = lt.ttgSec !== null && lt.ttgSec < 999 ? ` • ${Math.round(lt.ttgSec)}s` : '';
+        this.tgtReadoutLine2.textContent = `${lt.slantRangeNm.toFixed(1)} NM • ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°${ttgStr}`;
+
+        this.tdBoxGroup.setAttribute('visibility', 'visible');
+        this.tdBoxGroup.setAttribute('transform', `translate(${lt.hud.x.toFixed(1)} ${lt.hud.y.toFixed(1)})`);
+        if (lt.hud.inView) {
+          this.tdBoxRect.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('visibility', 'hidden');
+          this.tdBoxLabel.textContent = `${lt.slantRangeNm.toFixed(1)} NM`;
+        } else {
+          this.tdBoxRect.setAttribute('visibility', 'hidden');
+          this.tdBoxArrow.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('transform', `rotate(${((lt.hud.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
+          this.tdBoxLabel.textContent = `${lt.slantRangeNm.toFixed(0)}NM`;
+        }
+      } else {
+        this.tgtReadoutLine1.textContent = '';
+        this.tgtReadoutLine2.textContent = '';
+        this.tdBoxGroup.setAttribute('visibility', 'hidden');
+      }
+
+      // CCIP Bomb Fall Line & Piper
+      if (combat.ccip && combat.ccip.valid) {
+        this.ccipGroup.setAttribute('visibility', 'visible');
+        this.ccipLine.setAttribute('x1', fpvX.toFixed(1));
+        this.ccipLine.setAttribute('y1', fpvY.toFixed(1));
+        this.ccipLine.setAttribute('x2', combat.ccip.hudX.toFixed(1));
+        this.ccipLine.setAttribute('y2', combat.ccip.hudY.toFixed(1));
+        this.ccipRing.setAttribute('cx', combat.ccip.hudX.toFixed(1));
+        this.ccipRing.setAttribute('cy', combat.ccip.hudY.toFixed(1));
+        this.ccipDot.setAttribute('cx', combat.ccip.hudX.toFixed(1));
+        this.ccipDot.setAttribute('cy', combat.ccip.hudY.toFixed(1));
+      } else {
+        this.ccipGroup.setAttribute('visibility', 'hidden');
+      }
+
+      // RWR Alert Banner
+      if (combat.highestRwr === 'launch') {
+        this.rwrAlertText.textContent = '⚠ MISSILE LAUNCH ⚠';
+        this.rwrAlertText.setAttribute('fill', '#ff3b3b');
+        this.rwrAlertText.setAttribute('visibility', 'visible');
+      } else if (combat.highestRwr === 'lock') {
+        this.rwrAlertText.textContent = '⚠ SAM RADAR LOCK';
+        this.rwrAlertText.setAttribute('fill', '#ff6b35');
+        this.rwrAlertText.setAttribute('visibility', 'visible');
+      } else if (combat.highestRwr === 'search') {
+        this.rwrAlertText.textContent = 'RWR TRACKING';
+        this.rwrAlertText.setAttribute('fill', '#ffd166');
+        this.rwrAlertText.setAttribute('visibility', 'visible');
+      } else {
+        this.rwrAlertText.setAttribute('visibility', 'hidden');
+      }
+    }
 
     if (windSpeedKt < 1.5) {
       this.windText.textContent = 'CALM';

@@ -29,20 +29,18 @@
 - [ ] Exkluze 3D OSM budov v `dynamicBuildings.ts` kolem předpočítaných vojenských cílů (letiště už exkluzi mají).
 
 ## Fáze 2 — F-15E Strike Eagle: letový model, kokpit, HUD a MFD
-- [ ] Rozšíření `fdm.ts`:
-  - Přídavné spalování (**Afterburner**), vyšší tah/hmotnost, transonický/supersonický odpor (Mach 0.8–2.2), omezení násobku G (+9G/-3G) s vizuálním blackout/redout efektem.
-  - Palivový systém (vnitřní nádrže + přídavné nádrže, spotřeba v AB).
-  - Základní model poškození (ztráta maximálního tahu, poškození radaru/HUD/hydrauliky — podle `f15se2-ex`).
-- [ ] Konfigurace `src/aircraft/f15e.json` + zvuk proudových motorů s přídavným spalováním.
-- [ ] **Bojový vektorový HUD** (`src/ui/combatHud.ts`):
-  - Přepínání módů **NAV / A-A / A-G**.
-  - Pitch ladder, FPV, IAS/Mach, výška baro + radarová (AGL), G-metr, AoA, palivo.
-  - Target Designation Box (TD box), steering cue k aktivnímu waypointu/cíli.
-  - **CCIP** (Continuously Computed Impact Point) pro bomby a kanónový zaměřovač (LCOS).
-- [ ] **Dva kokpitové MFD panely** (klasický layout F-15 SE2):
-  - **Levý MFD**: Taktická mapa / HSD (waypointy, letiště, SAM kruhy, kontakty) + A/A Radar (RWS/STT).
-  - **Pravý MFD**: Živá 3D kamera na zamčený cíl (**LANTIRN TGP / Target View**) + přehled výzbroje (SMS) a poškození.
-- [ ] **RWR** (Radar Warning Receiver) — směrová indikace ozáření, zamčení a odpálení rakety + zvuková signalizace.
+- [x] Rozšíření `fdm.ts`:
+  - Přídavné spalování (**Afterburner** při `throttle > 85 %` / klávesa `9`), transonický a supersonický odpor, ram-air intake recovery, limity násobku G (`+11.5G/-4.5G` drak, `+6.5G/-2.2G` vizuální **G-LOC blackout/redout**).
+  - Palivový systém (9 900 kg paliva, reálná spotřeba MIL vs. AB, zhasnutí motorů při 0 kg).
+- [x] Konfigurace `src/aircraft/f15e.json` (F-15E Strike Eagle, podvozek zvládající přistání na letadlové lodi).
+- [x] **Bojový vektorový HUD** (`src/ui/hud.ts` + `src/combat/avionics.ts`):
+  - Přepínání módů **NAV / A-A / A-G** (`V`).
+  - Mach, G-Load, AoA, indikace `AB`, palivo %, Target Designation Box (TD box) s off-boresight šipkou a čtením cíle (`T` / `Shift+T`).
+  - **CCIP** (Continuously Computed Impact Point) balistický zaměřovač pro bomby v módu `A/G`, zaměřovač `A/A` a RWR výstražný banner.
+- [x] **Dva kokpitové MFD panely + RWR** (`src/ui/mfdPanel.ts`):
+  - **Levý MFD**: Heading-up taktický radar / HSD (`[` / `]` rozsah 20–160 NM, letiště, CV-61, vojenské cíle, červené SAM kruhy).
+  - **Střed**: Kruhový **TEWS / RWR** s krytím terénem (LOS kontrola proti `TerrainQuery`!).
+  - **Pravý MFD**: **LANTIRN TGP / Target View** se schématem zamčeného cíle, vzdáleností, kurzem, obranou SAM a body.
 
 ## Fáze 3 — Zbraňový systém a balistika
 - [ ] Katalog výzbroje vycházející z `f15se2-ex/src/egdata.c` (`src/combat/weapons.ts`):

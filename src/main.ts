@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import f15eJson from './aircraft/f15e.json';
 import type { AircraftSpec } from './aircraft/types';
 import { EngineAudio } from './audio/engineSound';
+import { CombatAvionics } from './combat/avionics';
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
 import { AtcSystem } from './nav/atc';
@@ -16,6 +17,7 @@ import { AutopilotPanel } from './ui/autopilotUi';
 import { FlightHud } from './ui/hud';
 import { InstrumentPanel } from './ui/instruments';
 import { buildTopBar, type StartPreset } from './ui/menu';
+import { F15MfdConsole } from './ui/mfdPanel';
 import { NavMapPanel } from './ui/navMap';
 import { buildAirportsWorld } from './world/airportMesh';
 import { DynamicCzechBuildingsStreamer } from './world/dynamicBuildings';
@@ -449,10 +451,20 @@ async function bootstrap(): Promise<void> {
     },
     onAtcConfirm: handleAtcConfirm,
     onSimRateCycle: cycleSimRate,
+    onCombatModeCycle: () => avionics.cycleMode(),
+    onTargetCycle: (dir) => avionics.cycleTarget(dir),
+    onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
     onPointerLockChange: (locked) => {
       pointerHintEl.classList.toggle('locked', locked);
     },
     isAutopilotEngaged: () => autopilot.state.engaged,
+  });
+  const avionics = new CombatAvionics(targets);
+  const mfdConsole = new F15MfdConsole(airports, targets, {
+    onModeCycle: () => avionics.cycleMode(),
+    onTargetCycle: (dir) => avionics.cycleTarget(dir),
+    onTargetNearest: () => avionics.selectNearestTarget(fdm.position.x, fdm.position.z),
+    onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
   });
   controls.setAircraftCapabilities(
     currentSpec.flapDetentsDeg.length,
@@ -857,6 +869,8 @@ async function bootstrap(): Promise<void> {
       telemetry.speedBrakePos,
       telemetry.speedBrakeGroundActive,
     );
+    camera.updateMatrixWorld();
+    const combatSnapshot = avionics.update(fdm.position, fdm.velocity, telemetry.headingDeg, terrain, camera);
     hud.update(
       telemetry,
       controls.stickRoll,
@@ -867,7 +881,9 @@ async function bootstrap(): Promise<void> {
       wind.fromDeg,
       wind.speedKt,
       autopilot.state.fmaText,
+      combatSnapshot,
     );
+    mfdConsole.update(rawDt, fdm.position.x, fdm.position.z, telemetry, combatSnapshot, avionics.destroyedIds);
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
     audio.update(
       telemetry.rpm,

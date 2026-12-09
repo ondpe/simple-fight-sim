@@ -9,6 +9,9 @@ export interface ControlCallbacks {
   onHudToggle?: () => void;
   onAtcConfirm?: () => void;
   onSimRateCycle?: () => void;
+  onCombatModeCycle?: () => void;
+  onTargetCycle?: (dir: 1 | -1) => void;
+  onRadarRangeCycle?: (dir: 1 | -1) => void;
   isAutopilotEngaged?: () => boolean;
 }
 
@@ -267,7 +270,15 @@ export class FlightControls {
         this.callbacks.onApToggle?.();
       } else if (code === 'KeyH') {
         this.callbacks.onHudToggle?.();
+      } else if (code === 'KeyV') {
+        this.callbacks.onCombatModeCycle?.();
       } else if (code === 'KeyT') {
+        this.callbacks.onTargetCycle?.(e.shiftKey ? -1 : 1);
+      } else if (code === 'BracketLeft') {
+        this.callbacks.onRadarRangeCycle?.(-1);
+      } else if (code === 'BracketRight') {
+        this.callbacks.onRadarRangeCycle?.(1);
+      } else if (code === 'KeyY') {
         this.callbacks.onAtcConfirm?.();
       } else if (code === 'KeyP') {
         this.callbacks.onPauseToggle();

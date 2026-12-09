@@ -136,5 +136,15 @@
     "liftDumpCl": -0.05,
     "flightDeployFraction": 1.0,
     "pitchMoment": 1800
+  },
+  "fighter": {
+    "hasAfterburner": true,
+    "milThrustFraction": 0.62,
+    "maxFuelKg": 9900,
+    "milFuelBurnKgS": 1.35,
+    "abFuelBurnKgS": 4.6,
+    "maxGLoad": 11.5,
+    "minGLoad": -4.5,
+    "maxTouchdownMps": 7.5
   }
 }

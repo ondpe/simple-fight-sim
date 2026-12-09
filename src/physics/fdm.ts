@@ -70,6 +70,16 @@ export interface AircraftTelemetry {
   onGround: boolean;
   stallWarning: boolean;
   gLoad: number;
+  /** True Mach number */
+  mach: number;
+  /** Afterburner lit (fighters with throttle > 85%) */
+  afterburner: boolean;
+  /** Remaining fuel (kg) */
+  fuelKg: number;
+  /** Remaining fuel percentage [0..100] */
+  fuelPct: number;
+  /** G-LOC visual effect: >0 blackout [0..1], <0 redout [-1..0] */
+  gEffect: number;
   /** Flight path vector relative to nose in body radians */
   fpvPitchRad: number;
   fpvYawRad: number;
@@ -119,6 +129,9 @@ export class FlightDynamicsModel {
   speedBrakePos = 0;  // 0=retracted, 1=full extended / ground spoilers
   groundSpoilersDeployed = false;
   rpm = 650;
+  afterburner = false;
+  fuelKg = 9900;
+  gEffect = 0;
   private smoothSlipBall = 0;
   private smoothGLoad = 1;
   private lastNonGravBodyAcc = new THREE.Vector3(0, G, 0);
@@ -133,6 +146,7 @@ export class FlightDynamicsModel {
   constructor(spec: AircraftSpec) {
     this.spec = spec;
     this.rpm = spec.engine.idleRpm;
+    this.fuelKg = spec.fighter?.maxFuelKg ?? 1000;
   }
 
   setAircraft(spec: AircraftSpec): void {
@@ -142,6 +156,9 @@ export class FlightDynamicsModel {
     this.speedBrakePos = 0;
     this.groundSpoilersDeployed = false;
     this.rpm = spec.engine.idleRpm;
+    this.afterburner = false;
+    this.fuelKg = spec.fighter?.maxFuelKg ?? 1000;
+    this.gEffect = 0;
   }
 
   /** Place aircraft at exact position, heading (deg true), airspeed (m/s), optional pitch (deg) */
@@ -169,6 +186,9 @@ export class FlightDynamicsModel {
     this.speedBrakePos = 0;
     this.groundSpoilersDeployed = false;
     this.rpm = speedMps > 5 ? this.spec.engine.maxRpm * 0.72 : this.spec.engine.idleRpm;
+    this.afterburner = false;
+    this.fuelKg = this.spec.fighter?.maxFuelKg ?? 1000;
+    this.gEffect = 0;
     this.smoothSlipBall = 0;
     this.smoothGLoad = 1;
     this.lastNonGravBodyAcc.set(0, G, 0);
@@ -303,19 +323,35 @@ export class FlightDynamicsModel {
     // Vertical tail (rudder — naturally takes over directional authority as airspeed rises!)
     this.accumulateSurface(spec.surfaces.vTail, vAirBody, atm.density, -yawCmd, 0, 0, 0);
 
-    // 2. Fuselage & landing gear parasite drag (air-relative)
+    // 2. Fuselage & landing gear parasite drag (air-relative) + transonic/supersonic wave drag
+    const speedOfSound = Math.sqrt(1.4 * 287.05 * atm.temperatureK);
+    const machNow = vAirBody.length() / Math.max(200, speedOfSound);
+    let waveDragMult = 1.0;
+    if (machNow > 0.82) {
+      // Transonic drag rise peaking around Mach 1.08, easing slightly in clean supersonic flow
+      const transonicBump = Math.exp(-(((machNow - 1.08) / 0.19) ** 2)) * 1.15;
+      const superBase = machNow > 1.05 ? Math.min(0.85, (machNow - 1.05) * 0.45) : 0;
+      waveDragMult = 1.0 + transonicBump + superBase;
+    }
     const dragX = -0.5 * atm.density * spec.fuselageDragArea[0] * vAirBody.x * Math.abs(vAirBody.x);
     const dragY = -0.5 * atm.density * spec.fuselageDragArea[1] * vAirBody.y * Math.abs(vAirBody.y);
     const extraGearArea = spec.gearDragArea * this.gearPosition;
-    const dragZ = -0.5 * atm.density * (spec.fuselageDragArea[2] + extraGearArea) * vAirBody.z * Math.abs(vAirBody.z);
+    const dragZ =
+      -0.5 * atm.density * (spec.fuselageDragArea[2] * waveDragMult + extraGearArea) * vAirBody.z * Math.abs(vAirBody.z);
     _vForce.x += dragX;
     _vForce.y += dragY;
     _vForce.z += dragZ;
 
-    // 3. Engine: fixed-pitch piston propeller OR high-bypass turbofan jet
+    // 3. Engine: fixed-pitch piston propeller OR turbofan / afterburning fighter jet
     const fwdAirSpeed = Math.max(0, -vAirBody.z);
     const isJet = spec.engine.type === 'jet';
-    const targetRpm = inputs.engineOn
+    const fighter = spec.fighter;
+    const hasFuel = !fighter || this.fuelKg > 0.1;
+    const engineActive = inputs.engineOn && hasFuel;
+    const abRequested = Boolean(fighter?.hasAfterburner && engineActive && inputs.throttle > 0.85);
+    this.afterburner = abRequested && this.rpm > spec.engine.idleRpm + (spec.engine.maxRpm - spec.engine.idleRpm) * 0.72;
+
+    const targetRpm = engineActive
       ? isJet
         ? spec.engine.idleRpm + inputs.throttle * (spec.engine.maxRpm - spec.engine.idleRpm)
         : spec.engine.idleRpm +
@@ -323,20 +359,40 @@ export class FlightDynamicsModel {
       : fwdAirSpeed > 18
         ? Math.min(spec.engine.idleRpm * 0.75, isJet ? fwdAirSpeed * 0.12 : fwdAirSpeed * 12)
         : 0;
-    // Turbofans have slower N1 spool-up (~2.5s) than small piston engines
-    const spoolRate = isJet ? 1.45 : 3.8;
+    // Fighter turbofans spool faster than civil high-bypass turbofans
+    const spoolRate = isJet ? (fighter ? 2.6 : 1.45) : 3.8;
     this.rpm += (targetRpm - this.rpm) * Math.min(1, dt * spoolRate);
 
     let thrustN = 0;
-    if (inputs.engineOn) {
+    if (engineActive) {
       if (isJet) {
         const n1Span = Math.max(1, spec.engine.maxRpm - spec.engine.idleRpm);
         const n1Frac = Math.max(0, (this.rpm - spec.engine.idleRpm) / n1Span);
         const jetDensityFactor = Math.pow(Math.max(0.18, atm.densityRatio), 0.72);
-        const speedLapse = 1 - 0.14 * Math.min(1, fwdAirSpeed / 240);
-        // Idle residual jet thrust (~4.5% static) + nonlinear N1^2.2 turbofan thrust curve
-        const fracThrust = 0.045 + 0.955 * Math.pow(n1Frac, 2.2);
-        thrustN = spec.engine.maxStaticThrustN * fracThrust * jetDensityFactor * speedLapse;
+        // Supersonic ram-air intake recovery for fighters vs mild speed lapse for civil jets
+        const speedFactor = fighter
+          ? 1.0 + Math.min(0.45, Math.max(0, (machNow - 0.55) * 0.32))
+          : 1 - 0.14 * Math.min(1, fwdAirSpeed / 240);
+
+        let fracThrust: number;
+        if (fighter?.hasAfterburner) {
+          const milFrac = fighter.milThrustFraction;
+          if (n1Frac <= 0.85) {
+            const dryNorm = n1Frac / 0.85;
+            fracThrust = 0.04 + (milFrac - 0.04) * Math.pow(dryNorm, 2.0);
+          } else {
+            const abNorm = (n1Frac - 0.85) / 0.15;
+            fracThrust = milFrac + (1.0 - milFrac) * abNorm;
+          }
+          // Fuel consumption (kg/s)
+          const burnRate = this.afterburner
+            ? fighter.milFuelBurnKgS + (fighter.abFuelBurnKgS - fighter.milFuelBurnKgS) * Math.min(1, (n1Frac - 0.85) / 0.15)
+            : fighter.milFuelBurnKgS * (0.12 + 0.88 * Math.min(1, n1Frac / 0.85));
+          this.fuelKg = Math.max(0, this.fuelKg - burnRate * jetDensityFactor * dt);
+        } else {
+          fracThrust = 0.045 + 0.955 * Math.pow(n1Frac, 2.2);
+        }
+        thrustN = spec.engine.maxStaticThrustN * fracThrust * jetDensityFactor * speedFactor;
       } else {
         const densityPowerFactor = Math.max(0.15, (atm.densityRatio - 0.12) / 0.88);
         const rpmFrac = Math.max(
@@ -524,12 +580,31 @@ export class FlightDynamicsModel {
         };
       };
 
+      // G-LOC visual blackout (>6.5G) / redout (<-2.2G)
+      if (!this.onGround) {
+        if (this.smoothGLoad > 6.5) {
+          this.gEffect = Math.min(1, this.gEffect + (this.smoothGLoad - 6.5) * 0.22 * dt);
+        } else if (this.smoothGLoad < -2.2) {
+          this.gEffect = Math.max(-1, this.gEffect + (this.smoothGLoad + 2.2) * 0.35 * dt);
+        } else if (this.gEffect > 0) {
+          this.gEffect = Math.max(0, this.gEffect - 0.55 * dt);
+        } else if (this.gEffect < 0) {
+          this.gEffect = Math.min(0, this.gEffect + 0.65 * dt);
+        }
+      } else {
+        this.gEffect *= Math.max(0, 1 - dt * 4);
+      }
+
+      const maxTouchdownMps = spec.fighter?.maxTouchdownMps ?? 4.8;
+      const maxGLoad = spec.fighter?.maxGLoad ?? 6.5;
+      const minGLoad = spec.fighter?.minGLoad ?? -3.5;
+
       // A) Belly / gear-up landing
       if (bellyHit && spec.retractableGear && this.gearPosition < 0.65 && groundSpdKt > 18) {
         triggerCrash('gear_up', 'Přistání bez podvozku', 'Podvozek nebyl před dotykem se zemí vysunut.');
       }
       // B) Hard vertical impact on touchdown or terrain collision
-      else if (((!wasOnGround && this.onGround) || bellyHit) && preStepVy < -4.8) {
+      else if (((!wasOnGround && this.onGround) || bellyHit) && preStepVy < -maxTouchdownMps) {
         triggerCrash(
           'impact',
           'Tvrdý náraz do terénu',
@@ -560,7 +635,7 @@ export class FlightDynamicsModel {
             'Překročení max. rychlosti (Vne)',
             `Rychlost ${Math.round(iasKt)} kt výrazně překročila konstrukční limit ${spec.speedsKt.vne} kt.`,
           );
-        } else if (!this.onGround && (this.smoothGLoad > 6.5 || this.smoothGLoad < -3.5)) {
+        } else if (!this.onGround && (this.smoothGLoad > maxGLoad || this.smoothGLoad < minGLoad)) {
           triggerCrash(
             'overstress',
             'Konstrukční přetížení draku',
@@ -710,6 +785,11 @@ export class FlightDynamicsModel {
     const fpvPitchRad = groundSpd3 > 5 ? Math.atan2(vGroundBody.y, Math.max(1, -vGroundBody.z)) : 0;
     const fpvYawRad = groundSpd3 > 5 ? Math.atan2(vGroundBody.x, Math.max(1, -vGroundBody.z)) : 0;
 
+    const speedOfSound = Math.sqrt(1.4 * 287.05 * atm.temperatureK);
+    const mach = tasMps / Math.max(200, speedOfSound);
+    const maxFuel = this.spec.fighter?.maxFuelKg ?? 1000;
+    const fuelPct = Math.max(0, Math.min(100, (this.fuelKg / Math.max(1, maxFuel)) * 100));
+
     return {
       iasKt,
       tasKt: tasMps * MPS_TO_KT,
@@ -734,6 +814,11 @@ export class FlightDynamicsModel {
       onGround: this.onGround,
       stallWarning,
       gLoad: this.smoothGLoad,
+      mach,
+      afterburner: this.afterburner,
+      fuelKg: this.fuelKg,
+      fuelPct,
+      gEffect: this.gEffect,
       fpvPitchRad,
       fpvYawRad,
     };
