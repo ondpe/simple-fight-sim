@@ -1,8 +1,8 @@
-# F-15 Strike Eagle Sim (3D)
+# Simple Fight Sim 3D (F-15 Strike Eagle)
 
 Prohlížečový 3D bojový letecký simulátor kombinující:
-- **Jednoduchý 3D model reálného světa a on-the-fly streaming** z [prague-flight-sim](https://github.com/ondpe/prague-flight-sim) (Three.js + TypeScript + Vite, AWS Mapzen Terrarium DEM, OpenFreeMap MVT vektorové dlaždice, 3D OSM budovy, reálná letiště, 6-DoF letový model).
-- **Bojovou mechaniku, zbraně, hrozby, mise a kampaň** inspirovanou legendární hrou **F-15 Strike Eagle II** (s referencí na open-source port [neuviemeporte/f15se2-ex](https://github.com/neuviemeporte/f15se2-ex), MIT licence — bez jakýchkoli původních proprietárních assetů).
+- **Přesnější 6-DoF letový model a on-the-fly streaming reálného světa** z [prague-flight-sim](https://github.com/ondpe/prague-flight-sim) (Three.js + TypeScript + Vite, AWS Mapzen Terrarium DEM, OpenFreeMap MVT, 3D OSM budovy, reálná letiště se skutečnou orientací drah, starty vždy ze země nebo letadlové lodi).
+- **Zjednodušenou, svižnou bojovou mechaniku, mise a kampaň** inspirovanou **F-15 Strike Eagle II** (reference: [neuviemeporte/f15se2-ex](https://github.com/neuviemeporte/f15se2-ex), MIT licence — bez původních proprietárních assetů).
 
 ## Architektura v kostce
 

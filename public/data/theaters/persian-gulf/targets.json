@@ -1,0 +1,379 @@
+{
+  "targets": [
+    {
+      "id": "tgt_mutla_c2",
+      "name": "Mutla Ridge Command Bunker",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 29.376,
+      "lon": 47.652,
+      "headingDeg": 35,
+      "radiusM": 380,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1200,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened divisional C2 bunker overlooking Highway 80 at Mutla Ridge.",
+      "x": -53585,
+      "z": -91950,
+      "elevationM": 32.1
+    },
+    {
+      "id": "tgt_kuwait_sam_n",
+      "name": "Jahra SA-2 Battery",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 29.342,
+      "lon": 47.715,
+      "headingDeg": 10,
+      "radiusM": 320,
+      "samType": "SA-2",
+      "samRangeKm": 32,
+      "points": 1000,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Fixed Fan Song radar and 6 SA-2 Guideline launchers guarding Kuwait City.",
+      "x": -47425,
+      "z": -88165,
+      "elevationM": 12
+    },
+    {
+      "id": "tgt_ahmadi_refinery",
+      "name": "Mina Al-Ahmadi Oil Terminal",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 29.068,
+      "lon": 48.148,
+      "headingDeg": 90,
+      "radiusM": 480,
+      "samType": "SA-13",
+      "samRangeKm": 9,
+      "points": 1400,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Strategic coastal oil pumping manifold and storage tank farm.",
+      "x": -5085,
+      "z": -57664,
+      "elevationM": 2.9
+    },
+    {
+      "id": "tgt_bubiyan_ew",
+      "name": "Bubiyan Island EW Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 29.745,
+      "lon": 48.365,
+      "headingDeg": 140,
+      "radiusM": 280,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 950,
+      "missionKinds": [
+        "destroy",
+        "sead",
+        "recon"
+      ],
+      "description": "Long-range coastal early-warning radar scanning the Northern Gulf.",
+      "x": 16134,
+      "z": -133027,
+      "elevationM": 1.1
+    },
+    {
+      "id": "tgt_al_faw_radar",
+      "name": "Al-Faw Peninsula Silkworm & Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 29.928,
+      "lon": 48.512,
+      "headingDeg": 155,
+      "radiusM": 320,
+      "samType": "SA-2",
+      "samRangeKm": 30,
+      "points": 1100,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Coastal anti-ship missile radar complex threatening coalition fleet.",
+      "x": 30508,
+      "z": -153399,
+      "elevationM": 2.2
+    },
+    {
+      "id": "tgt_al_faw_oil",
+      "name": "Al-Faw Pumping Station",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 29.974,
+      "lon": 48.472,
+      "headingDeg": 25,
+      "radiusM": 420,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1250,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key oil export pumping facility at the tip of the Al-Faw peninsula.",
+      "x": 26597,
+      "z": -158520,
+      "elevationM": 1.7
+    },
+    {
+      "id": "tgt_umm_qasr_naval",
+      "name": "Umm Qasr Naval Squadron",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 29.942,
+      "lon": 48.035,
+      "headingDeg": 165,
+      "radiusM": 260,
+      "samType": "SA-N-4",
+      "samRangeKm": 12,
+      "points": 1300,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Missile patrol boats and minelayer operating in Khor Abdallah channel.",
+      "x": -16134,
+      "z": -154957,
+      "elevationM": 0
+    },
+    {
+      "id": "tgt_safwan_depot",
+      "name": "Safwan Armor & Ammo Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 30.108,
+      "lon": 47.718,
+      "headingDeg": 0,
+      "radiusM": 400,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1050,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Forward Republican Guard ammunition and armored vehicle staging yard.",
+      "x": -47132,
+      "z": -173437,
+      "elevationM": 11.1
+    },
+    {
+      "id": "tgt_rumaila_oil",
+      "name": "Rumaila North Power & Oil Plant",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 30.265,
+      "lon": 47.375,
+      "headingDeg": 45,
+      "radiusM": 450,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1350,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Major gas-oil separation plant and turbine generator station.",
+      "x": -80671,
+      "z": -190914,
+      "elevationM": 47.3
+    },
+    {
+      "id": "tgt_zubayr_scud",
+      "name": "Zubayr Mobile Scud Site",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 30.342,
+      "lon": 47.552,
+      "headingDeg": 195,
+      "radiusM": 320,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1600,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Dispersed Al-Hussein (Scud-B) TEL launchers targeting Dhahran.",
+      "x": -63364,
+      "z": -199485,
+      "elevationM": 19.3
+    },
+    {
+      "id": "tgt_basra_sam_s",
+      "name": "Basra South SA-10 Battery",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 30.435,
+      "lon": 47.785,
+      "headingDeg": 170,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 1500,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "High-threat long-range SAM umbrella defending Basra and Shatt al-Arab.",
+      "x": -40580,
+      "z": -209838,
+      "elevationM": 21.7
+    },
+    {
+      "id": "tgt_basra_c2",
+      "name": "Basra Southern Sector HQ",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 30.528,
+      "lon": 47.768,
+      "headingDeg": 80,
+      "radiusM": 360,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1450,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened III Corps regional air-defense and command headquarters.",
+      "x": -42242,
+      "z": -220191,
+      "elevationM": 1.6
+    },
+    {
+      "id": "tgt_basra_bridge",
+      "name": "Shatt al-Arab Highway Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 30.545,
+      "lon": 47.848,
+      "headingDeg": 62,
+      "radiusM": 280,
+      "samType": "SA-13",
+      "samRangeKm": 9,
+      "points": 1200,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key steel girder supply bridge across the Shatt al-Arab waterway.",
+      "x": -34420,
+      "z": -222083,
+      "elevationM": 3
+    },
+    {
+      "id": "tgt_basra_has",
+      "name": "Basra Airbase HAS Complex",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 30.556,
+      "lon": 47.668,
+      "headingDeg": 320,
+      "radiusM": 420,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1400,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened aircraft shelters housing MiG-23 and Mirage F-1 interceptors.",
+      "x": -52021,
+      "z": -223308,
+      "elevationM": 3.2
+    },
+    {
+      "id": "tgt_shaibah_has",
+      "name": "Shaibah Airbase Dispersal",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 30.418,
+      "lon": 47.648,
+      "headingDeg": 310,
+      "radiusM": 400,
+      "samType": "SA-2",
+      "samRangeKm": 28,
+      "points": 1300,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Military airfield shelters and aviation fuel depot southwest of Basra.",
+      "x": -53977,
+      "z": -207946,
+      "elevationM": 19
+    },
+    {
+      "id": "tgt_jalibah_scud",
+      "name": "Jalibah Desert Scud Complex",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 30.512,
+      "lon": 46.548,
+      "headingDeg": 160,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 24,
+      "points": 1700,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Fortified ballistic missile launch zone near Jalibah airfield.",
+      "x": -161538,
+      "z": -218410,
+      "elevationM": 44.1
+    },
+    {
+      "id": "tgt_al_jaber_has",
+      "name": "Ahmad Al-Jaber Occupied HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 28.938,
+      "lon": 47.785,
+      "headingDeg": 305,
+      "radiusM": 400,
+      "samType": "Hawk",
+      "samRangeKm": 26,
+      "points": 1350,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Captured Kuwaiti airbase defended by redeployed SAM batteries.",
+      "x": -40580,
+      "z": -43192,
+      "elevationM": 123.1
+    },
+    {
+      "id": "tgt_khor_naval_2",
+      "name": "Khor Al-Amaya Sea Platform",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 29.782,
+      "lon": 48.806,
+      "headingDeg": 135,
+      "radiusM": 260,
+      "samType": "SA-N-5",
+      "samRangeKm": 8,
+      "points": 1150,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Offshore oil terminal converted into radar observation and patrol post.",
+      "x": 59257,
+      "z": -137146,
+      "elevationM": 0
+    }
+  ]
+}

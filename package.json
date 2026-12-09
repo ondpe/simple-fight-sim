@@ -1,12 +1,13 @@
 {
-  "name": "f15-strike-eagle-sim",
+  "name": "simple-fight-sim",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data:gulf": "node scripts/build-theater.mjs --theater persian-gulf"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

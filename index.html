@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Simple Fight Sim 3D — F-15E Strike Eagle (Persian Gulf)</title>
+    <meta
+      name="description"
+      content="Simple Fight Sim 3D — prohlížečový 3D bojový letecký simulátor (F-15E Strike Eagle) nad reálným Perským zálivem s 6-DoF letovým modelem a mechanikami F-15 Strike Eagle II."
+    />
+    <meta name="theme-color" content="#0d1520" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Simple Fight Sim 3D" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Simple Fight Sim 3D — F-15E Strike Eagle" />
+    <meta
+      property="og:description"
+      content="Simple Flight Sim 3D — 3D letecký simulátor v prohlížeči s 6-DoF fyzikou, autopilotem, letovým plánem, PAPI, ILS HUD a navigační mapou."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Simple Flight Sim 3D" />
+    <meta
+      name="twitter:description"
+      content="Simple Flight Sim 3D — 3D letecký simulátor v prohlížeči s 6-DoF fyzikou, PAPI, ILS HUD a živým počasím."
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="viewport"></div>
+    <svg id="hud" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="top-bar"></div>
+    <div id="instruments"></div>
+    <div id="pointer-hint"><b>M</b> myš • <b>N</b> mapa • <b>1–9</b> tah</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

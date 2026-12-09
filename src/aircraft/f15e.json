@@ -1,0 +1,140 @@
+{
+  "id": "f15e",
+  "name": "F-15E Strike Eagle",
+  "description": "Dvoumotorový víceúčelový stíhací bombardér (2× P&W F100-PW-229, 258 kN AB, Mach 2.5, zatahovací podvozek [G], aerodynamická brzda [B])",
+  "massKg": 21500,
+  "inertia": [115000, 195000, 42000],
+  "eyeOffset": [0.0, 0.92, -4.8],
+  "wingspanM": 13.05,
+  "chordM": 4.85,
+  "fuselageDragArea": [14.5, 22.0, 0.72],
+  "flapDetentsDeg": [0, 15, 30],
+  "flapClMax": 0.42,
+  "flapCdMax": 0.065,
+  "flapPitchMoment": -4200,
+  "retractableGear": true,
+  "gearDragArea": 0.95,
+  "differentialBrakes": true,
+  "maxBrakeForceN": 92000,
+  "engine": {
+    "type": "jet",
+    "maxPowerW": 18000000,
+    "idleRpm": 32,
+    "maxRpm": 108,
+    "propEfficiency": 0.9,
+    "maxStaticThrustN": 258000,
+    "torqueFactor": 0.0
+  },
+  "surfaces": {
+    "leftWing": {
+      "area": 28.25,
+      "aspectRatio": 3.01,
+      "oswald": 0.78,
+      "cl0": 0.04,
+      "clAlpha": 3.85,
+      "clMax": 1.38,
+      "stallDeg": 23.5,
+      "cd0": 0.011,
+      "pos": [-3.1, 0.05, 0.45],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.3,
+      "controlCl": 0.52
+    },
+    "rightWing": {
+      "area": 28.25,
+      "aspectRatio": 3.01,
+      "oswald": 0.78,
+      "cl0": 0.04,
+      "clAlpha": 3.85,
+      "clMax": 1.38,
+      "stallDeg": 23.5,
+      "cd0": 0.011,
+      "pos": [3.1, 0.05, 0.45],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.3,
+      "controlCl": 0.52
+    },
+    "hTail": {
+      "area": 10.4,
+      "aspectRatio": 2.6,
+      "oswald": 0.76,
+      "cl0": -0.02,
+      "clAlpha": 3.5,
+      "clMax": 1.25,
+      "stallDeg": 22.0,
+      "cd0": 0.01,
+      "pos": [0, 0.1, 7.8],
+      "normal": [0, 1, 0],
+      "incidenceDeg": -0.45,
+      "controlCl": 1.15
+    },
+    "vTail": {
+      "area": 11.6,
+      "aspectRatio": 1.75,
+      "oswald": 0.75,
+      "cl0": 0.0,
+      "clAlpha": 3.2,
+      "clMax": 1.05,
+      "stallDeg": 20.0,
+      "cd0": 0.01,
+      "pos": [0, 1.95, 7.6],
+      "normal": [1, 0, 0],
+      "incidenceDeg": 0.0,
+      "controlCl": 0.78
+    }
+  },
+  "gear": [
+    {
+      "name": "nose",
+      "pos": [0, -2.05, -5.6],
+      "travelM": 0.42,
+      "springK": 680000,
+      "damperC": 88000,
+      "rollFriction": 0.016,
+      "latFriction": 1.35,
+      "maxSteerDeg": 32
+    },
+    {
+      "name": "left",
+      "pos": [-1.85, -2.02, 1.15],
+      "travelM": 0.45,
+      "springK": 1150000,
+      "damperC": 145000,
+      "rollFriction": 0.016,
+      "latFriction": 1.5
+    },
+    {
+      "name": "right",
+      "pos": [1.85, -2.02, 1.15],
+      "travelM": 0.45,
+      "springK": 1150000,
+      "damperC": 145000,
+      "rollFriction": 0.016,
+      "latFriction": 1.5
+    }
+  ],
+  "speedsKt": {
+    "vs0": 106,
+    "vs1": 118,
+    "vfe": 250,
+    "vno": 650,
+    "vne": 800,
+    "cruise": 460,
+    "approach": 145,
+    "maxDial": 850
+  },
+  "autopilot": {
+    "hasIlsApproach": true,
+    "hasAutothrottle": true,
+    "maxBankDeg": 35,
+    "maxClimbFpm": 12000,
+    "maxDescentFpm": 8000
+  },
+  "speedBrakes": {
+    "hasArmedMode": false,
+    "dragCd": 0.24,
+    "liftDumpCl": -0.05,
+    "flightDeployFraction": 1.0,
+    "pitchMoment": 1800
+  }
+}

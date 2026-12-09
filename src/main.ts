@@ -1,0 +1,890 @@
+import * as THREE from 'three';
+import f15eJson from './aircraft/f15e.json';
+import type { AircraftSpec } from './aircraft/types';
+import { EngineAudio } from './audio/engineSound';
+import { FlightControls } from './input/controls';
+import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
+import { AtcSystem } from './nav/atc';
+import { AutopilotController } from './nav/autopilot';
+import { FlightPlanManager } from './nav/flightPlan';
+import { buildIlsStations, computeIlsReading } from './nav/ils';
+import { DEG_TO_RAD, KT_TO_MPS, M_TO_NM, RAD_TO_DEG } from './physics/atmosphere';
+import { FlightDynamicsModel } from './physics/fdm';
+import { TerrainQuery } from './physics/terrainQuery';
+import { AtcPanel } from './ui/atcUi';
+import { AutopilotPanel } from './ui/autopilotUi';
+import { FlightHud } from './ui/hud';
+import { InstrumentPanel } from './ui/instruments';
+import { buildTopBar, type StartPreset } from './ui/menu';
+import { NavMapPanel } from './ui/navMap';
+import { buildAirportsWorld } from './world/airportMesh';
+import { DynamicCzechBuildingsStreamer } from './world/dynamicBuildings';
+import { fetchLiveMetar, getPragueTimeHours } from './world/metar';
+import { NightWorldSystem } from './world/nightLife';
+import { CzechRoadStreamer } from './world/roadStreamer';
+import { buildTheaterTargetsAndCarriers } from './world/targetModels';
+import { BaseTerrainWorld } from './world/terrainMesh';
+import { applyTerrainSeason, createTerrainSeasonUniforms } from './world/terrainShader';
+import { WeatherSystem } from './world/weather';
+import type {
+  AirportData,
+  AirportGroundData,
+  AirspaceData,
+  FlightDestination,
+  IlsStation,
+  MilitaryTargetData,
+  OverviewData,
+  RegionMetadata,
+  RunwayData,
+  RunwayEndData,
+} from './world/types';
+
+const ACTIVE_THEATER = 'persian-gulf';
+const THEATER_BASE_URL = `./data/theaters/${ACTIVE_THEATER}`;
+
+const AIRCRAFT_LIST: AircraftSpec[] = [f15eJson as AircraftSpec];
+
+/** Phase 1 (~700 KB total): terrain DEM + real airports + taxiways + precomputed military targets */
+async function loadCoreData(): Promise<{
+  meta: RegionMetadata;
+  elevBuffer: ArrayBuffer;
+  airports: AirportData[];
+  airportGround: AirportGroundData;
+  targets: MilitaryTargetData[];
+}> {
+  const [metaRes, elevRes, airportsRes, taxiRes, targetsRes] = await Promise.all([
+    fetch(`${THEATER_BASE_URL}/metadata.json`),
+    fetch(`${THEATER_BASE_URL}/elevation.bin`),
+    fetch(`${THEATER_BASE_URL}/airports.json`),
+    fetch(`${THEATER_BASE_URL}/taxiways.json`),
+    fetch(`${THEATER_BASE_URL}/targets.json`),
+  ]);
+  const [meta, elevBuffer, airportsJson, airportGround, targetsJson] = await Promise.all([
+    metaRes.json() as Promise<RegionMetadata>,
+    elevRes.arrayBuffer(),
+    airportsRes.json() as Promise<{ airports: AirportData[] }>,
+    taxiRes.json() as Promise<AirportGroundData>,
+    targetsRes.json() as Promise<{ targets: MilitaryTargetData[] }>,
+  ]);
+  return { meta, elevBuffer, airports: airportsJson.airports, airportGround, targets: targetsJson.targets };
+}
+
+/** Build ground & carrier-deck takeoff presets only (no mid-air spawns). */
+function buildPresets(_meta: RegionMetadata, airports: AirportData[], _ilsStations: IlsStation[]): StartPreset[] {
+  const presets: StartPreset[] = [];
+
+  const findEnd = (icao: string, ident: string) => {
+    const ap = airports.find((a) => a.icao === icao);
+    if (!ap) return null;
+    for (const r of ap.runways) {
+      const end = r.ends.find((e) => e.ident === ident);
+      if (end) return { ap, r, end };
+    }
+    return null;
+  };
+
+  const preferredStarts: readonly [string, string, string][] = [
+    ['OEDR', '34R', 'OEDR Dhahran AB 34R • Vzlet'],
+    ['CV61', '33', 'USS Ranger (CV-61) • Paluba 33'],
+    ['OEDF', '34R', 'OEDF King Fahd 34R • Vzlet'],
+    ['OEJB', '35', 'OEJB Jubail AB 35 • Vzlet'],
+    ['OBBI', '30R', 'OBBI Bahrain 30R • Vzlet'],
+    ['OERM', '34', 'OERM Ras Mishab 34 • Vzlet'],
+    ['OEPA', '34', 'OEPA Hafar Al-Batin 34 • Vzlet'],
+  ];
+
+  for (const [icao, prefEnd, label] of preferredStarts) {
+    const found = prefEnd ? findEnd(icao, prefEnd) : null;
+    const ap = found?.ap ?? airports.find((a) => a.icao === icao);
+    const r = found?.r ?? ap?.runways[0];
+    const end = found?.end ?? r?.ends[0];
+    if (ap && r && end) {
+      const rad = end.headingDeg * DEG_TO_RAD;
+      const offsetM = ap.type === 'carrier' ? 28 : 48;
+      presets.push({
+        id: `${icao}_${end.ident}_thr`,
+        label,
+        x: end.x + Math.sin(rad) * offsetM,
+        y: r.elevationM + 2.1,
+        z: end.z - Math.cos(rad) * offsetM,
+        headingDeg: end.headingDeg,
+        speedKt: 0,
+        pitchDeg: 0.5,
+        airborne: false,
+        defaultIlsId: end.ils ? `${ap.icao}_${end.ident}` : undefined,
+      });
+    }
+  }
+
+  return presets;
+}
+
+/** Convert enemy SAM threat envelopes into tactical map airspace rings */
+function buildSamThreatRings(targets: MilitaryTargetData[]): AirspaceData[] {
+  const rings: AirspaceData[] = [];
+  for (const t of targets) {
+    if (!t.samRangeKm || t.samRangeKm <= 0) continue;
+    const rM = t.samRangeKm * 1000;
+    const pts: number[] = [];
+    const steps = 28;
+    for (let k = 0; k < steps; k++) {
+      const ang = (k / steps) * Math.PI * 2;
+      pts.push(Math.round(t.x + Math.cos(ang) * rM), Math.round(t.z + Math.sin(ang) * rM));
+    }
+    rings.push({
+      cls: 'P',
+      name: `${t.samType} • ${t.name}`,
+      lower: 'GND',
+      upper: `${Math.round(t.samRangeKm)} km`,
+      cx: t.x,
+      cz: t.z,
+      pts,
+    });
+  }
+  return rings;
+}
+
+async function bootstrap(): Promise<void> {
+  const viewport = document.getElementById('viewport')!;
+  const hudSvg = document.getElementById('hud') as unknown as SVGSVGElement;
+  const topBarEl = document.getElementById('top-bar')!;
+  const instrumentsEl = document.getElementById('instruments')!;
+  const pointerHintEl = document.getElementById('pointer-hint')!;
+
+  // Register PWA Service Worker for offline play & standalone installation
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  const isTouch = detectTouchDevice();
+
+  // Small unobtrusive streaming status pill (fades out once lazy layers finish)
+  const loadPill = document.createElement('div');
+  loadPill.className = 'load-pill';
+  loadPill.textContent = 'Načítám terén…';
+  document.body.appendChild(loadPill);
+
+  // PHASE 1: Instant terrain + real Persian Gulf airports + carrier + military target complexes
+  const { meta, elevBuffer, airports, airportGround, targets } = await loadCoreData();
+  const theaterBiome = meta.biome ?? 'desert';
+  const terrain = new TerrainQuery(meta, elevBuffer, airports, airportGround);
+  const ilsStations = buildIlsStations(airports);
+  const presets = buildPresets(meta, airports, ilsStations);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  viewport.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const skyColor = new THREE.Color('#8ec5f0');
+  const horizonColor = new THREE.Color('#cfe4f5');
+  scene.background = horizonColor;
+  const fog = new THREE.FogExp2(horizonColor.getHex(), 0.000024);
+  scene.fog = fog;
+
+  const hemiLight = new THREE.HemisphereLight(skyColor, theaterBiome === 'desert' ? '#a89270' : '#5a6b48', 0.85);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight('#fff6e3', 1.35);
+  sunLight.position.set(28000, 36000, 22000);
+  scene.add(sunLight);
+
+  // Unit-scaled sky dome adjusted dynamically to stay inside camera.far
+  const baseSkyRadius = 100000;
+  const skyGeo = new THREE.SphereGeometry(baseSkyRadius, 24, 14);
+  const skyPos = skyGeo.attributes.position;
+  const skyColors = new Float32Array(skyPos.count * 3);
+  skyGeo.setAttribute('color', new THREE.BufferAttribute(skyColors, 3));
+  const skyDome = new THREE.Mesh(
+    skyGeo,
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }),
+  );
+  scene.add(skyDome);
+
+  const weather = new WeatherSystem(scene, fog, sunLight, hemiLight, skyGeo, baseSkyRadius);
+  if (isTouch) weather.setMaxVisibilityKm(40);
+
+  const seasonUniforms = createTerrainSeasonUniforms('summer', theaterBiome);
+
+  const baseTerrain = new BaseTerrainWorld(terrain, seasonUniforms);
+  scene.add(baseTerrain.group);
+
+  const targetComplexes = buildTheaterTargetsAndCarriers(targets, airports, terrain);
+  scene.add(targetComplexes.group);
+
+  const airportsWorld = buildAirportsWorld(airports, airportGround);
+  scene.add(airportsWorld.group);
+
+  const dynamicBuildings = new DynamicCzechBuildingsStreamer(terrain, isTouch);
+  scene.add(dynamicBuildings.group);
+
+  const nightWorld = new NightWorldSystem(terrain, renderer.getPixelRatio(), isTouch);
+  scene.add(nightWorld.group);
+
+  let navMap!: NavMapPanel;
+  const roadStreamer = new CzechRoadStreamer(terrain, seasonUniforms, isTouch, {
+    onTemplateReady: (template) => {
+      dynamicBuildings.setTileTemplate(template);
+    },
+    onTileLoaded: (payload) => {
+      baseTerrain.setDetailTileLoaded(payload.tx, payload.ty, true);
+      targetComplexes.resnapToTerrain();
+      dynamicBuildings.refreshTilesForDem(payload.tx, payload.ty);
+      nightWorld.registerDynamicTile(payload);
+      navMap?.addDynamicTileData(payload);
+    },
+    onTileEvicted: (tileKey, tx, ty) => {
+      baseTerrain.setDetailTileLoaded(tx, ty, false);
+      targetComplexes.resnapToTerrain();
+      nightWorld.unregisterDynamicTile(tileKey);
+      navMap?.removeDynamicTileData(tileKey);
+    },
+  });
+  scene.add(roadStreamer.group);
+
+  let currentCameraFar = weather.getRecommendedFarM();
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 1.2, currentCameraFar);
+  const syncCameraFar = () => {
+    const targetFar = weather.getRecommendedFarM();
+    if (Math.abs(targetFar - currentCameraFar) > 800) {
+      currentCameraFar = targetFar;
+      camera.far = currentCameraFar;
+      camera.updateProjectionMatrix();
+    }
+    const desiredSkyR = currentCameraFar * 0.9;
+    skyDome.scale.setScalar(desiredSkyR / baseSkyRadius);
+  };
+  syncCameraFar();
+
+  let currentSpec = AIRCRAFT_LIST[0];
+  let currentPreset = presets[0];
+  let activeIls: IlsStation | null = ilsStations.find((s) => s.id === 'OEDR_34R') ?? ilsStations[0] ?? null;
+  let activeDestination: FlightDestination | null = null;
+  let paused = false;
+
+  const fdm = new FlightDynamicsModel(currentSpec);
+  const autopilot = new AutopilotController(currentSpec);
+  const flightPlan = new FlightPlanManager();
+  const atc = new AtcSystem(airports);
+  atc.setAircraft(currentSpec.id);
+  const audio = new EngineAudio();
+  const instruments = new InstrumentPanel(instrumentsEl, currentSpec);
+  const hud = new FlightHud(hudSvg);
+
+  let topBarHandle!: ReturnType<typeof buildTopBar>;
+  let mobileCtrl!: MobileFlightController;
+  let apPanel!: AutopilotPanel;
+  let atcPanel!: AtcPanel;
+
+  const syncApUi = () => {
+    topBarHandle?.setApStatus(autopilot.state.available, autopilot.state.engaged);
+    apPanel?.sync();
+  };
+
+  const syncFlightPlanUi = () => {
+    navMap?.setFlightPlan(flightPlan.getSnapshot());
+    syncApUi();
+  };
+
+  const resetAtcForCurrentPosition = (x: number, z: number, airborne: boolean, headingDeg: number) => {
+    const w = weather.sampleWind(x, fdm.position.y, z, airborne ? 600 : 10);
+    atc.resetForFlight(x, z, airborne, headingDeg, w.fromDeg, w.speedKt, weather.state.qnhHpa, activeDestination);
+    atcPanel?.sync();
+  };
+
+  const togglePause = () => {
+    paused = !paused;
+    topBarHandle?.setPauseBanner(paused);
+    mobileCtrl?.setPaused(paused);
+  };
+
+  const setDestinationFromThreshold = (airport: AirportData, runway: RunwayData, end: RunwayEndData) => {
+    const ilsId = end.ils ? `${airport.icao}_${end.ident}` : null;
+    const station = ilsId ? ilsStations.find((s) => s.id === ilsId) ?? null : null;
+
+    activeDestination = {
+      icao: airport.icao,
+      airportName: airport.name,
+      runwayIdent: end.ident,
+      x: end.x,
+      z: end.z,
+      elevationM: runway.elevationM,
+      headingDeg: end.headingDeg,
+      ilsId: station ? station.id : null,
+      ilsFreqMhz: station ? station.freqMhz : null,
+    };
+
+    activeIls = station;
+    topBarHandle?.setIlsValue(station?.id ?? null);
+    navMap?.setDestination(activeDestination);
+    flightPlan.setDestination(activeDestination);
+    syncFlightPlanUi();
+  };
+
+  const groundSpawnOffset = () => Math.abs(currentSpec.gear[1]?.pos[1] ?? 1.22) + 0.14;
+
+  const placeOnRunwayThreshold = (airport: AirportData, _runway: RunwayData, end: RunwayEndData) => {
+    const rad = end.headingDeg * DEG_TO_RAD;
+    const startX = end.x + Math.sin(rad) * 35;
+    const startZ = end.z - Math.cos(rad) * 35;
+    const startY = terrain.sample(startX, startZ).heightM + groundSpawnOffset();
+
+    currentPreset = {
+      id: `custom_${airport.icao}_${end.ident}`,
+      label: `${airport.icao} RWY ${end.ident} — Práh`,
+      x: startX,
+      y: startY,
+      z: startZ,
+      headingDeg: end.headingDeg,
+      speedKt: 0,
+      pitchDeg: 0.5,
+      airborne: false,
+    };
+    fdm.reset(startX, startY, startZ, end.headingDeg, 0, 0.5, true);
+    controls.resetForFlight(false, 0, 0);
+    autopilot.disengage();
+    flightPlan.setOrigin(`${airport.icao} ${end.ident}`, startX, startZ);
+    flightPlan.resetProgress();
+    topBarHandle?.setStartLabel(`${airport.icao} ${end.ident} • Vzlet`);
+    syncFlightPlanUi();
+    navMap?.clearTrail();
+    resetAtcForCurrentPosition(startX, startZ, false, end.headingDeg);
+  };
+
+  const applyPreset = (preset: StartPreset) => {
+    currentPreset = preset;
+    const speedKt = preset.airborne
+      ? Math.max(currentSpec.speedsKt.approach * 1.1, Math.min(currentSpec.speedsKt.cruise, preset.speedKt))
+      : 0;
+    const startY = preset.airborne ? preset.y : terrain.sample(preset.x, preset.z).heightM + groundSpawnOffset();
+    fdm.reset(
+      preset.x,
+      startY,
+      preset.z,
+      preset.headingDeg,
+      speedKt * KT_TO_MPS,
+      preset.pitchDeg,
+      !preset.airborne,
+    );
+    const initialThrottle = preset.airborne ? 0.55 : 0;
+    const initialTrim = preset.airborne ? 0.05 : 0;
+    controls.resetForFlight(preset.airborne, initialThrottle, initialTrim);
+    autopilot.disengage();
+    navMap?.clearTrail();
+
+    if (preset.defaultIlsId) {
+      activeIls = ilsStations.find((s) => s.id === preset.defaultIlsId) ?? activeIls;
+      topBarHandle?.setIlsValue(activeIls?.id ?? null);
+    }
+
+    const originLabel = preset.label.split('•')[0].split('—')[0].trim();
+    flightPlan.setOrigin(originLabel, preset.x, preset.z);
+    flightPlan.resetProgress();
+    topBarHandle?.setStartLabel(preset.label);
+    syncFlightPlanUi();
+    resetAtcForCurrentPosition(preset.x, preset.z, preset.airborne, preset.headingDeg);
+  };
+
+  const toggleNavMap = () => {
+    const isOpen = navMap.toggle();
+    topBarHandle.setNavMapActive(isOpen);
+  };
+
+  const handleAtcConfirm = () => {
+    const res = atc.confirmPending();
+    if (!res) return;
+    if (autopilot.state.available) {
+      let apChanged = false;
+      const tel = fdm.getTelemetry(terrain, controls.state);
+      if (res.apHeadingDeg !== undefined) {
+        autopilot.setHeadingBug(res.apHeadingDeg);
+        if (!res.apArmIls && autopilot.state.engaged && autopilot.state.lateralMode === 'NAV') {
+          autopilot.setLateralMode('HDG', tel, activeIls, null);
+        }
+        apChanged = true;
+      }
+      if (res.apAltitudeFt !== undefined) {
+        autopilot.setAltitudeBug(res.apAltitudeFt);
+        apChanged = true;
+      }
+      if (res.apArmIls && activeIls && autopilot.state.hasIls && autopilot.state.engaged) {
+        autopilot.setLateralMode('ILS', tel, activeIls, null);
+        apChanged = true;
+      }
+      if (apChanged) syncApUi();
+    }
+    atcPanel?.sync();
+  };
+
+  const SIM_RATES = [1, 2, 4] as const;
+  let simRate: (typeof SIM_RATES)[number] = 1;
+
+  const setSimRate = (rate: (typeof SIM_RATES)[number]) => {
+    simRate = rate;
+    topBarHandle?.setSimRate(simRate);
+  };
+
+  const cycleSimRate = () => {
+    const nextIdx = (SIM_RATES.indexOf(simRate) + 1) % SIM_RATES.length;
+    setSimRate(SIM_RATES[nextIdx]);
+  };
+
+  const controls = new FlightControls(renderer.domElement, {
+    onPauseToggle: togglePause,
+    onReset: () => applyPreset(currentPreset),
+    onNavMapToggle: toggleNavMap,
+    onApToggle: () => {
+      if (!autopilot.state.available) return;
+      autopilot.toggle(fdm.getTelemetry(terrain, controls.state));
+      syncApUi();
+    },
+    onHudToggle: () => {
+      hud.setVisible(!hud.visible);
+      topBarHandle?.setHudActive(hud.visible);
+    },
+    onAtcConfirm: handleAtcConfirm,
+    onSimRateCycle: cycleSimRate,
+    onPointerLockChange: (locked) => {
+      pointerHintEl.classList.toggle('locked', locked);
+    },
+    isAutopilotEngaged: () => autopilot.state.engaged,
+  });
+  controls.setAircraftCapabilities(
+    currentSpec.flapDetentsDeg.length,
+    currentSpec.retractableGear,
+    Boolean(currentSpec.speedBrakes),
+    Boolean(currentSpec.speedBrakes?.hasArmedMode),
+  );
+
+  navMap = new NavMapPanel(meta, terrain, airports, airportGround, {
+    onTeleportAir: (x, z) => {
+      const groundH = terrain.sampleRawHeight(x, z);
+      const targetY = Math.max(fdm.position.y, groundH + 650);
+      let hdg = fdm.getTelemetry(terrain, controls.state).headingDeg;
+      const nextWp = flightPlan.getActiveWaypoint();
+      if (nextWp) {
+        hdg = ((Math.atan2(nextWp.x - x, -(nextWp.z - z)) * RAD_TO_DEG) + 360) % 360;
+      } else if (activeDestination) {
+        hdg = ((Math.atan2(activeDestination.x - x, -(activeDestination.z - z)) * RAD_TO_DEG) + 360) % 360;
+      }
+      const cruiseKt = currentSpec.speedsKt.cruise * 0.92;
+      fdm.reset(x, targetY, z, hdg, cruiseKt * KT_TO_MPS, 0, false);
+      controls.resetForFlight(true, 0.72, 0);
+      autopilot.disengage();
+      if (flightPlan.waypoints.length === 0) {
+        flightPlan.setOrigin('Pozice (vzduch)', x, z);
+      }
+      syncFlightPlanUi();
+      navMap.clearTrail();
+      resetAtcForCurrentPosition(x, z, true, hdg);
+    },
+    onSetStartThreshold: (airport, runway, end) => {
+      placeOnRunwayThreshold(airport, runway, end);
+    },
+    onSetDestinationThreshold: (airport, runway, end) => {
+      setDestinationFromThreshold(airport, runway, end);
+    },
+    onTeleportFinal: (airport, runway, end) => {
+      setDestinationFromThreshold(airport, runway, end);
+      const rad = end.headingDeg * DEG_TO_RAD;
+      const dirX = Math.sin(rad);
+      const dirZ = -Math.cos(rad);
+      const distM = 4.8 * 1852;
+      const tdzOff = Math.min(300, runway.lengthM * 0.15);
+      const tdzX = end.x + dirX * tdzOff;
+      const tdzZ = end.z + dirZ * tdzOff;
+      const gsDeg = end.ils?.glideslopeDeg ?? 3.0;
+      const altM = runway.elevationM + 15 + distM * Math.tan(gsDeg * DEG_TO_RAD);
+      const fx = tdzX - dirX * distM;
+      const fz = tdzZ - dirZ * distM;
+      const appKt = Math.max(currentSpec.speedsKt.approach * 1.12, 65);
+      fdm.reset(fx, altM, fz, end.headingDeg, appKt * KT_TO_MPS, -2.0, false);
+      controls.resetForFlight(true, 0.45, 0.08);
+      autopilot.disengage();
+      flightPlan.setOrigin(`${airport.icao} Finále`, fx, fz);
+      syncFlightPlanUi();
+      navMap.clearTrail();
+      resetAtcForCurrentPosition(fx, fz, true, end.headingDeg);
+    },
+    onAddWaypoint: (x, z, suggestedName, kind) => {
+      flightPlan.addWaypoint(x, z, suggestedName, kind ?? 'waypoint');
+      syncFlightPlanUi();
+    },
+    onSkipWaypoint: () => {
+      if (flightPlan.skipActive()) {
+        syncFlightPlanUi();
+      }
+    },
+    onRemoveWaypoint: (id) => {
+      if (flightPlan.removeWaypoint(id)) {
+        const nextDest = flightPlan.getDestination();
+        if (nextDest !== activeDestination) {
+          activeDestination = nextDest;
+          navMap.setDestination(activeDestination);
+        }
+        syncFlightPlanUi();
+      }
+    },
+    onClearFlightPlan: () => {
+      flightPlan.clear();
+      activeDestination = null;
+      navMap.setDestination(null);
+      syncFlightPlanUi();
+    },
+  });
+
+  topBarHandle = buildTopBar(topBarEl, AIRCRAFT_LIST, presets, airports, ilsStations, weather.state, {
+    onAircraftChange: (id) => {
+      const next = AIRCRAFT_LIST.find((a) => a.id === id);
+      if (!next) return;
+      currentSpec = next;
+      fdm.setAircraft(next);
+      autopilot.setAircraft(next);
+      atc.setAircraft(next.id);
+      controls.setAircraftCapabilities(
+        next.flapDetentsDeg.length,
+        next.retractableGear,
+        Boolean(next.speedBrakes),
+        Boolean(next.speedBrakes?.hasArmedMode),
+      );
+      instruments.setAircraft(next);
+      applyPreset(currentPreset);
+    },
+    onPresetChange: (presetId) => {
+      const p = presets.find((x) => x.id === presetId);
+      if (p) applyPreset(p);
+    },
+    onSelectRunwayThreshold: (airport, runway, end) => {
+      placeOnRunwayThreshold(airport, runway, end);
+    },
+    onIlsChange: (ilsId) => {
+      activeIls = ilsId ? ilsStations.find((s) => s.id === ilsId) ?? null : null;
+      apPanel?.sync();
+    },
+    onHudToggle: (visible) => hud.setVisible(visible),
+    onAutoYawToggle: (enabled) => {
+      controls.state.autoYaw = enabled;
+    },
+    onNavMapToggle: toggleNavMap,
+    onAudioToggle: () => audio.toggle(),
+    onReset: () => applyPreset(currentPreset),
+    onWeatherChange: (patch) => {
+      if (patch.level !== undefined) weather.setLevel(patch.level);
+      if (patch.maxVisibilityKm !== undefined) weather.setMaxVisibilityKm(patch.maxVisibilityKm);
+      if (patch.windFromDeg !== undefined) weather.setWindFromDeg(patch.windFromDeg);
+      if (patch.timeHours !== undefined) weather.setTimeHours(patch.timeHours);
+      if (patch.timeScale !== undefined) weather.state.timeScale = patch.timeScale;
+      syncCameraFar();
+      instruments.setQnh(weather.state.qnhHpa);
+      topBarHandle.updateWeatherLabel(weather.state, dynamicBuildings.getStats());
+    },
+    onSeasonChange: (season) => {
+      const pal = applyTerrainSeason(seasonUniforms, season, theaterBiome);
+      hemiLight.groundColor.set(pal.hemiGround);
+    },
+    onLoadLiveMetar: async () => {
+      const metar = await fetchLiveMetar(meta.defaultAirport ?? 'OEDR');
+      const localNow = getPragueTimeHours();
+      weather.applyLiveMetar(metar, localNow);
+      syncCameraFar();
+      instruments.setQnh(metar.qnhHpa);
+      topBarHandle.updateWeatherLabel(weather.state, dynamicBuildings.getStats());
+      return metar;
+    },
+    onBuildingModeChange: (mode) => {
+      dynamicBuildings.setMode(mode);
+      topBarHandle.updateWeatherLabel(weather.state, dynamicBuildings.getStats());
+    },
+    onMobileToggle: () => mobileCtrl.toggle(),
+    onApPanelToggle: () => apPanel.toggleOpen(),
+    onSimRateCycle: cycleSimRate,
+    onPauseToggle: togglePause,
+  });
+
+  apPanel = new AutopilotPanel(autopilot, {
+    getTelemetry: () => fdm.getTelemetry(terrain, controls.state),
+    getActiveIls: () => activeIls,
+    getActiveNavLeg: () => flightPlan.getActiveLeg(fdm.position.x, fdm.position.z),
+    onSkipWaypoint: () => {
+      if (flightPlan.skipActive()) {
+        syncFlightPlanUi();
+      }
+    },
+    onStateChanged: syncApUi,
+  });
+
+  atcPanel = new AtcPanel(atc, {
+    onConfirm: handleAtcConfirm,
+    onRequestVectors: () => {
+      const tel = fdm.getTelemetry(terrain, controls.state);
+      const leg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
+      atc.requestVectors(fdm.position.x, fdm.position.z, tel, activeDestination, leg);
+      atcPanel.sync();
+    },
+  });
+
+  mobileCtrl = new MobileFlightController(controls, {
+    onEnableAudio: () => {
+      if (!audio.enabled) {
+        const on = audio.toggle();
+        topBarHandle.setAudioActive(on);
+      }
+    },
+    onModeChange: (on) => {
+      topBarHandle.setMobileActive(on);
+    },
+    onPauseToggle: togglePause,
+  });
+  if (isTouch) {
+    mobileCtrl.setEnabled(true, true);
+  }
+  syncApUi();
+
+  // Crash report modal mounted directly on document.body
+  document.getElementById('crash-modal')?.remove();
+  const crashModal = document.createElement('div');
+  crashModal.id = 'crash-modal';
+  crashModal.className = 'help-modal hidden';
+  crashModal.innerHTML = `
+    <div class="help-card crash-card">
+      <div class="crash-badge">HAVÁRIE</div>
+      <div id="crash-title" class="crash-title"></div>
+      <div id="crash-detail" class="crash-detail"></div>
+      <div id="crash-stats" class="crash-stats"></div>
+      <div class="crash-actions">
+        <button id="btn-crash-reset" class="bar-btn mob-go-btn">↻ Znovu na start</button>
+        <button id="btn-crash-map" class="bar-btn">Mapa ČR</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(crashModal);
+  const crashTitleEl = crashModal.querySelector('#crash-title') as HTMLElement;
+  const crashDetailEl = crashModal.querySelector('#crash-detail') as HTMLElement;
+  const crashStatsEl = crashModal.querySelector('#crash-stats') as HTMLElement;
+
+  let crashShown = false;
+  let crashShakeSec = 0;
+
+  const hideCrashModal = () => {
+    crashShown = false;
+    crashShakeSec = 0;
+    crashModal.classList.add('hidden');
+  };
+
+  (crashModal.querySelector('#btn-crash-reset') as HTMLButtonElement).addEventListener('click', () => {
+    hideCrashModal();
+    applyPreset(currentPreset);
+  });
+  (crashModal.querySelector('#btn-crash-map') as HTMLButtonElement).addEventListener('click', () => {
+    hideCrashModal();
+    applyPreset(currentPreset);
+    if (!navMap.open) toggleNavMap();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (crashShown && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Backspace')) {
+      e.preventDefault();
+      hideCrashModal();
+      applyPreset(currentPreset);
+    }
+  });
+
+  applyPreset(currentPreset);
+
+  // PHASE 2: Lightweight theater overview for 2D tactical chart + enemy SAM threat rings
+  // (3D terrain z=12, roads, landcover & 3D OSM buildings z=14 are 100% live-streamed on the fly)
+  navMap.setAirspaces(buildSamThreatRings(targets));
+  void (async () => {
+    try {
+      loadPill.textContent = 'Načítám taktickou mapu Perského zálivu…';
+      const overviewRes = await fetch(`${THEATER_BASE_URL}/overview.json`);
+      const overview = (await overviewRes.json()) as OverviewData;
+      navMap.setOverviewData(overview);
+    } catch (err) {
+      console.warn('Overview streaming warning:', err);
+    } finally {
+      loadPill.classList.add('done');
+      setTimeout(() => loadPill.remove(), 400);
+    }
+  })();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const FIXED_DT = 1 / 120;
+  let accumulator = 0;
+  let lastTime = performance.now();
+  let uiClockAccum = 0;
+  const eyePos = new THREE.Vector3();
+  const lookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const lookQuat = new THREE.Quaternion();
+
+  function frame(now: number): void {
+    requestAnimationFrame(frame);
+    const rawDt = Math.max(0.001, (now - lastTime) / 1000);
+    const frameDt = Math.min(0.05, rawDt);
+    lastTime = now;
+
+    controls.updateLook(frameDt);
+
+    const groundAtAc = terrain.sampleRawHeight(fdm.position.x, fdm.position.z);
+    const aglM = Math.max(0, fdm.position.y - groundAtAc);
+    const wind = weather.sampleWind(fdm.position.x, fdm.position.y, fdm.position.z, aglM);
+
+    const simDt = paused ? 0 : frameDt * simRate;
+
+    if (!paused) {
+      controls.update(frameDt, fdm.onGround);
+      accumulator += simDt;
+      let subSteps = 0;
+      while (accumulator >= FIXED_DT && subSteps < 28) {
+        if (flightPlan.updatePosition(fdm.position.x, fdm.position.z)) {
+          syncFlightPlanUi();
+        }
+        if (autopilot.state.engaged) {
+          const stepTel = fdm.getTelemetry(terrain, controls.state, wind);
+          const activeNavLeg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
+          autopilot.update(FIXED_DT, fdm, stepTel, controls.state, activeIls, activeNavLeg);
+          controls.stickRoll = controls.state.roll;
+          controls.stickPitch = controls.state.pitch;
+        }
+        fdm.step(FIXED_DT, controls.state, terrain, wind);
+        accumulator -= FIXED_DT;
+        subSteps++;
+      }
+      if (subSteps >= 28) accumulator = 0;
+    }
+
+    // Trigger crash modal, audio thud & brief camera shake once on impact
+    if (fdm.crashed && !crashShown && fdm.crashReport) {
+      crashShown = true;
+      crashShakeSec = 0.4;
+      if (simRate !== 1) setSimRate(1);
+      if (controls.pointerLocked) document.exitPointerLock?.();
+      audio.playCrash();
+      const r = fdm.crashReport;
+      crashTitleEl.textContent = r.title;
+      crashDetailEl.textContent = r.detail;
+      crashStatsEl.innerHTML = `
+        <span><b>${r.iasKt}</b> kt</span>
+        <span><b>${r.vsiFpm}</b> fpm</span>
+        <span><b>${r.gLoad.toFixed(1)}</b> G</span>
+        <span><b>${r.rollDeg}°</b> roll</span>
+      `;
+      crashModal.classList.remove('hidden');
+    } else if (!fdm.crashed && crashShown) {
+      hideCrashModal();
+    }
+
+    fdm.getEyeWorldPosition(eyePos);
+    if (crashShakeSec > 0) {
+      crashShakeSec = Math.max(0, crashShakeSec - frameDt);
+      const amp = (crashShakeSec / 0.4) * 0.65;
+      eyePos.x += (Math.random() - 0.5) * amp;
+      eyePos.y += (Math.random() - 0.5) * amp;
+      eyePos.z += (Math.random() - 0.5) * amp;
+    }
+    camera.position.copy(eyePos);
+    camera.quaternion.copy(fdm.orientation);
+    if (controls.lookYawRad !== 0 || controls.lookPitchRad !== 0) {
+      lookEuler.set(controls.lookPitchRad, controls.lookYawRad, 0, 'YXZ');
+      lookQuat.setFromEuler(lookEuler);
+      camera.quaternion.multiply(lookQuat);
+    }
+    const lookOffRad = Math.hypot(controls.lookYawRad, controls.lookPitchRad);
+    hud.setLookFade(1 - Math.max(0, Math.min(1, (lookOffRad - 0.1) / 0.28)));
+    skyDome.position.copy(eyePos);
+
+    weather.update(simDt, eyePos, fdm.velocity);
+    const nightFactor = weather.getNightFactor();
+    hud.setNightMode(nightFactor >= 0.35);
+    airportsWorld.updatePapi(fdm.position);
+    airportsWorld.updateWindsocks(fdm.position, wind.fromDeg, wind.speedKt, now * 0.001);
+    targetComplexes.update(simDt);
+    const effVisM = weather.getEffectiveVisibilityM();
+    dynamicBuildings.update(rawDt, eyePos, aglM, effVisM, fdm.velocity.x, fdm.velocity.z);
+    nightWorld.update(simDt, eyePos, nightFactor, weather.getFogDensity());
+    roadStreamer.update(fdm.position.x, fdm.position.z, fdm.velocity.x, fdm.velocity.z);
+
+    const telemetry = fdm.getTelemetry(terrain, controls.state, wind);
+    if (!paused) {
+      const activeNavLeg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
+      atc.update(
+        simDt,
+        fdm.position.x,
+        fdm.position.z,
+        telemetry,
+        wind.fromDeg,
+        wind.speedKt,
+        weather.state.qnhHpa,
+        activeDestination,
+        activeNavLeg,
+      );
+    }
+    atcPanel.sync();
+    const ilsReading = activeIls
+      ? computeIlsReading(activeIls, fdm.position.x, fdm.position.y, fdm.position.z)
+      : null;
+
+    let destSummary: string | null = flightPlan.getHudSummary(fdm.position.x, fdm.position.z);
+    if (!destSummary && activeDestination) {
+      const dx = activeDestination.x - fdm.position.x;
+      const dz = activeDestination.z - fdm.position.z;
+      const distNm = Math.hypot(dx, dz) * M_TO_NM;
+      const brg = ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360;
+      destSummary = `▸ ${activeDestination.icao} ${activeDestination.runwayIdent} • ${distNm.toFixed(1)} NM • ${String(Math.round(brg)).padStart(3, '0')}°`;
+    }
+
+    uiClockAccum += frameDt;
+    if (uiClockAccum >= 0.5) {
+      uiClockAccum = 0;
+      syncCameraFar();
+      topBarHandle.updateWeatherLabel(weather.state, dynamicBuildings.getStats());
+    }
+
+    syncApUi();
+    instruments.update(telemetry, controls.state);
+    mobileCtrl.syncUi(
+      telemetry.flapDeg,
+      telemetry.gearPos,
+      telemetry.speedBrakePos,
+      telemetry.speedBrakeGroundActive,
+    );
+    hud.update(
+      telemetry,
+      controls.stickRoll,
+      controls.stickPitch,
+      controls.pointerLocked || controls.gyroActive,
+      ilsReading,
+      destSummary,
+      wind.fromDeg,
+      wind.speedKt,
+      autopilot.state.fmaText,
+    );
+    navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
+    audio.update(
+      telemetry.rpm,
+      controls.state.engineOn && !fdm.crashed,
+      telemetry.iasKt,
+      telemetry.stallWarning,
+      currentSpec.engine.maxRpm,
+      currentSpec.engine.type === 'jet',
+    );
+
+    renderer.render(scene, camera);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+bootstrap().catch((err) => {
+  console.error('Failed to start simulator:', err);
+  document.body.innerHTML = `<pre style="color:#f87171;padding:20px;">Chyba načítání simulátoru:\n${String(err)}</pre>`;
+});

@@ -1,32 +1,32 @@
-# Plán prací (Roadmap) — F-15 Strike Eagle Sim
+# Plán prací (Roadmap) — Simple Fight Sim 3D
 
 ## Proč nové repo (a ne fork)
 - **`neuviemeporte/f15se2-ex`** je C/C++ SDL3 port DOSové hry s 16bit fixed-point matematikou a závislostí na originálních (copyrightovaných) DOS souborech `.WLD`/`.3D3`/`.3DT`/`.3DG`. Slouží nám jako **referenční specifikace herních mechanik** (tabulky zbraní, SAMů, letadel, generátor misí, RWR/ECM, vyhodnocení).
-- **`ondpe/prague-flight-sim`** je vlastní repo pod stejným GitHub účtem (GitHub neumožňuje fork vlastního repozitáře pod sebe) a je navázané na ČR/civilní letectví. Nové repo `ondpe/f15-strike-eagle-sim` přebírá jeho čisté jádro (Three.js, DEM/OSM streaming, 6-DoF FDM, SVG HUD, letiště) a zobecňuje ho pro multi-theater bojový simulátor.
+- **`ondpe/prague-flight-sim`** je vlastní repo pod stejným GitHub účtem (GitHub neumožňuje fork vlastního repozitáře pod sebe) a je navázané na ČR/civilní letectví. Nové repo **`ondpe/simple-fight-sim`** přebírá jeho čisté jádro (Three.js, DEM/OSM streaming, 6-DoF FDM, SVG HUD, letiště) a zobecňuje ho pro multi-theater bojový simulátor.
+
+## Designové zásady
+- **Letový model přesnější**: 6-DoF fyzika stíhačky stejně realistická jako v `prague-flight-sim` (přistávání, vzlet, přídavné spalování, aerodynamické brzdy, podvozek, PAPI/ILS).
+- **Soubojový model zjednodušený**: svižná, přístupná hratelnost ve stylu originální F-15 Strike Eagle II.
+- **Starty vždy ze země nebo letadlové lodi**: žádné spawny ve vzduchu rovnou do akce.
+- **Reálná letiště se skutečnou orientací drah**: na rozdíl od originální F-15 SE2 (všechny dráhy S–J) používáme skutečné dráhy z OurAirports + OSM pojezdové dráhy.
 
 ---
 
 ## Fáze 0 — Příprava repozitáře a přenos jádra (Core Engine)
-- [x] Vytvoření repozitáře `ondpe/f15-strike-eagle-sim` a návrh architektury.
-- [ ] Přenos znovupoužitelného jádra z `prague-flight-sim`:
-  - `src/physics/` (`fdm.ts`, `atmosphere.ts`, `terrainQuery.ts`)
-  - `src/world/` (`terrainMesh.ts`, `terrainShader.ts`, `roadStreamer.ts` -> `worldTileStreamer.ts`, `dynamicBuildings.ts`, `airportMesh.ts`, `ribbon.ts`, `weather.ts`, `nightLife.ts`)
-  - `src/input/` (`controls.ts`, `mobileControls.ts`)
-  - `src/audio/` (`engineSound.ts`)
-- [ ] Odstranění ČR-specifických závislostí (vzdušné prostory ČR, české názvy, civilní letadla) a zavedení konceptu **`TheaterConfig`** (`id`, `name`, `originLat`, `originLon`, `halfSizeX`, `halfSizeZ`, `biome`, `defaultAirport`).
-- [ ] Zobecnění `terrainShader.ts` o barevné palety biomů (`desert`, `temperate`, `arctic`, `tropical`).
+- [x] Vytvoření a přejmenování repozitáře na `ondpe/simple-fight-sim`.
+- [x] Přenos znovupoužitelného jádra z `prague-flight-sim` (`src/physics/`, `src/world/`, `src/input/`, `src/audio/`, `src/nav/`, `src/ui/`).
+- [x] Odstranění ČR-specifických závislostí a přepojení na multi-theater architekturu (`public/data/theaters/<id>/`).
+- [x] Rozšíření `terrainShader.ts` o pouštní biom (`DESERT_PALETTE`) a mořskou hladinu Perského zálivu.
 
-## Fáze 1 — Pipeline pro bojiště + 1. bojiště (MVP mapa)
-- [ ] Zobecněný offline build skript `scripts/build-theater.mjs --theater <id>`:
-  1. Stažení hrubého AWS Terrarium DEM (`z=8/9`) pro oblast ~400–500 × 400–500 km -> `elevation.bin` + `metadata.json`.
-  2. Extrakce reálných vojenských a hlavních civilních letišť z OurAirports + OSM z=14 pojezdových drah/stojánek -> `airports.json`, `taxiways.json`.
-  3. Zploštění DEM pod runwayemi a kolem předpočítaných cílových komplexů.
-  4. Generování `targets.json` — realistické vojenské cíle na reálných GPS souřadnicích (s přesnou nadmořskou výškou z DEM a poloměrem exkluze pro OSM budovy).
-- [ ] **První bojiště** (doporučeno: **Perský záliv / Desert Storm** nebo **Střední Evropa** — dle výběru):
-  - 6–10 klíčových spojeneckých a nepřátelských leteckých základen (+ letadlová loď u Perského zálivu).
-  - 15–25 předpočítaných vojenských cílových komplexů (SAM baterie, EW radary, velitelské bunkry, rafinerie, mosty, Scud pozice, sklady, hangáry HAS).
-- [ ] Procedurální 3D modely cílových komplexů (`src/world/targetModels.ts`) — nízkopolygonové, přehledné, s destroyable/damaged stavem (kouř, oheň, kráter, zřícená struktura) a animovanými radary.
-- [ ] Exkluze 3D OSM budov v `dynamicBuildings.ts` kolem předpočítaných cílů a drah.
+## Fáze 1 — Pipeline pro bojiště + 1. bojiště: Perský záliv (Desert Storm)
+- [x] Zobecněný offline build skript `scripts/build-theater.mjs --theater persian-gulf`:
+  1. Stažení hrubého AWS Terrarium DEM (`z=8`, 490 × 530 km) -> `elevation.bin` + `metadata.json`.
+  2. Extrakce **23 reálných letišť** z OurAirports se skutečnou orientací drah (`OEDR` Dhahran, `OEDF` King Fahd, `OEJB` Jubail, `OBBI` Bahrain, `OKKK` Kuwait, `OKAS` Ali Al Salem, `ORMM` Basra aj.) + letadlová loď **USS Ranger (`CV61`)**.
+  3. Zploštění DEM pod drahami + **141 stojánek a 1 081 pojezdových drah** z OpenFreeMap `z=14`.
+  4. Předpočítání **18 realistických vojenských cílových komplexů** (`targets.json`: SAM baterie, EW radary, Scud rampy, C2 bunkry, rafinerie, hangáry HAS, mosty, válečné lodě) + červené SAM zóny v 2D taktické mapě.
+- [x] Procedurální 3D modely cílových komplexů a trupu/ostrova letadlové lodi (`src/world/targetModels.ts`) s rotujícími radary a přichycením k `z=12` DEM.
+- [x] Základní 6-DoF konfigurace **F-15E Strike Eagle** (`src/aircraft/f15e.json`) a starty výhradně ze země / paluby letadlové lodi.
+- [ ] Exkluze 3D OSM budov v `dynamicBuildings.ts` kolem předpočítaných vojenských cílů (letiště už exkluzi mají).
 
 ## Fáze 2 — F-15E Strike Eagle: letový model, kokpit, HUD a MFD
 - [ ] Rozšíření `fdm.ts`:

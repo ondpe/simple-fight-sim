@@ -1,0 +1,18 @@
+{
+  "theaterId": "persian-gulf",
+  "region": "Persian Gulf — Desert Storm (490×530 km)",
+  "biome": "desert",
+  "timeZone": "Asia/Riyadh",
+  "defaultAirport": "OEDR",
+  "originLat": 28.55,
+  "originLon": 48.2,
+  "halfSizeX": 245000,
+  "halfSizeZ": 265000,
+  "gridX": 491,
+  "gridZ": 531,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 1901
+}
