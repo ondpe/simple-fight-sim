@@ -1264,11 +1264,21 @@ async function bootstrap(): Promise<void> {
     mfdConsole.update(
       rawDt,
       fdm.position.x,
+      fdm.position.y,
       fdm.position.z,
       telemetry,
       combatSnapshot,
       avionics.destroyedIds,
-      activeFighters.map((f) => ({ id: f.id, x: f.pos.x, z: f.pos.z, label: f.spec.type })),
+      activeFighters.map((f) => ({
+        id: f.id,
+        x: f.pos.x,
+        y: f.pos.y,
+        z: f.pos.z,
+        headingRad: f.headingRad,
+        pitchRad: f.pitchRad,
+        bankRad: f.bankRad,
+        label: f.spec.type,
+      })),
       threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z })),
     );
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);

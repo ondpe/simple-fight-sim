@@ -128,11 +128,21 @@ export class F15MfdConsole {
   update(
     dt: number,
     acX: number,
+    acY: number,
     acZ: number,
     tel: AircraftTelemetry,
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
-    fighters: { id: string; x: number; z: number; label: string }[] = [],
+    fighters: {
+      id: string;
+      x: number;
+      y: number;
+      z: number;
+      headingRad: number;
+      pitchRad: number;
+      bankRad: number;
+      label: string;
+    }[] = [],
     incomingMissiles: { x: number; z: number }[] = [],
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
@@ -142,7 +152,7 @@ export class F15MfdConsole {
 
     this.drawHsd(acX, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles);
     this.drawRwr(combat);
-    this.drawTgp(combat);
+    this.drawTgp(acX, acY, acZ, combat, fighters);
   }
 
   private drawHsd(
@@ -370,7 +380,22 @@ export class F15MfdConsole {
     ctx.textAlign = 'left';
   }
 
-  private drawTgp(combat: CombatAvionicsSnapshot): void {
+  private drawTgp(
+    acX: number,
+    acY: number,
+    acZ: number,
+    combat: CombatAvionicsSnapshot,
+    fighters: {
+      id: string;
+      x: number;
+      y: number;
+      z: number;
+      headingRad: number;
+      pitchRad: number;
+      bankRad: number;
+      label: string;
+    }[],
+  ): void {
     const ctx = this.tgpCtx;
     const w = this.tgpCanvas.width;
     const h = this.tgpCanvas.height;
@@ -380,26 +405,215 @@ export class F15MfdConsole {
     ctx.fillStyle = '#04120b';
     ctx.fillRect(0, 0, w, h);
 
-    // FLIR scanline grid
-    ctx.strokeStyle = 'rgba(93, 255, 158, 0.14)';
+    // Subtle FLIR scanlines & crosshair
+    ctx.strokeStyle = 'rgba(93, 255, 158, 0.13)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx, 18);
-    ctx.lineTo(cx, h - 42);
-    ctx.moveTo(16, cy);
-    ctx.lineTo(w - 16, cy);
+    ctx.lineTo(cx, h - 34);
+    ctx.moveTo(14, cy);
+    ctx.lineTo(w - 14, cy);
     ctx.stroke();
 
-    // Targeting reticle brackets
-    ctx.strokeStyle = '#5dff9e';
-    ctx.lineWidth = 1.4;
-    const b = 22;
-    ctx.strokeRect(cx - b, cy - b, b * 2, b * 2);
+    // Helper: 3D telephoto perspective projection from player eye (acX, acY, acZ) looking at target (tx, ty, tz)
+    const makeProjector = (tx: number, ty: number, tz: number, focalPx: number) => {
+      const dx = tx - acX;
+      const dy = ty - acY;
+      const dz = tz - acZ;
+      const dist = Math.max(10, Math.hypot(dx, dy, dz));
+      const fx = dx / dist;
+      const fy = dy / dist;
+      const fz = dz / dist;
+      // Right = normalize(fwd x worldUp(0,1,0)) = (-fz, 0, fx)
+      let rx = -fz;
+      let rz = fx;
+      const rLen = Math.hypot(rx, rz) || 1;
+      rx /= rLen;
+      rz /= rLen;
+      // Up = right x fwd
+      const ux = -rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy;
 
+      const projectLocal = (lx: number, ly: number, lz: number): [number, number] | null => {
+        // World offset from target center = (lx, ly, lz), relative to camera = (dx+lx, dy+ly, dz+lz)
+        const vx = dx + lx;
+        const vy = dy + ly;
+        const vz = dz + lz;
+        const depth = vx * fx + vy * fy + vz * fz;
+        if (depth < 5) return null;
+        const px = vx * rx + vz * rz;
+        const py = vx * ux + vy * uy + vz * uz;
+        return [cx + (px / depth) * focalPx, cy - (py / depth) * focalPx];
+      };
+
+      // Horizon line y offset in camera space (elevation angle = asin(fy))
+      const horizonY = cy + (fy / Math.max(0.2, Math.sqrt(Math.max(0.04, 1 - fy * fy)))) * focalPx * 0.16;
+      return { projectLocal, dist, horizonY };
+    };
+
+    const drawSegs = (
+      proj: (x: number, y: number, z: number) => [number, number] | null,
+      segs: [[number, number, number], [number, number, number]][],
+      color: string,
+      width = 1.4,
+    ) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (const [a, b] of segs) {
+        const pa = proj(a[0], a[1], a[2]);
+        const pb = proj(b[0], b[1], b[2]);
+        if (!pa || !pb) continue;
+        ctx.moveTo(pa[0], pa[1]);
+        ctx.lineTo(pb[0], pb[1]);
+      }
+      ctx.stroke();
+    };
+
+    // === A/A MODE: Zoomed 3D enemy fighter view from player's viewpoint ===
+    if (combat.mode === 'AA') {
+      const airTgt = combat.lockedAirTarget;
+      if (!airTgt) {
+        ctx.strokeStyle = 'rgba(93, 255, 158, 0.45)';
+        ctx.strokeRect(cx - 20, cy - 20, 40, 40);
+        ctx.fillStyle = '#5dff9e';
+        ctx.font = '10.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('NO A/A TARGET', cx, cy + 4);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      const fObj = fighters.find((f) => f.id === airTgt.id);
+      const tx = fObj ? fObj.x : airTgt.pos.x;
+      const ty = fObj ? fObj.y : airTgt.pos.y;
+      const tz = fObj ? fObj.z : airTgt.pos.z;
+      const hdg = fObj ? fObj.headingRad : 0;
+      const pitch = fObj ? fObj.pitchRad : 0;
+      const bank = fObj ? fObj.bankRad : 0;
+
+      const distM = Math.max(80, Math.hypot(tx - acX, ty - acY, tz - acZ));
+      // Auto-telephoto zoom so fighter fills ~28-55 px nicely (classic F-15 SE2 look)
+      const focalPx = Math.max(900, Math.min(24000, distM * 2.5));
+      const zoomX = Math.max(2, Math.min(24, Math.round(focalPx / 600)));
+      const { projectLocal, horizonY } = makeProjector(tx, ty, tz, focalPx);
+
+      // Draw horizon line in background
+      if (horizonY > 18 && horizonY < h - 32) {
+        ctx.strokeStyle = 'rgba(93, 255, 158, 0.25)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(8, horizonY);
+        ctx.lineTo(w - 8, horizonY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Transform local fighter coordinates (nose -Z, right +X, up +Y) by (bank -> pitch -> heading)
+      const ch = Math.cos(-hdg);
+      const sh = Math.sin(-hdg);
+      const cp = Math.cos(pitch);
+      const sp = Math.sin(pitch);
+      const cb = Math.cos(-bank);
+      const sb = Math.sin(-bank);
+      const xform = (x: number, y: number, z: number): [number, number, number] => {
+        // Roll
+        const x1 = x * cb - y * sb;
+        const y1 = x * sb + y * cb;
+        const z1 = z;
+        // Pitch
+        const x2 = x1;
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+        // Yaw (heading)
+        return [x2 * ch + z2 * sh, y2, -x2 * sh + z2 * ch];
+      };
+      const projFighter = (x: number, y: number, z: number) => {
+        const [wx, wy, wz] = xform(x, y, z);
+        return projectLocal(wx, wy, wz);
+      };
+
+      // 3D swept-wing twin-tail fighter wireframe (meters, ~17m long, 12m span)
+      const fighterSegs: [[number, number, number], [number, number, number]][] = [
+        // Fuselage spine & nose
+        [[0, 0, -9], [0, 0.7, -3.5]],
+        [[0, 0.7, -3.5], [0, 0.5, 7]],
+        [[0, 0, -9], [0, -0.5, -2]],
+        [[0, -0.5, -2], [0, -0.4, 7]],
+        // Canopy
+        [[0, 0.5, -5.5], [0, 1.35, -3]],
+        [[0, 1.35, -3], [0, 0.7, -0.5]],
+        // Main swept wings
+        [[-1.2, 0, -2.5], [-6.2, -0.2, 2.5]],
+        [[-6.2, -0.2, 2.5], [-6.2, -0.2, 4.2]],
+        [[-6.2, -0.2, 4.2], [-1.5, 0, 4.5]],
+        [[1.2, 0, -2.5], [6.2, -0.2, 2.5]],
+        [[6.2, -0.2, 2.5], [6.2, -0.2, 4.2]],
+        [[6.2, -0.2, 4.2], [1.5, 0, 4.5]],
+        // Horizontal tailplanes
+        [[-1.4, 0, 5.2], [-3.8, 0, 7.2]],
+        [[-3.8, 0, 7.2], [-1.4, 0, 7.6]],
+        [[1.4, 0, 5.2], [3.8, 0, 7.2]],
+        [[3.8, 0, 7.2], [1.4, 0, 7.6]],
+        // Twin canted vertical tails
+        [[-1.1, 0.3, 4.0], [-1.6, 2.8, 6.8]],
+        [[-1.6, 2.8, 6.8], [-1.1, 0.3, 7.4]],
+        [[1.1, 0.3, 4.0], [1.6, 2.8, 6.8]],
+        [[1.6, 2.8, 6.8], [1.1, 0.3, 7.4]],
+      ];
+      drawSegs(projFighter, fighterSegs, '#ff6b6b', 1.5);
+
+      // Glowing afterburner exhaust dots
+      for (const ex of [-0.7, 0.7]) {
+        const pe = projFighter(ex, 0, 7.8);
+        if (pe) {
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.arc(pe[0], pe[1], 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Corner tracking brackets
+      ctx.strokeStyle = '#ff5c5c';
+      ctx.lineWidth = 1.2;
+      const b = 28;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * b, cy + sy * (b - 8));
+        ctx.lineTo(cx + sx * b, cy + sy * b);
+        ctx.lineTo(cx + sx * (b - 8), cy + sy * b);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#ff6b6b';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(`A/A ${airTgt.label.slice(0, 17).toUpperCase()}`, 8, 14);
+      ctx.fillStyle = '#8fffbc';
+      ctx.font = '9px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${zoomX}×`, w - 8, 14);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#5dff9e';
+      ctx.font = '9.5px monospace';
+      ctx.fillText(
+        `RNG ${airTgt.slantRangeNm.toFixed(1)} NM   BRG ${String(Math.round(airTgt.bearingDeg) % 360).padStart(3, '0')}°`,
+        8,
+        h - 22,
+      );
+      ctx.fillText(`FL${String(Math.round(airTgt.altFt / 100)).padStart(3, '0')}   ${Math.round(airTgt.speedKt)} KT`, 8, h - 10);
+      return;
+    }
+
+    // === A/G & NAV MODE: Zoomed 3D ground target complex from player's viewpoint ===
     const lt = combat.lockedTarget;
     if (!lt) {
+      ctx.strokeStyle = 'rgba(93, 255, 158, 0.45)';
+      ctx.strokeRect(cx - 20, cy - 20, 40, 40);
       ctx.fillStyle = '#5dff9e';
-      ctx.font = '11px monospace';
+      ctx.font = '10.5px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('NO TARGET LOCKED', cx, cy + 4);
       ctx.textAlign = 'left';
@@ -407,45 +621,137 @@ export class F15MfdConsole {
     }
 
     const t = lt.target;
-    // Draw schematic FLIR silhouette of locked target category
-    ctx.strokeStyle = lt.destroyed ? '#ff5c5c' : '#7cffb2';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    if (t.category === 'sam_site' || t.category === 'radar_site') {
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    const distM = Math.max(120, Math.hypot(t.x - acX, t.elevationM - acY, t.z - acZ));
+    // Telephoto lens auto-zooms so the target complex fills ~50-80 px
+    const focalPx = Math.max(400, Math.min(18000, distM * 0.42));
+    const zoomX = Math.max(2, Math.min(20, Math.round(focalPx / 500)));
+    const { projectLocal, horizonY } = makeProjector(t.x, t.elevationM + 8, t.z, focalPx);
+
+    // Draw perspective ground horizon
+    if (horizonY > 18 && horizonY < h - 32) {
+      ctx.strokeStyle = 'rgba(93, 255, 158, 0.28)';
+      ctx.beginPath();
+      ctx.moveTo(6, horizonY);
+      ctx.lineTo(w - 6, horizonY);
+      ctx.stroke();
+    }
+
+    // Rotate target local coordinates by target.headingDeg around Y
+    const th = -(t.headingDeg ?? 0) * DEG_TO_RAD;
+    const ct = Math.cos(th);
+    const st = Math.sin(th);
+    const projTgt = (x: number, y: number, z: number) => projectLocal(x * ct + z * st, y, -x * st + z * ct);
+
+    const addBox = (
+      segs: [[number, number, number], [number, number, number]][],
+      ox: number,
+      oy: number,
+      oz: number,
+      sx: number,
+      sy: number,
+      sz: number,
+    ) => {
+      const hx = sx * 0.5;
+      const hz = sz * 0.5;
+      const p: [number, number, number][] = [
+        [ox - hx, oy, oz - hz],
+        [ox + hx, oy, oz - hz],
+        [ox + hx, oy, oz + hz],
+        [ox - hx, oy, oz + hz],
+        [ox - hx, oy + sy, oz - hz],
+        [ox + hx, oy + sy, oz - hz],
+        [ox + hx, oy + sy, oz + hz],
+        [ox - hx, oy + sy, oz + hz],
+      ];
+      for (let i = 0; i < 4; i++) {
+        segs.push([p[i], p[(i + 1) % 4]]);
+        segs.push([p[i + 4], p[((i + 1) % 4) + 4]]);
+        segs.push([p[i], p[i + 4]]);
+      }
+    };
+
+    // Subtle ground reference pad
+    const padSegs: [[number, number, number], [number, number, number]][] = [
+      [[-85, 0, -85], [85, 0, -85]],
+      [[85, 0, -85], [85, 0, 85]],
+      [[85, 0, 85], [-85, 0, 85]],
+      [[-85, 0, 85], [-85, 0, -85]],
+    ];
+    drawSegs(projTgt, padSegs, 'rgba(93, 255, 158, 0.25)', 1);
+
+    const segs: [[number, number, number], [number, number, number]][] = [];
+    const cat = t.category as string;
+    if (cat === 'sam_site' || cat === 'radar_site') {
+      // Central radar tower + dish + 6 perimeter launchers
+      addBox(segs, 0, 0, 0, 18, 16, 18);
+      segs.push([[0, 16, 0], [0, 30, 0]]);
+      segs.push([[-14, 28, 0], [14, 28, 0]]);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        ctx.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
-        ctx.lineTo(cx + Math.cos(a) * 20, cy + Math.sin(a) * 20);
+        const lx = Math.cos(a) * 58;
+        const lz = Math.sin(a) * 58;
+        addBox(segs, lx, 0, lz, 14, 8, 14);
+        segs.push([[lx, 8, lz], [lx + Math.cos(a) * 14, 22, lz + Math.sin(a) * 14]]);
       }
-    } else if (t.category === 'oil_refinery') {
-      ctx.arc(cx - 10, cy + 4, 6, 0, Math.PI * 2);
-      ctx.arc(cx + 4, cy + 4, 6, 0, Math.PI * 2);
-      ctx.moveTo(cx + 14, cy + 12);
-      ctx.lineTo(cx + 14, cy - 14);
-    } else if (t.category === 'naval_vessel') {
-      ctx.moveTo(cx - 22, cy + 4);
-      ctx.lineTo(cx + 16, cy + 4);
-      ctx.lineTo(cx + 24, cy - 2);
-      ctx.lineTo(cx - 18, cy - 2);
-      ctx.closePath();
+    } else if (cat === 'oil_refinery') {
+      // Storage tanks + cracking tower + tall smokestack
+      addBox(segs, -40, 0, -20, 32, 22, 32);
+      addBox(segs, 10, 0, -20, 32, 22, 32);
+      addBox(segs, -15, 0, 32, 48, 18, 28);
+      addBox(segs, 48, 0, 12, 12, 62, 12);
+    } else if (cat === 'naval_vessel' || cat === 'warship') {
+      // 3D warship hull + superstructure + mast
+      segs.push(
+        [[0, 4, -85], [-18, 4, -30]],
+        [[-18, 4, -30], [-16, 4, 75]],
+        [[-16, 4, 75], [16, 4, 75]],
+        [[16, 4, 75], [18, 4, -30]],
+        [[18, 4, -30], [0, 4, -85]],
+      );
+      addBox(segs, 0, 4, -10, 22, 20, 44);
+      addBox(segs, 0, 24, -6, 12, 14, 18);
+      segs.push([[0, 38, -6], [0, 56, -6]]);
+    } else if (cat === 'bridge') {
+      // 3D bridge deck & piers
+      addBox(segs, 0, 18, 0, 24, 6, 150);
+      addBox(segs, 0, 0, -45, 16, 18, 10);
+      addBox(segs, 0, 0, 0, 16, 18, 10);
+      addBox(segs, 0, 0, 45, 16, 18, 10);
     } else {
-      // Bunker / HAS / Scud / Bridge / Depot
-      ctx.rect(cx - 16, cy - 8, 32, 16);
-      ctx.moveTo(cx - 16, cy);
-      ctx.lineTo(cx + 16, cy);
+      // Hardened bunker / HAS hangars / ammo depot / Scud
+      addBox(segs, -34, 0, 0, 42, 20, 56);
+      addBox(segs, 34, 0, 0, 42, 20, 56);
+      addBox(segs, 0, 0, -46, 36, 14, 24);
     }
-    ctx.stroke();
 
-    // Target intel telemetry footer
+    drawSegs(projTgt, segs, lt.destroyed ? '#ff5c5c' : '#7cffb2', 1.45);
+
+    // Corner tracking brackets
+    ctx.strokeStyle = lt.destroyed ? '#ff5c5c' : '#5dff9e';
+    ctx.lineWidth = 1.2;
+    const b = 26;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * b, cy + sy * (b - 8));
+      ctx.lineTo(cx + sx * b, cy + sy * b);
+      ctx.lineTo(cx + sx * (b - 8), cy + sy * b);
+      ctx.stroke();
+    }
+
+    // Target intel telemetry header & footer
     ctx.fillStyle = '#ffd166';
     ctx.font = 'bold 10px monospace';
-    ctx.fillText(t.name.slice(0, 24).toUpperCase(), 8, 14);
+    ctx.fillText(t.name.slice(0, 20).toUpperCase(), 8, 14);
+    ctx.fillStyle = '#8fffbc';
+    ctx.font = '9px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${zoomX}×`, w - 8, 14);
+    ctx.textAlign = 'left';
 
     ctx.fillStyle = '#5dff9e';
     ctx.font = '9.5px monospace';
-    ctx.fillText(`RNG ${lt.slantRangeNm.toFixed(1)} NM   BRG ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°`, 8, h - 26);
-    ctx.fillText(`DEF ${t.samType} (${t.samRangeKm}km)  ${t.points} PTS`, 8, h - 12);
+    ctx.fillText(`RNG ${lt.slantRangeNm.toFixed(1)} NM   BRG ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°`, 8, h - 22);
+    ctx.fillText(`DEF ${t.samType} (${t.samRangeKm}km)  ${t.points} PTS`, 8, h - 10);
     if (lt.destroyed) {
       ctx.fillStyle = '#ff4d4d';
       ctx.font = 'bold 12px monospace';

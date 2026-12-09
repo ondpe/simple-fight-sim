@@ -317,19 +317,19 @@ export class FlightDynamicsModel {
     const speedSqPre = vAirBody.lengthSq();
     const qDynPre = 0.5 * atm.density * speedSqPre;
     const isFighterFbw = Boolean(spec.fighter);
-    // Fly-By-Wire dynamic pressure gain scheduling: keeps stick authority smooth & flutter-free from 150 kt to Mach 2+
+    // Fly-By-Wire dynamic pressure gain scheduling: responsive 7-9G pull while preventing high-speed over-control
     const fbwGain =
       isFighterFbw && !this.onGround
-        ? 1 / Math.sqrt(1 + Math.pow(qDynPre / 6800, 1.35))
+        ? 1 / Math.sqrt(1 + Math.pow(qDynPre / 14500, 1.15))
         : 1.0;
 
     // Optional Auto-Yaw coordination helper (gain-scheduled for FBW fighters to prevent high-speed Dutch roll)
-    let yawCmd = inputs.yaw * (isFighterFbw && !this.onGround ? Math.max(0.22, fbwGain) : 1.0);
+    let yawCmd = inputs.yaw * (isFighterFbw && !this.onGround ? Math.max(0.28, fbwGain * 0.85) : 1.0);
     if (inputs.autoYaw && !this.onGround) {
       const fwdSpd = Math.max(15, -vAirBody.z);
       const beta = Math.atan2(vAirBody.x, fwdSpd);
-      const yawScale = isFighterFbw ? Math.min(0.65, fbwGain * 0.9) : 1.0;
-      const autoCoord = (inputs.roll * 0.16 - beta * 1.15 - this.angularVelocity.y * 0.32) * yawScale;
+      const yawScale = isFighterFbw ? Math.min(0.6, fbwGain * 0.78) : 1.0;
+      const autoCoord = (inputs.roll * 0.14 - beta * 1.1 - this.angularVelocity.y * 0.3) * yawScale;
       yawCmd = Math.max(-1, Math.min(1, yawCmd + autoCoord));
     }
 
@@ -337,7 +337,7 @@ export class FlightDynamicsModel {
     _vTorque.set(0, 0, 0);
 
     // 1. Aerodynamic surfaces (driven by air-relative velocity including wind & gusts)
-    const rollCmd = inputs.roll * (isFighterFbw && !this.onGround ? Math.max(0.24, fbwGain * 1.05) : 1.0);
+    const rollCmd = inputs.roll * (isFighterFbw && !this.onGround ? Math.max(0.55, Math.min(1.0, fbwGain * 1.18)) : 1.0);
     const wingClDelta = this.flapNormalized * spec.flapClMax + (sb ? this.speedBrakePos * sb.liftDumpCl : 0);
     const wingCdDelta = this.flapNormalized * spec.flapCdMax + (sb ? this.speedBrakePos * sb.dragCd : 0);
     this.accumulateSurface(
@@ -366,9 +366,17 @@ export class FlightDynamicsModel {
       _vTorque.x += this.speedBrakePos * sb.pitchMoment * (qDyn / 900);
     }
 
-    // Horizontal tail (elevator + trim, FBW gain-scheduled at high dynamic pressure)
-    const pitchScale = isFighterFbw && !this.onGround ? Math.max(0.28, fbwGain * 1.12) : 1.0;
-    const elevCmd = Math.max(-1.25, Math.min(1.25, (inputs.pitch + inputs.trim * 0.45) * pitchScale));
+    // Horizontal tail (elevator + trim, FBW gain-scheduled with smooth G-limiter around ~8.5G)
+    const rawPitch = inputs.pitch + inputs.trim * 0.45;
+    let pitchScale = isFighterFbw && !this.onGround ? Math.max(0.62, Math.min(1.15, fbwGain * 1.28)) : 1.0;
+    if (isFighterFbw && !this.onGround) {
+      if (rawPitch > 0 && this.smoothGLoad > 7.6) {
+        pitchScale *= Math.max(0.15, 1 - (this.smoothGLoad - 7.6) * 0.35);
+      } else if (rawPitch < 0 && this.smoothGLoad < -2.4) {
+        pitchScale *= Math.max(0.15, 1 - (-2.4 - this.smoothGLoad) * 0.45);
+      }
+    }
+    const elevCmd = Math.max(-1.35, Math.min(1.35, rawPitch * pitchScale));
     this.accumulateSurface(spec.surfaces.hTail, vAirBody, atm.density, -elevCmd, 0, 0, 0);
 
     // Vertical tail (rudder — naturally takes over directional authority as airspeed rises!)
@@ -600,14 +608,14 @@ export class FlightDynamicsModel {
     this.angularVelocity.z = Math.max(-6, Math.min(6, wz + alphaZ * dt));
 
     // Unconditionally stable implicit 3-axis FBW SAS / Yaw Damper for fighters:
-    // completely suppresses pitch flutter, wing rock, and yaw-roll Dutch roll at all speeds up to Mach 2+.
+    // light damping while actively maneuvering (snappy 7-9G turns), strong arrest when centered (zero flutter/Dutch roll).
     if (isFighterFbw && !this.onGround) {
-      const qNorm = Math.min(2.8, qDyn / 11000);
-      const stickIdlePitch = Math.abs(inputs.pitch) < 0.04 ? 1.45 : 1.0;
-      const stickIdleRoll = Math.abs(inputs.roll) < 0.04 ? 1.55 : 1.0;
-      const dampPitch = (2.6 + 2.1 * qNorm) * stickIdlePitch;
-      const dampYaw = 4.2 + 2.8 * qNorm;
-      const dampRoll = (3.4 + 2.2 * qNorm) * stickIdleRoll;
+      const qNorm = Math.min(2.4, qDyn / 14000);
+      const pitchActive = Math.min(1, Math.abs(inputs.pitch) * 1.8);
+      const rollActive = Math.min(1, Math.abs(inputs.roll) * 1.8);
+      const dampPitch = (3.1 + 1.25 * qNorm) * (1 - 0.58 * pitchActive);
+      const dampYaw = 4.2 + 2.6 * qNorm;
+      const dampRoll = (4.0 + 1.6 * qNorm) * (1 - 0.52 * rollActive);
       this.angularVelocity.x *= Math.exp(-dampPitch * dt);
       this.angularVelocity.y *= Math.exp(-dampYaw * dt);
       this.angularVelocity.z *= Math.exp(-dampRoll * dt);

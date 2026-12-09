@@ -61,6 +61,7 @@ export class FlightHud {
   private combatToastText!: SVGTextElement;
   private cmText!: SVGTextElement;
   private gearHudText!: SVGTextElement;
+  private flapsHudText!: SVGTextElement;
   private scoreText!: SVGTextElement;
   private gLocOverlay!: SVGRectElement;
 
@@ -339,8 +340,9 @@ export class FlightHud {
     this.combatToastText = el('text', { x: cx, y: 184, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
     this.cmText = el('text', { x: 256, y: cy + 136, fill: '#8fffbc', 'font-size': 11, 'font-family': 'monospace' }, 'M61 940  CHF 30  FLR 30');
     this.gearHudText = el('text', { x: 256, y: cy + 154, fill: '#5dff9e', 'font-size': 11.5, 'font-family': 'monospace', 'font-weight': '700' }, 'GEAR DN');
+    this.flapsHudText = el('text', { x: 364, y: cy + 154, fill: '#38bdf8', 'font-size': 11.5, 'font-family': 'monospace', 'font-weight': '700', visibility: 'hidden' }, '');
     this.scoreText = el('text', { x: 952, y: cy + 122, fill: '#7cffb2', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, 'SCORE 0');
-    this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.gearHudText, this.scoreText);
+    this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.gearHudText, this.flapsHudText, this.scoreText);
 
     // G-LOC Blackout / Redout Screen Overlay
     this.gLocOverlay = el('rect', { x: 0, y: 0, width: 1200, height: 700, fill: '#000000', opacity: 0, 'pointer-events': 'none' });
@@ -423,18 +425,35 @@ export class FlightHud {
     this.fuelText.textContent = `FUEL ${Math.round(t.fuelPct)}%`;
     this.fuelText.setAttribute('fill', t.fuelPct < 15 ? '#ff5c5c' : '#5dff9e');
 
-    // Retractable landing gear HUD indicator + overspeed / approach warning
+    // Retractable landing gear HUD indicator: show when DOWN / IN TRANSIT / WARNING, hide cleanly when UP
     if (t.gearPos > 0.9) {
       const overspeed = !t.onGround && t.iasKt > 265;
-      this.gearHudText.textContent = overspeed ? '⚠ GEAR DN [G]' : 'GEAR DN [G]';
+      this.gearHudText.textContent = overspeed ? '⚠ GEAR DN' : 'GEAR DN';
       this.gearHudText.setAttribute('fill', overspeed ? '#ff5c5c' : '#5dff9e');
+      this.gearHudText.setAttribute('visibility', 'visible');
     } else if (t.gearPos < 0.1) {
       const lowApproach = !t.onGround && t.aglFt < 650 && t.iasKt < 180;
-      this.gearHudText.textContent = lowApproach ? '⚠ GEAR UP [G]' : 'GEAR UP';
-      this.gearHudText.setAttribute('fill', lowApproach ? '#ff5c5c' : 'rgba(93,255,158,0.55)');
+      if (lowApproach) {
+        this.gearHudText.textContent = '⚠ GEAR';
+        this.gearHudText.setAttribute('fill', '#ff5c5c');
+        this.gearHudText.setAttribute('visibility', 'visible');
+      } else {
+        this.gearHudText.setAttribute('visibility', 'hidden');
+      }
     } else {
       this.gearHudText.textContent = 'GEAR ---';
       this.gearHudText.setAttribute('fill', '#ffd166');
+      this.gearHudText.setAttribute('visibility', 'visible');
+    }
+
+    // Flaps HUD indicator: visible ONLY when flaps are extended
+    const flapDeg = Math.round(t.flapDeg);
+    if (flapDeg >= 1) {
+      this.flapsHudText.textContent = `FLAPS ${flapDeg}°`;
+      this.flapsHudText.setAttribute('fill', t.iasKt > 235 ? '#ff5c5c' : '#38bdf8');
+      this.flapsHudText.setAttribute('visibility', 'visible');
+    } else {
+      this.flapsHudText.setAttribute('visibility', 'hidden');
     }
 
     // G-LOC blackout / redout vignette
