@@ -46,6 +46,7 @@ import { CzechRoadStreamer } from './world/roadStreamer';
 import { buildTheaterTargetsAndCarriers } from './world/targetModels';
 import { BaseTerrainWorld } from './world/terrainMesh';
 import { applyTerrainSeason, createTerrainSeasonUniforms } from './world/terrainShader';
+import { CelestialSky } from './world/celestialSky';
 import { WeatherSystem } from './world/weather';
 import type {
   AirportData,
@@ -222,6 +223,9 @@ async function bootstrap(): Promise<void> {
     new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }),
   );
   scene.add(skyDome);
+
+  const celestialSky = new CelestialSky(renderer.getPixelRatio());
+  scene.add(celestialSky.group);
 
   const weather = new WeatherSystem(scene, fog, sunLight, hemiLight, skyGeo, baseSkyRadius);
   if (isTouch) weather.setMaxVisibilityKm(40);
@@ -1118,6 +1122,13 @@ async function bootstrap(): Promise<void> {
     skyDome.position.copy(eyePos);
 
     weather.update(simDt, eyePos, fdm.velocity);
+    celestialSky.update(
+      eyePos,
+      currentCameraFar * 0.9,
+      weather.getSolarPosition(),
+      weather.preset.cloudDarkness,
+      weather.getSimTimeSec(),
+    );
     const nightFactor = weather.getNightFactor();
     hud.setNightMode(nightFactor >= 0.35);
     airportsWorld.updatePapi(fdm.position);
