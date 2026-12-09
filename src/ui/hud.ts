@@ -508,12 +508,9 @@ export class FlightHud {
       this.cmText.textContent = `M61 ${combat.gunRounds}  CHF ${combat.chaff}  FLR ${combat.flares}${combat.ecmOn ? '  ECM' : ''}`;
       this.scoreText.textContent = `HP ${Math.round(combat.healthPct)}%  •  SCORE ${combat.score}`;
       this.scoreText.setAttribute('fill', combat.healthPct <= 55 ? '#ff5c5c' : '#7cffb2');
-      if (combat.statusMessage) {
-        this.combatToastText.textContent = combat.statusMessage;
-        this.combatToastText.setAttribute('visibility', 'visible');
-      } else {
-        this.combatToastText.setAttribute('visibility', 'hidden');
-      }
+      // Keep HUD clean: all combat confirmations & events go through AWACS Command Radio,
+      // while RWR radar lock / missile launch warnings remain prominent on HUD.
+      this.combatToastText.setAttribute('visibility', 'hidden');
       this.aaReticle.setAttribute('visibility', combat.mode === 'AA' ? 'visible' : 'hidden');
 
       // Locked target TD Box / Hexagon (F-15 SE2: white square -> white hexagon in weapon range -> red hexagon in cannon range)

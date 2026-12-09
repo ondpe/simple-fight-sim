@@ -155,8 +155,8 @@ export class CombatWorldSystem {
 
     const vel = acVel.clone();
     if (!isBomb) {
-      // Initial rail boost
-      vel.addScaledVector(_fwd, 55);
+      // Initial rail boost — always faster than launching aircraft
+      vel.addScaledVector(_fwd, 120);
     } else {
       // Gentle ejector rack downward kick
       vel.addScaledVector(_up, -1.5);
@@ -180,19 +180,12 @@ export class CombatWorldSystem {
       pos: spawnPos,
       vel,
       ageSec: 0,
-      maxLifeSec: isBomb ? 28 : 42,
+      maxLifeSec: isBomb ? 35 : 75,
       targetPos,
       targetId,
       airTargetId,
       smokeAccum: 0,
     });
-
-    this.postMessage(
-      isBomb
-        ? `${spec.shortName} ${spec.longName.toUpperCase()} RELEASED`
-        : `${spec.shortName} ${spec.longName.toUpperCase()} LAUNCHED`,
-      2.4,
-    );
     return true;
   }
 
@@ -372,16 +365,16 @@ export class CombatWorldSystem {
         }
         let nextSpd = spd;
         if (o.ageSec < o.spec.burnTimeSec) {
-          nextSpd = Math.min(o.spec.maxSpeedMps, spd + 260 * dt);
+          nextSpd = Math.min(o.spec.maxSpeedMps, spd + 320 * dt);
           o.smokeAccum += dt;
           if (o.smokeAccum >= 0.045) {
             o.smokeAccum = 0;
             this.spawnTrailPuff(o.pos);
           }
         } else {
-          // Coasting drag + mild gravity sag
-          nextSpd = Math.max(120, spd - 24 * dt);
-          o.vel.y -= G * 0.35 * dt;
+          // Gentle coasting drag so long-range missiles (Maverick/HARM/AMRAAM) reliably reach full range
+          const minCoast = Math.max(340, o.spec.maxSpeedMps * 0.58);
+          nextSpd = Math.max(minCoast, spd - 6 * dt);
         }
         o.vel.copy(_dir).multiplyScalar(nextSpd);
       }
