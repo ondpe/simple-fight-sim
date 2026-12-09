@@ -19,6 +19,19 @@ Prohlížečový 3D bojový letecký simulátor kombinující:
    - Protivzdušná obrana (SA-2, SA-5, SA-8B, SA-10, SA-11, SA-13, Hawk, AAA) + nepřátelští stíhači (MiG-23, MiG-25, MiG-29, Su-27, Mirage F-1 aj.) + RWR, chaff/flares, ECM a krytí terénem (LOS).
    - Generátor misí (primární + sekundární cíl, briefing, výběr výzbroje, debriefing, hodnosti a medaile).
 
+## Bojové ovládání (F-15E)
+
+| Klávesa | Akce |
+| :--- | :--- |
+| `V` | Přepnout Master Mode (`NAV` / `A-A` / `A-G`) |
+| `T` / `Shift+T` | Další / předchozí vojenský cíl (TD Box + TGP) |
+| `U` | Přepnout zbraň (`Mk-82`, `GBU-12`, `AGM-65D`, `AGM-88A` / `AIM-120`, `AIM-9M`) |
+| `Enter` / `LMB` | Odpálit zvolenou raketu nebo shodit bombu |
+| `K` (držet) | Střelba z 20mm kanónu M61A1 Vulcan |
+| `X` / `Q` / `E` | Chaff (proti radaru) / Flares (proti IR) / ECM rušička |
+| `[` / `]` | Změna dosahu levého taktického radaru HSD (20–160 NM) |
+| `1`–`8` / `9` | Tah motorů (volnoběh–MIL) / `9` = **Afterburner** |
+
 ## Plán prací
 
 Detailní rozvržení fází najdeš v [`ROADMAP.md`](./ROADMAP.md).
@@ -27,6 +40,7 @@ Detailní rozvržení fází najdeš v [`ROADMAP.md`](./ROADMAP.md).
 
 ```bash
 npm install
+npm run data:gulf   # Předpočítání Perského zálivu (DEM, letiště, CV-61, cíle)
 npm run dev
 npm run build
 ```

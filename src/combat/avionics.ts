@@ -55,6 +55,12 @@ export interface CombatAvionicsSnapshot {
   highestRwr: 'none' | 'search' | 'lock' | 'launch';
   radarRangeNm: number;
   selectedWeaponLabel: string;
+  gunRounds: number;
+  chaff: number;
+  flares: number;
+  ecmOn: boolean;
+  score: number;
+  statusMessage: string;
 }
 
 const HUD_W = 1200;
@@ -254,6 +260,17 @@ export class CombatAvionics {
     headingDeg: number,
     terrain: TerrainQuery,
     camera: THREE.PerspectiveCamera,
+    loadout?: {
+      counts: Record<string, number>;
+      gunRounds: number;
+      chaff: number;
+      flares: number;
+      ecmOn: boolean;
+      selectedAaId: string;
+      selectedAgId: string;
+    },
+    score = 0,
+    statusMessage = '',
   ): CombatAvionicsSnapshot {
     let lockedInfo: LockedTargetInfo | null = null;
     const t = this.getLockedTarget();
@@ -320,8 +337,20 @@ export class CombatAvionics {
     }
 
     const ccip = this.computeCcip(acPos, acVel, terrain, camera);
-    const selectedWeaponLabel =
-      this.mode === 'AA' ? 'AIM-120 / M61' : this.mode === 'AG' ? 'MK-82 CCIP' : 'NAV ONLY';
+    let selectedWeaponLabel = 'NAV ONLY';
+    if (loadout && this.mode !== 'NAV') {
+      const id = this.mode === 'AA' ? loadout.selectedAaId : loadout.selectedAgId;
+      const count = loadout.counts[id] ?? 0;
+      const nameMap: Record<string, string> = {
+        aim9m: 'AIM-9M',
+        aim120: 'AIM-120',
+        agm88: 'AGM-88A',
+        agm65: 'AGM-65D',
+        gbu12: 'GBU-12',
+        mk82: 'MK-82',
+      };
+      selectedWeaponLabel = `${nameMap[id] ?? id.toUpperCase()} ×${count}`;
+    }
 
     return {
       mode: this.mode,
@@ -331,6 +360,12 @@ export class CombatAvionics {
       highestRwr,
       radarRangeNm: this.radarRangeNm,
       selectedWeaponLabel,
+      gunRounds: loadout?.gunRounds ?? 940,
+      chaff: loadout?.chaff ?? 30,
+      flares: loadout?.flares ?? 30,
+      ecmOn: loadout?.ecmOn ?? false,
+      score,
+      statusMessage,
     };
   }
 }

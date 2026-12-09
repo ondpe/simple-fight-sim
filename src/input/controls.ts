@@ -12,6 +12,11 @@ export interface ControlCallbacks {
   onCombatModeCycle?: () => void;
   onTargetCycle?: (dir: 1 | -1) => void;
   onRadarRangeCycle?: (dir: 1 | -1) => void;
+  onWeaponCycle?: () => void;
+  onWeaponFire?: () => void;
+  onChaffDeploy?: () => void;
+  onFlareDeploy?: () => void;
+  onEcmToggle?: () => void;
   isAutopilotEngaged?: () => boolean;
 }
 
@@ -64,6 +69,10 @@ export class FlightControls {
     this.targetEl = targetEl;
     this.callbacks = callbacks;
     this.bindEvents();
+  }
+
+  isGunFiring(): boolean {
+    return this.keys.has('KeyK');
   }
 
   private canFreeLook(): boolean {
@@ -278,12 +287,28 @@ export class FlightControls {
         this.callbacks.onRadarRangeCycle?.(-1);
       } else if (code === 'BracketRight') {
         this.callbacks.onRadarRangeCycle?.(1);
+      } else if (code === 'KeyU') {
+        this.callbacks.onWeaponCycle?.();
+      } else if (code === 'Enter') {
+        this.callbacks.onWeaponFire?.();
+      } else if (code === 'KeyX') {
+        this.callbacks.onChaffDeploy?.();
+      } else if (code === 'KeyQ') {
+        this.callbacks.onFlareDeploy?.();
+      } else if (code === 'KeyE') {
+        this.callbacks.onEcmToggle?.();
       } else if (code === 'KeyY') {
         this.callbacks.onAtcConfirm?.();
       } else if (code === 'KeyP') {
         this.callbacks.onPauseToggle();
       } else if (code === 'Backspace') {
         this.callbacks.onReset();
+      }
+    });
+
+    this.targetEl.addEventListener('mousedown', (e) => {
+      if (e.button === 0 && this.pointerLocked) {
+        this.callbacks.onWeaponFire?.();
       }
     });
 

@@ -1,0 +1,464 @@
+import * as THREE from 'three';
+import { G } from '../physics/atmosphere';
+import type { TerrainQuery } from '../physics/terrainQuery';
+import type { MilitaryTargetData } from '../world/types';
+import type { WeaponSpec } from './weapons';
+
+interface ActiveOrdnance {
+  spec: WeaponSpec;
+  mesh: THREE.Mesh;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  ageSec: number;
+  maxLifeSec: number;
+  targetPos: THREE.Vector3 | null;
+  targetId: string | null;
+  smokeAccum: number;
+}
+
+interface ActiveTracer {
+  mesh: THREE.Mesh;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  ageSec: number;
+}
+
+interface ActiveCountermeasure {
+  kind: 'chaff' | 'flare';
+  mesh: THREE.Mesh;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  ageSec: number;
+  maxLifeSec: number;
+}
+
+interface ActiveExplosion {
+  group: THREE.Group;
+  fireball: THREE.Mesh;
+  smoke: THREE.Mesh;
+  ageSec: number;
+  maxLifeSec: number;
+  scale: number;
+}
+
+interface SmokePuff {
+  mesh: THREE.Mesh;
+  ageSec: number;
+  maxLifeSec: number;
+}
+
+export interface CombatEvents {
+  onTargetDestroyed: (target: MilitaryTargetData) => void;
+}
+
+const geoMissile = new THREE.CylinderGeometry(0.18, 0.22, 3.6, 6);
+geoMissile.rotateX(Math.PI / 2);
+const geoBomb = new THREE.CylinderGeometry(0.24, 0.28, 2.4, 6);
+geoBomb.rotateX(Math.PI / 2);
+const geoTracer = new THREE.BoxGeometry(0.14, 0.14, 4.5);
+const geoFlare = new THREE.SphereGeometry(0.65, 6, 6);
+const geoChaff = new THREE.OctahedronGeometry(1.4, 0);
+const geoPuff = new THREE.DodecahedronGeometry(1.1, 0);
+const geoFireball = new THREE.IcosahedronGeometry(1, 1);
+
+const matMissile = new THREE.MeshLambertMaterial({ color: '#e6e8ec', flatShading: true });
+const matBomb = new THREE.MeshLambertMaterial({ color: '#4c5743', flatShading: true });
+const matTracer = new THREE.MeshBasicMaterial({ color: '#ffdf5e' });
+const matFlare = new THREE.MeshBasicMaterial({ color: '#ffae2b' });
+const matChaff = new THREE.MeshBasicMaterial({ color: '#cbd5e1', transparent: true, opacity: 0.72 });
+const matTrail = new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.55 });
+const matFire = new THREE.MeshBasicMaterial({ color: '#ff7722', transparent: true, opacity: 0.92 });
+const matSmoke = new THREE.MeshLambertMaterial({ color: '#2b2927', transparent: true, opacity: 0.75, flatShading: true });
+
+const _fwd = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _toTgt = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _lookTarget = new THREE.Vector3();
+
+export class CombatWorldSystem {
+  readonly group = new THREE.Group();
+  private readonly ordnance: ActiveOrdnance[] = [];
+  private readonly tracers: ActiveTracer[] = [];
+  private readonly countermeasures: ActiveCountermeasure[] = [];
+  private readonly explosions: ActiveExplosion[] = [];
+  private readonly smokePuffs: SmokePuff[] = [];
+
+  private readonly targets: MilitaryTargetData[];
+  private readonly destroyedIds: Set<string>;
+  private readonly events: CombatEvents;
+
+  score = 0;
+  targetsDestroyedCount = 0;
+  private statusMsg = '';
+  private statusTimer = 0;
+  private gunCooldown = 0;
+  private pylonSide = 1;
+
+  constructor(targets: MilitaryTargetData[], destroyedIds: Set<string>, events: CombatEvents) {
+    this.targets = targets;
+    this.destroyedIds = destroyedIds;
+    this.events = events;
+  }
+
+  postMessage(msg: string, durationSec = 3.2): void {
+    this.statusMsg = msg;
+    this.statusTimer = durationSec;
+  }
+
+  getStatusMessage(): string {
+    return this.statusTimer > 0 ? this.statusMsg : '';
+  }
+
+  /** Returns active flares/chaff positions (used by Phase 4 enemy missile decoying) */
+  getActiveCountermeasures(kind: 'chaff' | 'flare'): THREE.Vector3[] {
+    const out: THREE.Vector3[] = [];
+    for (const c of this.countermeasures) {
+      if (c.kind === kind) out.push(c.pos);
+    }
+    return out;
+  }
+
+  fireWeapon(
+    spec: WeaponSpec,
+    acPos: THREE.Vector3,
+    acVel: THREE.Vector3,
+    acQuat: THREE.Quaternion,
+    lockedTarget: MilitaryTargetData | null,
+    terrain: TerrainQuery,
+  ): boolean {
+    _fwd.set(0, 0, -1).applyQuaternion(acQuat);
+    _right.set(1, 0, 0).applyQuaternion(acQuat);
+    _up.set(0, 1, 0).applyQuaternion(acQuat);
+
+    // Spawn slightly below wing pylon (alternating left/right)
+    this.pylonSide = -this.pylonSide;
+    const spawnPos = acPos
+      .clone()
+      .addScaledVector(_right, this.pylonSide * 2.4)
+      .addScaledVector(_up, -1.3)
+      .addScaledVector(_fwd, 2.5);
+
+    const isBomb = spec.burnTimeSec === 0;
+    const mesh = new THREE.Mesh(isBomb ? geoBomb : geoMissile, isBomb ? matBomb : matMissile);
+    mesh.position.copy(spawnPos);
+    mesh.quaternion.copy(acQuat);
+    this.group.add(mesh);
+
+    const vel = acVel.clone();
+    if (!isBomb) {
+      // Initial rail boost
+      vel.addScaledVector(_fwd, 55);
+    } else {
+      // Gentle ejector rack downward kick
+      vel.addScaledVector(_up, -1.5);
+    }
+
+    let targetPos: THREE.Vector3 | null = null;
+    let targetId: string | null = null;
+    if (lockedTarget && !this.destroyedIds.has(lockedTarget.id) && spec.guidance !== 'ccip') {
+      const ty = lockedTarget.category === 'naval_vessel' ? 4 : terrain.sample(lockedTarget.x, lockedTarget.z).heightM + 5;
+      targetPos = new THREE.Vector3(lockedTarget.x, ty, lockedTarget.z);
+      targetId = lockedTarget.id;
+    }
+
+    this.ordnance.push({
+      spec,
+      mesh,
+      pos: spawnPos,
+      vel,
+      ageSec: 0,
+      maxLifeSec: isBomb ? 28 : 42,
+      targetPos,
+      targetId,
+      smokeAccum: 0,
+    });
+
+    this.postMessage(
+      isBomb
+        ? `${spec.shortName} ${spec.longName.toUpperCase()} RELEASED`
+        : `${spec.shortName} ${spec.longName.toUpperCase()} LAUNCHED`,
+      2.4,
+    );
+    return true;
+  }
+
+  tryFireGun(
+    dt: number,
+    acPos: THREE.Vector3,
+    acVel: THREE.Vector3,
+    acQuat: THREE.Quaternion,
+  ): boolean {
+    this.gunCooldown -= dt;
+    if (this.gunCooldown > 0) return false;
+    this.gunCooldown = 0.055; // ~18 visible tracer bursts/sec representing 6000 rpm M61 Vulcan
+
+    _fwd.set(0, 0, -1).applyQuaternion(acQuat);
+    _right.set(1, 0, 0).applyQuaternion(acQuat);
+    _up.set(0, 1, 0).applyQuaternion(acQuat);
+
+    const spawnPos = acPos
+      .clone()
+      .addScaledVector(_right, 1.35)
+      .addScaledVector(_up, -0.35)
+      .addScaledVector(_fwd, 6.0);
+
+    // Slight realistic dispersion
+    const spread = 0.0045;
+    const dir = _fwd
+      .clone()
+      .addScaledVector(_right, (Math.random() - 0.5) * spread)
+      .addScaledVector(_up, (Math.random() - 0.5) * spread)
+      .normalize();
+
+    const vel = acVel.clone().addScaledVector(dir, 1030);
+    const mesh = new THREE.Mesh(geoTracer, matTracer);
+    mesh.position.copy(spawnPos);
+    _lookTarget.copy(spawnPos).add(vel);
+    mesh.lookAt(_lookTarget);
+    this.group.add(mesh);
+
+    this.tracers.push({ mesh, pos: spawnPos, vel, ageSec: 0 });
+    return true;
+  }
+
+  deployCountermeasure(
+    kind: 'chaff' | 'flare',
+    acPos: THREE.Vector3,
+    acVel: THREE.Vector3,
+    acQuat: THREE.Quaternion,
+  ): void {
+    _right.set(1, 0, 0).applyQuaternion(acQuat);
+    _up.set(0, 1, 0).applyQuaternion(acQuat);
+    _fwd.set(0, 0, -1).applyQuaternion(acQuat);
+
+    for (const side of [-1, 1]) {
+      const pos = acPos
+        .clone()
+        .addScaledVector(_right, side * 1.4)
+        .addScaledVector(_up, -1.2)
+        .addScaledVector(_fwd, -4.5);
+      const vel = acVel
+        .clone()
+        .addScaledVector(_right, side * (8 + Math.random() * 5))
+        .addScaledVector(_up, -14 - Math.random() * 6)
+        .addScaledVector(_fwd, -15);
+      const mesh = new THREE.Mesh(kind === 'flare' ? geoFlare : geoChaff, kind === 'flare' ? matFlare : matChaff);
+      mesh.position.copy(pos);
+      this.group.add(mesh);
+      this.countermeasures.push({
+        kind,
+        mesh,
+        pos,
+        vel,
+        ageSec: 0,
+        maxLifeSec: kind === 'flare' ? 3.6 : 4.2,
+      });
+    }
+    this.postMessage(kind === 'flare' ? 'FLARES DEPLOYED' : 'CHAFF DEPLOYED', 1.8);
+  }
+
+  private spawnExplosion(pos: THREE.Vector3, scale = 1.0): void {
+    const g = new THREE.Group();
+    g.position.copy(pos);
+    const fireball = new THREE.Mesh(geoFireball, matFire.clone());
+    const smoke = new THREE.Mesh(geoPuff, matSmoke.clone());
+    g.add(fireball, smoke);
+    this.group.add(g);
+    this.explosions.push({
+      group: g,
+      fireball,
+      smoke,
+      ageSec: 0,
+      maxLifeSec: 2.2 * Math.sqrt(scale),
+      scale,
+    });
+  }
+
+  private spawnTrailPuff(pos: THREE.Vector3): void {
+    if (this.smokePuffs.length > 260) return;
+    const mesh = new THREE.Mesh(geoPuff, matTrail);
+    mesh.position.copy(pos);
+    mesh.scale.setScalar(0.8);
+    this.group.add(mesh);
+    this.smokePuffs.push({ mesh, ageSec: 0, maxLifeSec: 1.6 });
+  }
+
+  private detonateAt(pos: THREE.Vector3, blastRadiusM: number, terrain: TerrainQuery, explosionScale = 1.0): void {
+    this.spawnExplosion(pos, explosionScale);
+    for (const t of this.targets) {
+      if (this.destroyedIds.has(t.id)) continue;
+      const ty = t.category === 'naval_vessel' ? 4 : terrain.sample(t.x, t.z).heightM;
+      const dist = Math.hypot(t.x - pos.x, t.z - pos.z);
+      const vertDist = Math.abs(ty - pos.y);
+      // Generous F-15 SE2 sim-lite hit radius: weapon blast + target compound footprint
+      const killDist = Math.max(blastRadiusM, Math.min(180, t.radiusM * 0.45));
+      if (dist <= killDist && vertDist <= 90) {
+        this.destroyedIds.add(t.id);
+        this.score += t.points;
+        this.targetsDestroyedCount++;
+        this.events.onTargetDestroyed(t);
+        this.spawnExplosion(new THREE.Vector3(t.x, ty + 8, t.z), 2.2);
+        this.postMessage(`DIRECT HIT! ${t.name.toUpperCase()} DESTROYED (+${t.points} PTS)`, 4.5);
+      }
+    }
+  }
+
+  update(dt: number, terrain: TerrainQuery): void {
+    if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
+
+    // 1. Update missiles & bombs
+    for (let i = this.ordnance.length - 1; i >= 0; i--) {
+      const o = this.ordnance[i];
+      o.ageSec += dt;
+      const isBomb = o.spec.burnTimeSec === 0;
+
+      if (isBomb) {
+        o.vel.y -= G * dt;
+        // Laser-guided bomb (GBU-12) steers toward locked target
+        if (o.spec.guidance === 'lgb' && o.targetPos) {
+          _toTgt.subVectors(o.targetPos, o.pos);
+          const dist = _toTgt.length();
+          if (dist > 15) {
+            const spd = o.vel.length();
+            _dir.copy(o.vel).normalize();
+            _toTgt.normalize();
+            const steer = Math.min(1, o.spec.turnRateRadS * dt);
+            _dir.lerp(_toTgt, steer).normalize();
+            o.vel.copy(_dir).multiplyScalar(spd);
+          }
+        }
+      } else {
+        // Powered rocket missile (boost -> coast)
+        const spd = o.vel.length();
+        _dir.copy(o.vel).normalize();
+        if (o.targetPos) {
+          _toTgt.subVectors(o.targetPos, o.pos);
+          const dist = _toTgt.length();
+          if (dist > 10) {
+            _toTgt.normalize();
+            const steer = Math.min(1, o.spec.turnRateRadS * dt);
+            _dir.lerp(_toTgt, steer).normalize();
+          }
+        }
+        let nextSpd = spd;
+        if (o.ageSec < o.spec.burnTimeSec) {
+          nextSpd = Math.min(o.spec.maxSpeedMps, spd + 260 * dt);
+          o.smokeAccum += dt;
+          if (o.smokeAccum >= 0.045) {
+            o.smokeAccum = 0;
+            this.spawnTrailPuff(o.pos);
+          }
+        } else {
+          // Coasting drag + mild gravity sag
+          nextSpd = Math.max(120, spd - 24 * dt);
+          o.vel.y -= G * 0.35 * dt;
+        }
+        o.vel.copy(_dir).multiplyScalar(nextSpd);
+      }
+
+      o.pos.addScaledVector(o.vel, dt);
+      o.mesh.position.copy(o.pos);
+      _lookTarget.copy(o.pos).add(o.vel);
+      o.mesh.lookAt(_lookTarget);
+
+      const groundH = terrain.sample(o.pos.x, o.pos.z).heightM;
+      const hitTargetProximity =
+        o.targetPos !== null && o.pos.distanceTo(o.targetPos) < Math.max(25, o.spec.blastRadiusM * 0.45);
+      if (o.pos.y <= groundH + 1.2 || hitTargetProximity || o.ageSec >= o.maxLifeSec) {
+        if (o.pos.y <= groundH + 1.2 || hitTargetProximity) {
+          this.detonateAt(
+            new THREE.Vector3(o.pos.x, Math.max(groundH + 2, o.pos.y), o.pos.z),
+            o.spec.blastRadiusM,
+            terrain,
+            isBomb ? 1.5 : 1.25,
+          );
+        }
+        this.group.remove(o.mesh);
+        this.ordnance.splice(i, 1);
+      }
+    }
+
+    // 2. Update 20mm Vulcan tracers
+    for (let i = this.tracers.length - 1; i >= 0; i--) {
+      const tr = this.tracers[i];
+      tr.ageSec += dt;
+      tr.vel.y -= G * dt;
+      tr.pos.addScaledVector(tr.vel, dt);
+      tr.mesh.position.copy(tr.pos);
+      const groundH = terrain.sample(tr.pos.x, tr.pos.z).heightM;
+      if (tr.pos.y <= groundH + 0.5 || tr.ageSec > 2.6) {
+        if (tr.pos.y <= groundH + 0.5) {
+          this.detonateAt(new THREE.Vector3(tr.pos.x, groundH + 1, tr.pos.z), 24, terrain, 0.25);
+        }
+        this.group.remove(tr.mesh);
+        this.tracers.splice(i, 1);
+      }
+    }
+
+    // 3. Update Chaff & Flares
+    for (let i = this.countermeasures.length - 1; i >= 0; i--) {
+      const c = this.countermeasures[i];
+      c.ageSec += dt;
+      c.vel.multiplyScalar(Math.max(0, 1 - (c.kind === 'chaff' ? 1.8 : 0.65) * dt));
+      c.vel.y -= (c.kind === 'chaff' ? 1.8 : G * 0.85) * dt;
+      c.pos.addScaledVector(c.vel, dt);
+      c.mesh.position.copy(c.pos);
+      if (c.kind === 'chaff') {
+        c.mesh.scale.setScalar(1 + c.ageSec * 2.2);
+      }
+      if (c.ageSec >= c.maxLifeSec) {
+        this.group.remove(c.mesh);
+        this.countermeasures.splice(i, 1);
+      }
+    }
+
+    // 4. Update Explosions
+    for (let i = this.explosions.length - 1; i >= 0; i--) {
+      const ex = this.explosions[i];
+      ex.ageSec += dt;
+      const t = ex.ageSec / ex.maxLifeSec;
+      const fbScale = (6 + t * 44) * ex.scale;
+      ex.fireball.scale.setScalar(fbScale);
+      (ex.fireball.material as THREE.MeshBasicMaterial).opacity = Math.max(0, (1 - t * 1.35) * 0.92);
+      const smScale = (8 + t * 55) * ex.scale;
+      ex.smoke.scale.setScalar(smScale);
+      ex.smoke.position.y = t * 42 * ex.scale;
+      (ex.smoke.material as THREE.MeshLambertMaterial).opacity = Math.max(0, (1 - t) * 0.72);
+      if (ex.ageSec >= ex.maxLifeSec) {
+        this.group.remove(ex.group);
+        this.explosions.splice(i, 1);
+      }
+    }
+
+    // 5. Update Missile Smoke Trails
+    for (let i = this.smokePuffs.length - 1; i >= 0; i--) {
+      const p = this.smokePuffs[i];
+      p.ageSec += dt;
+      const t = p.ageSec / p.maxLifeSec;
+      p.mesh.scale.setScalar(0.8 + t * 4.5);
+      if (p.ageSec >= p.maxLifeSec) {
+        this.group.remove(p.mesh);
+        this.smokePuffs.splice(i, 1);
+      }
+    }
+  }
+
+  reset(): void {
+    for (const o of this.ordnance) this.group.remove(o.mesh);
+    for (const tr of this.tracers) this.group.remove(tr.mesh);
+    for (const c of this.countermeasures) this.group.remove(c.mesh);
+    for (const ex of this.explosions) this.group.remove(ex.group);
+    for (const p of this.smokePuffs) this.group.remove(p.mesh);
+    this.ordnance.length = 0;
+    this.tracers.length = 0;
+    this.countermeasures.length = 0;
+    this.explosions.length = 0;
+    this.smokePuffs.length = 0;
+    this.score = 0;
+    this.targetsDestroyedCount = 0;
+    this.statusMsg = '';
+    this.statusTimer = 0;
+  }
+}

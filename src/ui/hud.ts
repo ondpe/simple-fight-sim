@@ -51,6 +51,9 @@ export class FlightHud {
   private ccipDot!: SVGCircleElement;
   private aaReticle!: SVGGElement;
   private rwrAlertText!: SVGTextElement;
+  private combatToastText!: SVGTextElement;
+  private cmText!: SVGTextElement;
+  private scoreText!: SVGTextElement;
   private gLocOverlay!: SVGRectElement;
 
   // ILS overlay elements
@@ -304,9 +307,12 @@ export class FlightHud {
     this.aaReticle.appendChild(el('circle', { cx: 0, cy: 0, r: 2.5, fill: '#5dff9e' }));
     this.svg.appendChild(this.aaReticle);
 
-    // RWR Threat Alert Banner
+    // RWR Threat Alert Banner + Combat Event Toast
     this.rwrAlertText = el('text', { x: cx, y: 132, fill: '#ff4d4d', 'font-size': 16, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
-    this.svg.appendChild(this.rwrAlertText);
+    this.combatToastText = el('text', { x: cx, y: 158, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
+    this.cmText = el('text', { x: 256, y: cy + 136, fill: '#8fffbc', 'font-size': 11, 'font-family': 'monospace' }, 'M61 940  CHF 30  FLR 30');
+    this.scoreText = el('text', { x: 952, y: cy + 122, fill: '#7cffb2', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, 'SCORE 0');
+    this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.scoreText);
 
     // G-LOC Blackout / Redout Screen Overlay
     this.gLocOverlay = el('rect', { x: 0, y: 0, width: 1200, height: 700, fill: '#000000', opacity: 0, 'pointer-events': 'none' });
@@ -372,6 +378,14 @@ export class FlightHud {
     if (combat) {
       this.modeText.textContent = combat.mode === 'AA' ? 'A/A' : combat.mode === 'AG' ? 'A/G' : 'NAV';
       this.weaponText.textContent = combat.selectedWeaponLabel;
+      this.cmText.textContent = `M61 ${combat.gunRounds}  CHF ${combat.chaff}  FLR ${combat.flares}${combat.ecmOn ? '  ECM' : ''}`;
+      this.scoreText.textContent = `SCORE ${combat.score}`;
+      if (combat.statusMessage) {
+        this.combatToastText.textContent = combat.statusMessage;
+        this.combatToastText.setAttribute('visibility', 'visible');
+      } else {
+        this.combatToastText.setAttribute('visibility', 'hidden');
+      }
       this.aaReticle.setAttribute('visibility', combat.mode === 'AA' ? 'visible' : 'hidden');
 
       // Locked target TD Box + readout

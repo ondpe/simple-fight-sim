@@ -43,16 +43,14 @@
   - **Pravý MFD**: **LANTIRN TGP / Target View** se schématem zamčeného cíle, vzdáleností, kurzem, obranou SAM a body.
 
 ## Fáze 3 — Zbraňový systém a balistika
-- [ ] Katalog výzbroje vycházející z `f15se2-ex/src/egdata.c` (`src/combat/weapons.ts`):
-  - **A/A**: AIM-9M Sidewinder (IR), AIM-120 AMRAAM / AIM-7M Sparrow (radar).
-  - **A/G**: AGM-88A HARM (anti-radar), AGM-65D Maverick (EO/IR), GBU-12 Paveway (LGB), Mk-82 Slick/Snakeye, Mk-20 Rockeye, Durandal, průzkumná kamera (Recon Photo).
-  - **Kanón**: 20mm M61A1 Vulcan (940 ran, stopovky + balistický pokles).
-  - **Obrana**: Chaff (klamné cíle proti radaru), Flares (proti IR), ECM rušička.
-- [ ] Fyzika projektilů a navádění (`src/combat/projectiles.ts`):
-  - Proporcionální navigace, boost/sustain/coast fáze, ztráta energie v hustším vzduchu a při ostrých manévrech.
-  - **Terrain masking** — kontrola přímé viditelnosti (LOS) proti `TerrainQuery` (lze se schovat za kopec!).
-  - Aspektově závislá účinnost chaff/flares a ECM.
-- [ ] Vizuální a zvukové efekty: kouřové stopy raket, exploze, hořící vraky, zásahová indikace.
+- [x] Katalog výzbroje vycházející z `f15se2-ex/src/egdata.c` (`src/combat/weapons.ts`):
+  - **A/A**: `AIM-9M Sidewinder` (IR), `AIM-120 AMRAAM` (radar).
+  - **A/G**: `AGM-88A HARM` (anti-radar SEAD), `AGM-65D Maverick` (EO/IR), `GBU-12 Paveway II` (LGB), `Mk-82 Slick` (CCIP).
+  - **Kanón**: 20mm `M61A1 Vulcan` (940 ran, stopovky + balistický pokles, klávesa `K`).
+  - **Obrana**: Chaff (`X`), Flares (`Q`), ECM rušička (`E`).
+- [x] Fyzika projektilů, navádění a 3D efekty (`src/combat/projectiles.ts`):
+  - Boost/coast raketové motory s kouřovou stopou, proporcionální navádění na zamčený cíl, přesný CCIP dopad bomb, 3D výbuchy.
+  - Ničení 3D vojenských komplexů (`targetModels.ts`) s kráterem, hořícím jádrem, stoupajícím černým kouřem a přičítáním bodů + automatické odstranění zničené SAM zóny z taktické mapy.
 
 ## Fáze 4 — Nepřátelská PVO a stíhači (AI)
 - [ ] Pozemní PVO (`src/combat/samSites.ts`) podle `sams[]` z `f15se2-ex`:

@@ -7,6 +7,8 @@ export interface TargetComplexHandle {
   group: THREE.Group;
   update: (dt: number) => void;
   resnapToTerrain: () => void;
+  markTargetDestroyed: (targetId: string) => void;
+  resetTargets: () => void;
 }
 
 const matConcrete = new THREE.MeshLambertMaterial({ color: '#9c9588', flatShading: true });
@@ -279,6 +281,10 @@ function buildCarrierHull(ap: AirportData, spinners: THREE.Object3D[]): THREE.Gr
   return g;
 }
 
+const matScorch = new THREE.MeshLambertMaterial({ color: '#1b1a18', flatShading: true });
+const matBurnSmoke = new THREE.MeshLambertMaterial({ color: '#262422', transparent: true, opacity: 0.72, flatShading: true });
+const matBurnFire = new THREE.MeshBasicMaterial({ color: '#ff6a1a' });
+
 export function buildTheaterTargetsAndCarriers(
   targets: MilitaryTargetData[],
   airports: AirportData[],
@@ -286,14 +292,24 @@ export function buildTheaterTargetsAndCarriers(
 ): TargetComplexHandle {
   const group = new THREE.Group();
   const spinners: THREE.Object3D[] = [];
-  const placed: { mesh: THREE.Group; t: MilitaryTargetData }[] = [];
+  const placed: {
+    id: string;
+    mesh: THREE.Group;
+    ruins: THREE.Group | null;
+    smokePuffs: THREE.Mesh[];
+    t: MilitaryTargetData;
+    destroyed: boolean;
+  }[] = [];
+  const byId = new Map<string, (typeof placed)[number]>();
 
   for (const t of targets) {
     const complex = buildTargetComplex(t, spinners);
     const y = t.category === 'naval_vessel' ? 0 : terrain.sample(t.x, t.z).heightM;
     complex.position.set(t.x, y, t.z);
     group.add(complex);
-    placed.push({ mesh: complex, t });
+    const rec = { id: t.id, mesh: complex, ruins: null, smokePuffs: [], t, destroyed: false };
+    placed.push(rec);
+    byId.set(t.id, rec);
   }
 
   for (const ap of airports) {
@@ -302,17 +318,75 @@ export function buildTheaterTargetsAndCarriers(
     }
   }
 
+  let smokePhase = 0;
+
   return {
     group,
     update(dt: number) {
+      smokePhase += dt;
       for (let i = 0; i < spinners.length; i++) {
         spinners[i].rotation.y += dt * (1.4 + (i % 3) * 0.35);
+      }
+      for (const item of placed) {
+        if (!item.destroyed || item.smokePuffs.length === 0) continue;
+        for (let k = 0; k < item.smokePuffs.length; k++) {
+          const puff = item.smokePuffs[k];
+          const age = (smokePhase * 0.42 + k / item.smokePuffs.length) % 1;
+          puff.position.set(
+            Math.sin(smokePhase * 0.8 + k * 1.7) * (6 + age * 28),
+            6 + age * 145,
+            Math.cos(smokePhase * 0.6 + k * 1.3) * (6 + age * 22),
+          );
+          const s = 0.7 + age * 2.4;
+          puff.scale.setScalar(s);
+        }
       }
     },
     resnapToTerrain() {
       for (const item of placed) {
         if (item.t.category === 'naval_vessel') continue;
-        item.mesh.position.y = terrain.sample(item.t.x, item.t.z).heightM;
+        const y = terrain.sample(item.t.x, item.t.z).heightM;
+        item.mesh.position.y = y;
+        if (item.ruins) item.ruins.position.y = y;
+      }
+    },
+    markTargetDestroyed(targetId: string) {
+      const item = byId.get(targetId);
+      if (!item || item.destroyed) return;
+      item.destroyed = true;
+      item.mesh.visible = false;
+
+      const ruins = new THREE.Group();
+      ruins.position.copy(item.mesh.position);
+      // Black blast crater + glowing fire core
+      const crater = new THREE.Mesh(new THREE.CylinderGeometry(36, 44, 2.2, 12), matScorch);
+      crater.position.y = 1.1;
+      ruins.add(crater);
+      const fire = new THREE.Mesh(new THREE.ConeGeometry(12, 22, 7), matBurnFire);
+      fire.position.y = 11;
+      ruins.add(fire);
+
+      // Rising dark Desert Storm oil/wreckage smoke column
+      const puffs: THREE.Mesh[] = [];
+      const puffGeo = new THREE.DodecahedronGeometry(11, 0);
+      for (let k = 0; k < 7; k++) {
+        const puff = new THREE.Mesh(puffGeo, matBurnSmoke);
+        ruins.add(puff);
+        puffs.push(puff);
+      }
+      group.add(ruins);
+      item.ruins = ruins;
+      item.smokePuffs = puffs;
+    },
+    resetTargets() {
+      for (const item of placed) {
+        item.destroyed = false;
+        item.mesh.visible = true;
+        if (item.ruins) {
+          group.remove(item.ruins);
+          item.ruins = null;
+          item.smokePuffs = [];
+        }
       }
     },
   };

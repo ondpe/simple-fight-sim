@@ -3,6 +3,8 @@ import f15eJson from './aircraft/f15e.json';
 import type { AircraftSpec } from './aircraft/types';
 import { EngineAudio } from './audio/engineSound';
 import { CombatAvionics } from './combat/avionics';
+import { CombatWorldSystem } from './combat/projectiles';
+import { createDefaultLoadout, cycleLoadoutWeapon, getActiveWeaponSpec } from './combat/weapons';
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
 import { AtcSystem } from './nav/atc';
@@ -454,12 +456,54 @@ async function bootstrap(): Promise<void> {
     onCombatModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => avionics.cycleTarget(dir),
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
+    onWeaponCycle: () => {
+      if (avionics.mode === 'NAV') return;
+      const spec = cycleLoadoutWeapon(loadout, avionics.mode);
+      combatWorld.postMessage(`WEAPON: ${spec.shortName} ${spec.longName.toUpperCase()}`, 1.8);
+    },
+    onWeaponFire: () => {
+      if (paused || fdm.crashed || fdm.onGround) return;
+      if (avionics.mode === 'NAV') {
+        combatWorld.postMessage('MASTER ARM SAFE (SWITCH TO A/G OR A/A WITH [V])', 2.0);
+        return;
+      }
+      const spec = getActiveWeaponSpec(loadout, avionics.mode);
+      const rem = loadout.counts[spec.id] ?? 0;
+      if (rem <= 0) {
+        combatWorld.postMessage(`${spec.shortName} DEPLETED — PRESS [U] TO SWITCH`, 2.0);
+        return;
+      }
+      loadout.counts[spec.id] = rem - 1;
+      combatWorld.fireWeapon(spec, fdm.position, fdm.velocity, fdm.orientation, avionics.getLockedTarget(), terrain);
+    },
+    onChaffDeploy: () => {
+      if (paused || fdm.crashed || loadout.chaff <= 0) return;
+      loadout.chaff--;
+      combatWorld.deployCountermeasure('chaff', fdm.position, fdm.velocity, fdm.orientation);
+    },
+    onFlareDeploy: () => {
+      if (paused || fdm.crashed || loadout.flares <= 0) return;
+      loadout.flares--;
+      combatWorld.deployCountermeasure('flare', fdm.position, fdm.velocity, fdm.orientation);
+    },
+    onEcmToggle: () => {
+      loadout.ecmOn = !loadout.ecmOn;
+      combatWorld.postMessage(loadout.ecmOn ? 'ECM JAMMER ACTIVE' : 'ECM STANDBY', 1.8);
+    },
     onPointerLockChange: (locked) => {
       pointerHintEl.classList.toggle('locked', locked);
     },
     isAutopilotEngaged: () => autopilot.state.engaged,
   });
+  let loadout = createDefaultLoadout();
   const avionics = new CombatAvionics(targets);
+  const combatWorld = new CombatWorldSystem(targets, avionics.destroyedIds, {
+    onTargetDestroyed: (t) => {
+      targetComplexes.markTargetDestroyed(t.id);
+      navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
+    },
+  });
+  scene.add(combatWorld.group);
   const mfdConsole = new F15MfdConsole(airports, targets, {
     onModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => avionics.cycleTarget(dir),
@@ -869,8 +913,26 @@ async function bootstrap(): Promise<void> {
       telemetry.speedBrakePos,
       telemetry.speedBrakeGroundActive,
     );
+    if (!paused && !fdm.crashed) {
+      if (controls.isGunFiring() && loadout.gunRounds > 0 && !fdm.onGround) {
+        if (combatWorld.tryFireGun(simDt, fdm.position, fdm.velocity, fdm.orientation)) {
+          loadout.gunRounds = Math.max(0, loadout.gunRounds - 4);
+        }
+      }
+      combatWorld.update(simDt, terrain);
+    }
+
     camera.updateMatrixWorld();
-    const combatSnapshot = avionics.update(fdm.position, fdm.velocity, telemetry.headingDeg, terrain, camera);
+    const combatSnapshot = avionics.update(
+      fdm.position,
+      fdm.velocity,
+      telemetry.headingDeg,
+      terrain,
+      camera,
+      loadout,
+      combatWorld.score,
+      combatWorld.getStatusMessage(),
+    );
     hud.update(
       telemetry,
       controls.stickRoll,
