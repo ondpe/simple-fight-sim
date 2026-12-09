@@ -1170,6 +1170,7 @@ async function bootstrap(): Promise<void> {
         terrain,
         currentSpec.fighter?.stealthRcsFactor ?? 1.0,
         telemetry.gLoad,
+        telemetry.afterburner,
       );
 
       if (!fdm.onGround && telemetry.aglFt > 120) {

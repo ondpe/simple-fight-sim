@@ -300,6 +300,7 @@ export class ThreatManager {
     terrain: TerrainQuery,
     stealthRcsFactor = 1.0,
     playerGLoad = 1.0,
+    afterburnerOn = false,
   ): void {
     // 1. Update Ground SAM batteries (search -> lock -> launch)
     // Nap-of-the-Earth (NOE) radar clutter floor: below 49 m (~160 ft) AGL, radar SAMs lose return in ground clutter
@@ -307,6 +308,10 @@ export class ThreatManager {
     const playerGroundH = terrain.sample(acPos.x, acPos.z).heightM;
     const playerAglM = Math.max(0, acPos.y - playerGroundH);
     const belowRadarFloor = playerAglM < RADAR_FLOOR_AGL_M;
+
+    // Afterburner raises IR signature (+35%) and partially degrades stealth RCS; dry thrust on stealth jets lowers IR (-20%)
+    const effRcsFactor = afterburnerOn ? Math.min(1.0, stealthRcsFactor + 0.18) : stealthRcsFactor;
+    const effIrFactor = afterburnerOn ? 1.35 : stealthRcsFactor < 0.8 ? 0.80 : 1.0;
 
     if (!acOnGround) {
       for (const s of this.targets) {
@@ -321,7 +326,7 @@ export class ThreatManager {
           this.samLockTimers.set(s.id, 0);
           continue;
         }
-        const effRangeM = s.samRangeKm * 1000 * (guidance === 'radar' ? stealthRcsFactor : 1.0);
+        const effRangeM = s.samRangeKm * 1000 * (guidance === 'radar' ? effRcsFactor : effIrFactor);
         const distM = Math.hypot(s.x - acPos.x, s.z - acPos.z);
         if (distM > effRangeM) {
           this.samLockTimers.set(s.id, 0);
@@ -349,7 +354,7 @@ export class ThreatManager {
     }
 
     // 2. Update Enemy CAP / Interceptor Fighters
-    const interceptRangeM = 48000 * Math.max(0.45, stealthRcsFactor);
+    const interceptRangeM = 48000 * Math.max(0.45, effRcsFactor);
     for (const f of this.fighters) {
       if (!f.alive) continue;
       f.fireCooldown = Math.max(0, f.fireCooldown - dt);
@@ -432,7 +437,14 @@ export class ThreatManager {
         const decoys = m.guidance === 'ir' ? activeFlares : activeChaff;
         for (const dPos of decoys) {
           if (m.pos.distanceTo(dPos) < 1200) {
-            const spoofChance = m.guidance === 'radar' && ecmOn ? 0.94 : 0.80;
+            const spoofChance =
+              m.guidance === 'radar'
+                ? ecmOn
+                  ? 0.94
+                  : 0.80
+                : afterburnerOn
+                  ? 0.55
+                  : 0.82;
             if (Math.random() < spoofChance) {
               m.spoofed = true;
               // Veer missile off-course toward decoy so player visually sees it miss
