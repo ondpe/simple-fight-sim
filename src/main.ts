@@ -416,9 +416,11 @@ async function bootstrap(): Promise<void> {
     setSimRate(SIM_RATES[nextIdx]);
   };
 
+  let resetActiveSortie = () => applyPreset(currentPreset);
+
   const controls = new FlightControls(renderer.domElement, {
     onPauseToggle: togglePause,
-    onReset: () => applyPreset(currentPreset),
+    onReset: () => resetActiveSortie(),
     onNavMapToggle: toggleNavMap,
     onApToggle: () => {
       if (!autopilot.state.available) return;
@@ -681,7 +683,7 @@ async function bootstrap(): Promise<void> {
     },
     onNavMapToggle: toggleNavMap,
     onAudioToggle: () => audio.toggle(),
-    onReset: () => applyPreset(currentPreset),
+    onReset: () => resetActiveSortie(),
     onWeatherChange: (patch) => {
       if (patch.level !== undefined) weather.setLevel(patch.level);
       if (patch.maxVisibilityKm !== undefined) weather.setMaxVisibilityKm(patch.maxVisibilityKm);
@@ -778,13 +780,13 @@ async function bootstrap(): Promise<void> {
   crashModal.className = 'help-modal hidden';
   crashModal.innerHTML = `
     <div class="help-card crash-card">
-      <div class="crash-badge">HAVÁRIE</div>
+      <div class="crash-badge">AIRCRAFT LOST</div>
       <div id="crash-title" class="crash-title"></div>
       <div id="crash-detail" class="crash-detail"></div>
       <div id="crash-stats" class="crash-stats"></div>
       <div class="crash-actions">
-        <button id="btn-crash-reset" class="bar-btn mob-go-btn">↻ Znovu na start</button>
-        <button id="btn-crash-map" class="bar-btn">Taktická mapa</button>
+        <button id="btn-crash-reset" class="bar-btn mob-go-btn">↻ Restart Mission</button>
+        <button id="btn-crash-map" class="bar-btn">Tactical Map</button>
       </div>
     </div>
   `;
@@ -804,18 +806,18 @@ async function bootstrap(): Promise<void> {
 
   (crashModal.querySelector('#btn-crash-reset') as HTMLButtonElement).addEventListener('click', () => {
     hideCrashModal();
-    applyPreset(currentPreset);
+    resetActiveSortie();
   });
   (crashModal.querySelector('#btn-crash-map') as HTMLButtonElement).addEventListener('click', () => {
     hideCrashModal();
-    applyPreset(currentPreset);
+    resetActiveSortie();
     if (!navMap.open) toggleNavMap();
   });
   window.addEventListener('keydown', (e) => {
     if (crashShown && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Backspace')) {
       e.preventDefault();
       hideCrashModal();
-      applyPreset(currentPreset);
+      resetActiveSortie();
     }
   });
 
@@ -867,6 +869,7 @@ async function bootstrap(): Promise<void> {
     combatWorld.reset();
     threats.reset();
     playerHealthPct = 100;
+    fdm.damageThrustScale = 1.0;
     sortieAirKills = 0;
     missionWasAirborne = false;
     missionDebriefed = false;
@@ -911,6 +914,11 @@ async function bootstrap(): Promise<void> {
     commandRadioPanel?.sync();
     combatWorld.postMessage(`OPERATION ${mission.codename} • ${currentSpec.name.toUpperCase()} • ${mission.homeBaseIcao}`, 4.0);
     paused = false;
+  };
+
+  resetActiveSortie = () => {
+    hideCrashModal();
+    startMission(activeMission, pilotProfile.callsign);
   };
 
   const finishSortieDebrief = (safeRtb: boolean) => {
