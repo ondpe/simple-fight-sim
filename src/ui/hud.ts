@@ -428,7 +428,9 @@ export class FlightHud {
 
     this.iasBoxText.textContent = `${Math.round(t.iasKt)}`;
     this.altBoxText.textContent = `${Math.round(t.altitudeFt)}`;
-    this.aglBoxText.textContent = `AGL ${Math.round(t.aglFt)}`;
+    const inNoe = !t.onGround && t.aglFt < 160 && t.aglFt > 5;
+    this.aglBoxText.textContent = inNoe ? `AGL ${Math.round(t.aglFt)} • NOE` : `AGL ${Math.round(t.aglFt)}`;
+    this.aglBoxText.setAttribute('fill', inNoe ? '#38bdf8' : '#8fffbc');
     this.hdgBoxText.textContent = `${String(Math.round(t.headingDeg) % 360).padStart(3, '0')}°`;
     this.apFmaLabel.textContent = apFmaText;
 

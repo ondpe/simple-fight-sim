@@ -462,11 +462,15 @@ export class CombatAvionics {
       }
     }
 
-    // RWR Threat evaluation with terrain-masking LOS
+    // RWR Threat evaluation with terrain-masking LOS & 160 ft (49 m) AGL radar clutter floor
+    const playerAglM = Math.max(0, acPos.y - terrain.sample(acPos.x, acPos.z).heightM);
+    const belowRadarFloor = playerAglM < 49;
     const rwrContacts: RwrContact[] = [];
     let highestRwr: CombatAvionicsSnapshot['highestRwr'] = 'none';
     for (const s of this.targets) {
       if (this.destroyedIds.has(s.id) || s.samRangeKm <= 0) continue;
+      const isIrSam = s.samType === 'SA-13' || s.samType === 'SA-N-5';
+      if (!isIrSam && belowRadarFloor) continue;
       const dx = s.x - acPos.x;
       const dz = s.z - acPos.z;
       const distKm = Math.hypot(dx, dz) * 0.001;

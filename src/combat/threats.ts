@@ -301,6 +301,12 @@ export class ThreatManager {
     stealthRcsFactor = 1.0,
   ): void {
     // 1. Update Ground SAM batteries (search -> lock -> launch)
+    // Nap-of-the-Earth (NOE) radar clutter floor: below 49 m (~160 ft) AGL, radar SAMs lose return in ground clutter
+    const RADAR_FLOOR_AGL_M = 49;
+    const playerGroundH = terrain.sample(acPos.x, acPos.z).heightM;
+    const playerAglM = Math.max(0, acPos.y - playerGroundH);
+    const belowRadarFloor = playerAglM < RADAR_FLOOR_AGL_M;
+
     if (!acOnGround) {
       for (const s of this.targets) {
         if (this.destroyedIds.has(s.id) || s.samRangeKm <= 0) continue;
@@ -310,6 +316,10 @@ export class ThreatManager {
           continue;
         }
         const guidance = samGuidance(s.samType);
+        if (guidance === 'radar' && belowRadarFloor) {
+          this.samLockTimers.set(s.id, 0);
+          continue;
+        }
         const effRangeM = s.samRangeKm * 1000 * (guidance === 'radar' ? stealthRcsFactor : 1.0);
         const distM = Math.hypot(s.x - acPos.x, s.z - acPos.z);
         if (distM > effRangeM) {
@@ -425,9 +435,9 @@ export class ThreatManager {
             }
           }
         }
-        // Check terrain masking for radar missiles
+        // Check terrain masking & low-altitude ground clutter (< 160 ft AGL) for radar missiles
         if (!m.spoofed && m.guidance === 'radar' && m.ageSec > 1.2) {
-          if (!this.hasLineOfSight(m.pos.x, m.pos.y, m.pos.z, acPos, terrain)) {
+          if (belowRadarFloor || !this.hasLineOfSight(m.pos.x, m.pos.y, m.pos.z, acPos, terrain)) {
             m.spoofed = true;
             this.events.onMissileEvaded(m.name);
           }
