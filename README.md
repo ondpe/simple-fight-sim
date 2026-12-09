@@ -4,6 +4,13 @@ Prohlížečový 3D bojový letecký simulátor kombinující:
 - **Přesnější 6-DoF letový model a on-the-fly streaming reálného světa** z [prague-flight-sim](https://github.com/ondpe/prague-flight-sim) (Three.js + TypeScript + Vite, AWS Mapzen Terrarium DEM, OpenFreeMap MVT, 3D OSM budovy, reálná letiště se skutečnou orientací drah, starty vždy ze země nebo letadlové lodi).
 - **Zjednodušenou, svižnou bojovou mechaniku, mise a kampaň** inspirovanou **F-15 Strike Eagle II** (reference: [neuviemeporte/f15se2-ex](https://github.com/neuviemeporte/f15se2-ex), MIT licence — bez původních proprietárních assetů).
 
+## Letouny (6-DoF) a 8 bojišť
+
+- **3 hratelné stíhačky:** `F-15E Strike Eagle`, `Saab JAS-39C Gripen` (STOL, vysoká obratnost) a `Lockheed Martin F-35A Lightning II` (stealth RCS −55 % proti SAM radarům).
+- **8 předpočítaných bojišť** (přepínatelných v Briefingu, okolní svět streamován on-the-fly z AWS DEM + OpenFreeMap OSM):
+  - *Historická F-15 SE2:* **Perský záliv (1991)**, **Libye (1986)**, **Vietnam (1972)**, **Střední Evropa — Fulda Gap**.
+  - *Současná & hypotetická:* **Perský záliv / Írán (US Strike)**, **Obrana Ukrajiny (ruské rafinérie v týlu)**, **Obrana NATO (CZ/PL vs. RU/SK/HU)**, **Obrana Tchaj-wanu (jih & východ + CVN-76 vs. invaze ČLR)**.
+
 ## Architektura v kostce
 
 1. **Předpočítaná data pro každé bojiště (`public/data/theaters/<id>/`)**:
