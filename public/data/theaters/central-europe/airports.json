@@ -1,0 +1,4036 @@
+{
+  "airports": [
+    {
+      "icao": "ETAR",
+      "name": "Ramstein Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.436901,
+      "lon": 7.60028,
+      "x": -212630,
+      "z": 112778,
+      "elevationM": 235.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 3127,
+          "widthM": 45,
+          "elevationM": 235.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -214150.1,
+              "z": 113257.2,
+              "headingDeg": 82.2,
+              "papi": true,
+              "ils": {
+                "ident": "RMA",
+                "freqMhz": 110.3,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "26",
+              "x": -211051.8,
+              "z": 112833.8,
+              "headingDeg": 262.2,
+              "papi": true,
+              "ils": {
+                "ident": "RMS",
+                "freqMhz": 109.7,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2926,
+          "widthM": 45,
+          "elevationM": 235.3,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -214373,
+              "z": 112892.3,
+              "headingDeg": 86.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -211453.3,
+              "z": 112700.5,
+              "headingDeg": 266.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDDF",
+      "name": "Frankfurt Main Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 50.026706,
+      "lon": 8.55835,
+      "x": -144719,
+      "z": 47121,
+      "elevationM": 102.2,
+      "runways": [
+        {
+          "id": "07C/25C",
+          "surface": "paved",
+          "lengthM": 3963,
+          "widthM": 60,
+          "elevationM": 102.2,
+          "ends": [
+            {
+              "ident": "07C",
+              "x": -146400,
+              "z": 46464.9,
+              "headingDeg": 69.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25C",
+              "x": -142689.2,
+              "z": 45073.3,
+              "headingDeg": 249.4,
+              "papi": true,
+              "ils": {
+                "ident": "IFCW",
+                "freqMhz": 111.55,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "07L/25R",
+          "surface": "paved",
+          "lengthM": 2772,
+          "widthM": 45,
+          "elevationM": 102.2,
+          "ends": [
+            {
+              "ident": "07L",
+              "x": -149061.6,
+              "z": 45963.8,
+              "headingDeg": 69.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25R",
+              "x": -146464.5,
+              "z": 44995.6,
+              "headingDeg": 249.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "07R/25L",
+          "surface": "paved",
+          "lengthM": 3968,
+          "widthM": 45,
+          "elevationM": 102.2,
+          "ends": [
+            {
+              "ident": "07R",
+              "x": -146432.5,
+              "z": 47032.7,
+              "headingDeg": 69.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25L",
+              "x": -142721.1,
+              "z": 45630.1,
+              "headingDeg": 249.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 3970,
+          "widthM": 45,
+          "elevationM": 102.2,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -147015.6,
+              "z": 46292,
+              "headingDeg": 179.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -146990.6,
+              "z": 50261.8,
+              "headingDeg": 359.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDDN",
+      "name": "Nuremberg Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 49.498699,
+      "lon": 11.078056,
+      "x": 33886,
+      "z": 105899,
+      "elevationM": 315.2,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 2639,
+          "widthM": 45,
+          "elevationM": 315.2,
+          "ends": [
+            {
+              "ident": "10",
+              "x": 32549.6,
+              "z": 105698.4,
+              "headingDeg": 98.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": 35158,
+              "z": 106099.2,
+              "headingDeg": 278.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDDE",
+      "name": "Erfurt-Weimar Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 50.978281,
+      "lon": 10.960713,
+      "x": 25568,
+      "z": -58808,
+      "elevationM": 311,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2624,
+          "widthM": 50,
+          "elevationM": 311,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 24081.4,
+              "z": -59141.8,
+              "headingDeg": 97.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 26685.5,
+              "z": -58815.3,
+              "headingDeg": 277.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDDP",
+      "name": "Leipzig/Halle Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 51.420657,
+      "lon": 12.232705,
+      "x": 115731,
+      "z": -108054,
+      "elevationM": 136.9,
+      "runways": [
+        {
+          "id": "08L/26R",
+          "surface": "paved",
+          "lengthM": 3667,
+          "widthM": 45,
+          "elevationM": 136.9,
+          "ends": [
+            {
+              "ident": "08L",
+              "x": 114533,
+              "z": -109227,
+              "headingDeg": 85.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26R",
+              "x": 118190.6,
+              "z": -109494.5,
+              "headingDeg": 265.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08R/26L",
+          "surface": "paved",
+          "lengthM": 3667,
+          "widthM": 60,
+          "elevationM": 136.9,
+          "ends": [
+            {
+              "ident": "08R",
+              "x": 113742.5,
+              "z": -107046.4,
+              "headingDeg": 85.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26L",
+              "x": 117400.1,
+              "z": -107314.8,
+              "headingDeg": 265.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "DE-0215",
+      "name": "Ludwigshafen Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.4131,
+      "lon": 8.3518,
+      "x": -159360,
+      "z": 115428,
+      "elevationM": 96.9,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 940,
+          "widthM": 30,
+          "elevationM": 96.9,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -159807.6,
+              "z": 115886.5,
+              "headingDeg": 44.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -159146.4,
+              "z": 115218.9,
+              "headingDeg": 224.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "DE-0328",
+      "name": "Rastatt-Baldenau Gliderfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.8742,
+      "lon": 8.2129,
+      "x": -169205,
+      "z": 175418,
+      "elevationM": 112.8,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 952,
+          "widthM": 29,
+          "elevationM": 112.8,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -169568.6,
+              "z": 175701.3,
+              "headingDeg": 51.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -168822.6,
+              "z": 175110,
+              "headingDeg": 231.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "DE-0367",
+      "name": "Iserlohn-Sümmern Glider Field",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.436389,
+      "lon": 7.699722,
+      "x": -205581,
+      "z": -109805,
+      "elevationM": 180.1,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 822,
+          "widthM": 30,
+          "elevationM": 180.1,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -205843.9,
+              "z": -109473,
+              "headingDeg": 42.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -205293.4,
+              "z": -110083.1,
+              "headingDeg": 222.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAC",
+      "name": "Leipzig–Altenburg Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 50.981945,
+      "lon": 12.506389,
+      "x": 135131,
+      "z": -59216,
+      "elevationM": 189.6,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 2445,
+          "widthM": 45,
+          "elevationM": 189.6,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 134427.9,
+              "z": -58358.7,
+              "headingDeg": 39.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 135991.3,
+              "z": -60238.3,
+              "headingDeg": 219.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAD",
+      "name": "Dessau Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.8318,
+      "lon": 12.184011,
+      "x": 112280,
+      "z": -153822,
+      "elevationM": 57,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 1028,
+          "widthM": 25,
+          "elevationM": 57,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 111768.6,
+              "z": -153833.3,
+              "headingDeg": 91.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 112796.4,
+              "z": -153810.7,
+              "headingDeg": 271.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAK",
+      "name": "Großenhain Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.308056,
+      "lon": 13.555556,
+      "x": 209499,
+      "z": -95519,
+      "elevationM": 127.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2383,
+          "widthM": 48,
+          "elevationM": 127.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 208375.2,
+              "z": -96024.5,
+              "headingDeg": 114.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 210537.2,
+              "z": -95022.8,
+              "headingDeg": 294.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAM",
+      "name": "Merseburg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.362564,
+      "lon": 11.94113,
+      "x": 95064,
+      "z": -101587,
+      "elevationM": 103.6,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 1160,
+          "widthM": 30,
+          "elevationM": 103.6,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 94534.7,
+              "z": -101453.6,
+              "headingDeg": 75.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 95659.3,
+              "z": -101736.8,
+              "headingDeg": 255.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAQ",
+      "name": "Halle-Oppin Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.552223,
+      "lon": 12.053889,
+      "x": 103056,
+      "z": -122699,
+      "elevationM": 105.8,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1142,
+          "widthM": 30,
+          "elevationM": 105.8,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 102447.4,
+              "z": -122908.4,
+              "headingDeg": 114.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 103489.4,
+              "z": -122440.9,
+              "headingDeg": 294.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAU",
+      "name": "Riesa-Göhlis Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.29361,
+      "lon": 13.356111,
+      "x": 195362,
+      "z": -93911,
+      "elevationM": 98.1,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 1010,
+          "widthM": 23,
+          "elevationM": 98.1,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 195004.3,
+              "z": -94108.1,
+              "headingDeg": 119.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 195880.7,
+              "z": -93606.2,
+              "headingDeg": 299.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12R/30L",
+          "surface": "grass",
+          "lengthM": 617,
+          "widthM": 30,
+          "elevationM": 98.1,
+          "ends": [
+            {
+              "ident": "12R",
+              "x": 194420.8,
+              "z": -94443.2,
+              "headingDeg": 119.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30L",
+              "x": 194955.9,
+              "z": -94135.4,
+              "headingDeg": 299.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDAW",
+      "name": "Roitzschjora Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.577778,
+      "lon": 12.494444,
+      "x": 134284,
+      "z": -125544,
+      "elevationM": 88.1,
+      "runways": [
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 1231,
+          "widthM": 40,
+          "elevationM": 88.1,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": 133774.1,
+              "z": -125562.7,
+              "headingDeg": 98.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": 134992.3,
+              "z": -125383.5,
+              "headingDeg": 278.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09R/27L",
+          "surface": "grass",
+          "lengthM": 1232,
+          "widthM": 40,
+          "elevationM": 88.1,
+          "ends": [
+            {
+              "ident": "09R",
+              "x": 133767.7,
+              "z": -125523.3,
+              "headingDeg": 98.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27L",
+              "x": 134986.6,
+              "z": -125343.6,
+              "headingDeg": 278.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBC",
+      "name": "Cochstedt Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.8564,
+      "lon": 11.4203,
+      "x": 58145,
+      "z": -156560,
+      "elevationM": 182.6,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2582,
+          "widthM": 45,
+          "elevationM": 182.6,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 56720.7,
+              "z": -156237.6,
+              "headingDeg": 77.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 59244.1,
+              "z": -156782.9,
+              "headingDeg": 257.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "07G/25G",
+          "surface": "grass",
+          "lengthM": 825,
+          "widthM": 40,
+          "elevationM": 182.6,
+          "ends": [
+            {
+              "ident": "07G",
+              "x": 56628.6,
+              "z": -156112.2,
+              "headingDeg": 77.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25G",
+              "x": 57434.6,
+              "z": -156286.7,
+              "headingDeg": 257.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBJ",
+      "name": "Jena-Schöngleina Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.915345,
+      "lon": 11.714201,
+      "x": 78978,
+      "z": -51802,
+      "elevationM": 374.3,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 1171,
+          "widthM": 23,
+          "elevationM": 374.3,
+          "ends": [
+            {
+              "ident": "02",
+              "x": 78772.3,
+              "z": -51282.9,
+              "headingDeg": 21,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": 79191.9,
+              "z": -52376.1,
+              "headingDeg": 201,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 613,
+          "widthM": 30,
+          "elevationM": 374.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 78609.4,
+              "z": -51696.8,
+              "headingDeg": 76.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 79204.8,
+              "z": -51841.6,
+              "headingDeg": 256.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBL",
+      "name": "Laucha Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.245834,
+      "lon": 11.693333,
+      "x": 77499,
+      "z": -88592,
+      "elevationM": 224.9,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 746,
+          "widthM": 30,
+          "elevationM": 224.9,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 77145.4,
+              "z": -88641.4,
+              "headingDeg": 92.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 77890.8,
+              "z": -88603.3,
+              "headingDeg": 272.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBM",
+      "name": "Magdeburg City Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 52.073612,
+      "lon": 11.626389,
+      "x": 72754,
+      "z": -180740,
+      "elevationM": 80.2,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 1035,
+          "widthM": 30,
+          "elevationM": 80.2,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 72244.1,
+              "z": -180728.2,
+              "headingDeg": 88.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 73279,
+              "z": -180761.3,
+              "headingDeg": 268.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 729,
+          "widthM": 30,
+          "elevationM": 80.2,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": 72425.6,
+              "z": -180848.2,
+              "headingDeg": 88.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": 73154.3,
+              "z": -180871.4,
+              "headingDeg": 268.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBO",
+      "name": "Oehna Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.899734,
+      "lon": 13.052809,
+      "x": 173863,
+      "z": -161384,
+      "elevationM": 87.5,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 879,
+          "widthM": 22,
+          "elevationM": 87.5,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 173422.7,
+              "z": -161333.1,
+              "headingDeg": 83.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 174296.9,
+              "z": -161427.9,
+              "headingDeg": 263.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBS",
+      "name": "Sömmerda-Dermsdorf Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.198414,
+      "lon": 11.191764,
+      "x": 41946,
+      "z": -83313,
+      "elevationM": 137.5,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 940,
+          "widthM": 40,
+          "elevationM": 137.5,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 41497.8,
+              "z": -83162.6,
+              "headingDeg": 71.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 42390.5,
+              "z": -83457,
+              "headingDeg": 251.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDBT",
+      "name": "Allstedt Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.380554,
+      "lon": 11.446667,
+      "x": 60014,
+      "z": -103589,
+      "elevationM": 284.1,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 1421,
+          "widthM": 30,
+          "elevationM": 284.1,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 59434.5,
+              "z": -103407.8,
+              "headingDeg": 71.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 60783.9,
+              "z": -103853.9,
+              "headingDeg": 251.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDCO",
+      "name": "Obermehler-Schlotheim Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.267776,
+      "lon": 10.634722,
+      "x": 2461,
+      "z": -91035,
+      "elevationM": 277.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1467,
+          "widthM": 30,
+          "elevationM": 277.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 1779.2,
+              "z": -91271.4,
+              "headingDeg": 109.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 3161.4,
+              "z": -90781.4,
+              "headingDeg": 289.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDEP",
+      "name": "Heppenheim Glider Field",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.621944,
+      "lon": 8.624444,
+      "x": -140034,
+      "z": 92179,
+      "elevationM": 96,
+      "runways": [
+        {
+          "id": "15L/33R",
+          "surface": "grass",
+          "lengthM": 767,
+          "widthM": 40,
+          "elevationM": 96,
+          "ends": [
+            {
+              "ident": "15L",
+              "x": -140041.3,
+              "z": 92028.4,
+              "headingDeg": 150.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33R",
+              "x": -139665.4,
+              "z": 92696.4,
+              "headingDeg": 330.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "15R/33L",
+          "surface": "grass",
+          "lengthM": 901,
+          "widthM": 40,
+          "elevationM": 96,
+          "ends": [
+            {
+              "ident": "15R",
+              "x": -140236.9,
+              "z": 91937,
+              "headingDeg": 150.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33L",
+              "x": -139790.9,
+              "z": 92720.1,
+              "headingDeg": 330.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDER",
+      "name": "Wasserkuppe Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.498807,
+      "lon": 9.954166,
+      "x": -45779,
+      "z": -5433,
+      "elevationM": 886.4,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 619,
+          "widthM": 22,
+          "elevationM": 886.4,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -46076.2,
+              "z": -5305.4,
+              "headingDeg": 66.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -45509.2,
+              "z": -5554.1,
+              "headingDeg": 246.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFD",
+      "name": "Bad Neustadt/Saale-Grasberg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.306062,
+      "lon": 10.227284,
+      "x": -26419,
+      "z": 16023,
+      "elevationM": 303.9,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 656,
+          "widthM": 22,
+          "elevationM": 303.9,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -26656.4,
+              "z": 15765.2,
+              "headingDeg": 137.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -26216.8,
+              "z": 16251.5,
+              "headingDeg": 317.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFE",
+      "name": "Frankfurt-Egelsbach Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.96,
+      "lon": 8.643043,
+      "x": -138715,
+      "z": 54547,
+      "elevationM": 116.1,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 1533,
+          "widthM": 25,
+          "elevationM": 116.1,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -139665.5,
+              "z": 54516.7,
+              "headingDeg": 85.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -138136.3,
+              "z": 54404.1,
+              "headingDeg": 265.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08R/26L",
+          "surface": "grass",
+          "lengthM": 693,
+          "widthM": 30,
+          "elevationM": 116.1,
+          "ends": [
+            {
+              "ident": "08R",
+              "x": -138854.8,
+              "z": 54608.5,
+              "headingDeg": 86.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26L",
+              "x": -138163,
+              "z": 54562.4,
+              "headingDeg": 266.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFI",
+      "name": "Hirzenhain Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.787777,
+      "lon": 8.392778,
+      "x": -156455,
+      "z": -37601,
+      "elevationM": 520,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 749,
+          "widthM": 29,
+          "elevationM": 520,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -156861.6,
+              "z": -37765.3,
+              "headingDeg": 114.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -156179.3,
+              "z": -37456.7,
+              "headingDeg": 294.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFM",
+      "name": "Mannheim-City Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.473057,
+      "lon": 8.514167,
+      "x": -147850,
+      "z": 108753,
+      "elevationM": 93.8,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 1041,
+          "widthM": 25,
+          "elevationM": 93.8,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -148427.2,
+              "z": 108759.7,
+              "headingDeg": 93.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -147387.3,
+              "z": 108815.3,
+              "headingDeg": 273.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09C/27C",
+          "surface": "grass",
+          "lengthM": 848,
+          "widthM": 30,
+          "elevationM": 93.8,
+          "ends": [
+            {
+              "ident": "09C",
+              "x": -148194,
+              "z": 108682.2,
+              "headingDeg": 93.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27C",
+              "x": -147347,
+              "z": 108727.9,
+              "headingDeg": 273.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 746,
+          "widthM": 40,
+          "elevationM": 93.8,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": -148116.7,
+              "z": 108569.3,
+              "headingDeg": 91.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": -147370.6,
+              "z": 108590.7,
+              "headingDeg": 271.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFN",
+      "name": "Marburg-Schönstadt Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.874443,
+      "lon": 8.815,
+      "x": -126526,
+      "z": -47249,
+      "elevationM": 253.9,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "grass",
+          "lengthM": 757,
+          "widthM": 30,
+          "elevationM": 253.9,
+          "ends": [
+            {
+              "ident": "03",
+              "x": -126741.9,
+              "z": -46914.8,
+              "headingDeg": 31.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": -126341.6,
+              "z": -47557.7,
+              "headingDeg": 211.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFQ",
+      "name": "Allendorf-Eder Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.035268,
+      "lon": 8.681002,
+      "x": -136025,
+      "z": -65152,
+      "elevationM": 348.5,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1254,
+          "widthM": 30,
+          "elevationM": 348.5,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -136609.6,
+              "z": -65411.7,
+              "headingDeg": 113.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -135459.8,
+              "z": -64910.7,
+              "headingDeg": 293.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFU",
+      "name": "Mainbullau Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.695042,
+      "lon": 9.18236,
+      "x": -100487,
+      "z": 84042,
+      "elevationM": 458.1,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 664,
+          "widthM": 22,
+          "elevationM": 458.1,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -100742.7,
+              "z": 84240.9,
+              "headingDeg": 51.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -100221,
+              "z": 83830.9,
+              "headingDeg": 231.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFV",
+      "name": "Worms Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.606945,
+      "lon": 8.368333,
+      "x": -158188,
+      "z": 93849,
+      "elevationM": 89.9,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 788,
+          "widthM": 23,
+          "elevationM": 89.9,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -158538.7,
+              "z": 94072.2,
+              "headingDeg": 62.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -157837.7,
+              "z": 93713,
+              "headingDeg": 242.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "06G/24G",
+          "surface": "grass",
+          "lengthM": 906,
+          "widthM": 30,
+          "elevationM": 89.9,
+          "ends": [
+            {
+              "ident": "06G",
+              "x": -158653.5,
+              "z": 94042.9,
+              "headingDeg": 60.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24G",
+              "x": -157863.9,
+              "z": 93597.9,
+              "headingDeg": 240.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDFZ",
+      "name": "Mainz-Finthen Airfield",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.967499,
+      "lon": 8.147222,
+      "x": -173861,
+      "z": 53712,
+      "elevationM": 231.6,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 980,
+          "widthM": 22,
+          "elevationM": 231.6,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -174292.8,
+              "z": 53661.4,
+              "headingDeg": 74.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -173349.2,
+              "z": 53398.3,
+              "headingDeg": 254.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "07R/25L",
+          "surface": "grass",
+          "lengthM": 942,
+          "widthM": 80,
+          "elevationM": 231.6,
+          "ends": [
+            {
+              "ident": "07R",
+              "x": -174202.3,
+              "z": 53884.1,
+              "headingDeg": 74.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25L",
+              "x": -173293.2,
+              "z": 53635.6,
+              "headingDeg": 254.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDGE",
+      "name": "Eisenach-Kindel Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 50.991604,
+      "lon": 10.47973,
+      "x": -8525,
+      "z": -60291,
+      "elevationM": 335.6,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 1738,
+          "widthM": 55,
+          "elevationM": 335.6,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -9611.7,
+              "z": -60580.5,
+              "headingDeg": 104.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -7931.8,
+              "z": -60135.1,
+              "headingDeg": 284.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDGS",
+      "name": "Siegerland Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 50.707699,
+      "lon": 8.08297,
+      "x": -178415,
+      "z": -28687,
+      "elevationM": 596,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 1628,
+          "widthM": 30,
+          "elevationM": 596,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -179146.9,
+              "z": -29252.3,
+              "headingDeg": 128,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -177863.1,
+              "z": -28250.8,
+              "headingDeg": 308,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13L/31R",
+          "surface": "grass",
+          "lengthM": 662,
+          "widthM": 30,
+          "elevationM": 596,
+          "ends": [
+            {
+              "ident": "13L",
+              "x": -178959.2,
+              "z": -29241.3,
+              "headingDeg": 128,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31R",
+              "x": -178437.5,
+              "z": -28834.1,
+              "headingDeg": 308,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDGT",
+      "name": "Bottenhorn Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.795277,
+      "lon": 8.458333,
+      "x": -151808,
+      "z": -38436,
+      "elevationM": 505.1,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "grass",
+          "lengthM": 887,
+          "widthM": 30,
+          "elevationM": 505.1,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -152221.6,
+              "z": -38512,
+              "headingDeg": 102.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -151354.4,
+              "z": -38325.9,
+              "headingDeg": 282.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDGU",
+      "name": "Unterschüpf Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.515835,
+      "lon": 9.669444,
+      "x": -65961,
+      "z": 103991,
+      "elevationM": 352,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 667,
+          "widthM": 30,
+          "elevationM": 352,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -66299.6,
+              "z": 104020.2,
+              "headingDeg": 86.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -65633.9,
+              "z": 103978.9,
+              "headingDeg": 266.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDKZ",
+      "name": "Meinerzhagen Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.099399,
+      "lon": 7.596896,
+      "x": -212870,
+      "z": -72291,
+      "elevationM": 471.8,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 1157,
+          "widthM": 22,
+          "elevationM": 471.8,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -212991.8,
+              "z": -72224.5,
+              "headingDeg": 72.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -211887.5,
+              "z": -72569.3,
+              "headingDeg": 252.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLA",
+      "name": "Arnsberg-Menden Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.483891,
+      "lon": 7.898333,
+      "x": -191503,
+      "z": -115093,
+      "elevationM": 237,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 1059,
+          "widthM": 22,
+          "elevationM": 237,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -191884.7,
+              "z": -114768.4,
+              "headingDeg": 49.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -191078.8,
+              "z": -115454.9,
+              "headingDeg": 229.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLI",
+      "name": "Bielefeld Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 51.964722,
+      "lon": 8.544444,
+      "x": -145704,
+      "z": -168619,
+      "elevationM": 138.4,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1292,
+          "widthM": 22,
+          "elevationM": 138.4,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -146283,
+              "z": -168850.3,
+              "headingDeg": 110.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -145070.2,
+              "z": -168404.8,
+              "headingDeg": 290.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLO",
+      "name": "Oerlinghausen Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.93222,
+      "lon": 8.661667,
+      "x": -137395,
+      "z": -165001,
+      "elevationM": 167.9,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 602,
+          "widthM": 22,
+          "elevationM": 167.9,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -137551,
+              "z": -164804.1,
+              "headingDeg": 39.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -137170.3,
+              "z": -165270.5,
+              "headingDeg": 219.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "04G/22G",
+          "surface": "grass",
+          "lengthM": 1168,
+          "widthM": 90,
+          "elevationM": 167.9,
+          "ends": [
+            {
+              "ident": "04G",
+              "x": -137501.4,
+              "z": -164483,
+              "headingDeg": 38.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22G",
+              "x": -136768.7,
+              "z": -165392.4,
+              "headingDeg": 218.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLP",
+      "name": "Paderborn Lippstadt Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 51.612527,
+      "lon": 8.617459,
+      "x": -140529,
+      "z": -129413,
+      "elevationM": 208.8,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 2219,
+          "widthM": 45,
+          "elevationM": 208.8,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -141540.9,
+              "z": -128986.5,
+              "headingDeg": 57.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -139668.9,
+              "z": -130177.6,
+              "headingDeg": 237.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLR",
+      "name": "Paderborn-Haxterberg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.688332,
+      "lon": 8.775278,
+      "x": -129342,
+      "z": -137851,
+      "elevationM": 243.8,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "grass",
+          "lengthM": 607,
+          "widthM": 36,
+          "elevationM": 243.8,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -129626.7,
+              "z": -137702.3,
+              "headingDeg": 62.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -129090,
+              "z": -137985.1,
+              "headingDeg": 242.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDLW",
+      "name": "Dortmund Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 51.518299,
+      "lon": 7.61224,
+      "x": -211782,
+      "z": -118923,
+      "elevationM": 124.8,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 2030,
+          "widthM": 45,
+          "elevationM": 124.8,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -212514.8,
+              "z": -118522.6,
+              "headingDeg": 61.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -210736.4,
+              "z": -119501.9,
+              "headingDeg": 241.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDMH",
+      "name": "Gunzenhausen-Reutberg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.112226,
+      "lon": 10.782165,
+      "x": 12912,
+      "z": 148921,
+      "elevationM": 481.4,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 886,
+          "widthM": 22,
+          "elevationM": 481.4,
+          "ends": [
+            {
+              "ident": "06",
+              "x": 12886.6,
+              "z": 148946.2,
+              "headingDeg": 79.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": 13758.4,
+              "z": 148790.3,
+              "headingDeg": 259.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDMS",
+      "name": "Straubing Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.900833,
+      "lon": 12.516667,
+      "x": 135859,
+      "z": 172453,
+      "elevationM": 319.7,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 1308,
+          "widthM": 30,
+          "elevationM": 319.7,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 135209.6,
+              "z": 172367.9,
+              "headingDeg": 97.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 136506.8,
+              "z": 172534.8,
+              "headingDeg": 277.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDNC",
+      "name": "Beilngries Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.021389,
+      "lon": 11.484722,
+      "x": 62712,
+      "z": 159033,
+      "elevationM": 369.1,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "grass",
+          "lengthM": 655,
+          "widthM": 30,
+          "elevationM": 369.1,
+          "ends": [
+            {
+              "ident": "10",
+              "x": 62398.2,
+              "z": 158983.1,
+              "headingDeg": 104.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": 63034.1,
+              "z": 159142.4,
+              "headingDeg": 284.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDOF",
+      "name": "Bad Frankenhausen Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.372501,
+      "lon": 11.141389,
+      "x": 38375,
+      "z": -102693,
+      "elevationM": 232,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 666,
+          "widthM": 30,
+          "elevationM": 232,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 38177.5,
+              "z": -102678.3,
+              "headingDeg": 80.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 38834.5,
+              "z": -102785.8,
+              "headingDeg": 260.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDPE",
+      "name": "Eichstätt Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.876945,
+      "lon": 11.182222,
+      "x": 41270,
+      "z": 175112,
+      "elevationM": 522.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 746,
+          "widthM": 35,
+          "elevationM": 522.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 40862.9,
+              "z": 174956.2,
+              "headingDeg": 111.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 41557,
+              "z": 175229.3,
+              "headingDeg": 291.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDPH",
+      "name": "Schwabach-Heidenberg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.268019,
+      "lon": 11.012606,
+      "x": 29247,
+      "z": 131578,
+      "elevationM": 360,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 699,
+          "widthM": 22,
+          "elevationM": 360,
+          "ends": [
+            {
+              "ident": "10",
+              "x": 28778.6,
+              "z": 131580.2,
+              "headingDeg": 94.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": 29475.6,
+              "z": 131632.8,
+              "headingDeg": 274.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQA",
+      "name": "Bamberg-Breitenau Airfield",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.920403,
+      "lon": 10.914233,
+      "x": 22274,
+      "z": 58955,
+      "elevationM": 249.9,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "paved",
+          "lengthM": 1270,
+          "widthM": 24,
+          "elevationM": 249.9,
+          "ends": [
+            {
+              "ident": "03",
+              "x": 21931.2,
+              "z": 59433.7,
+              "headingDeg": 36.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": 22682.6,
+              "z": 58409.5,
+              "headingDeg": 216.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQC",
+      "name": "Coburg-Brandensteinsebene Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.262501,
+      "lon": 10.995556,
+      "x": 28038,
+      "z": 20872,
+      "elevationM": 447.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 855,
+          "widthM": 22,
+          "elevationM": 447.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 27687,
+              "z": 20661,
+              "headingDeg": 120.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 28424.1,
+              "z": 21094.9,
+              "headingDeg": 300.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQD",
+      "name": "Bayreuth Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.985001,
+      "lon": 11.64,
+      "x": 73718,
+      "z": 51764,
+      "elevationM": 485.2,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 1030,
+          "widthM": 30,
+          "elevationM": 485.2,
+          "ends": [
+            {
+              "ident": "06",
+              "x": 73328.3,
+              "z": 52020.7,
+              "headingDeg": 59.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": 74214.7,
+              "z": 51496.6,
+              "headingDeg": 239.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQE",
+      "name": "Burg Feuerstein Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.794167,
+      "lon": 11.133611,
+      "x": 37824,
+      "z": 73007,
+      "elevationM": 510.1,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 958,
+          "widthM": 22,
+          "elevationM": 510.1,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 37263.3,
+              "z": 73092.7,
+              "headingDeg": 88,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 38220.2,
+              "z": 73059.2,
+              "headingDeg": 268,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08L/26R",
+          "surface": "grass",
+          "lengthM": 688,
+          "widthM": 26,
+          "elevationM": 510.1,
+          "ends": [
+            {
+              "ident": "08L",
+              "x": 37447.6,
+              "z": 72992.5,
+              "headingDeg": 87.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26R",
+              "x": 38135.1,
+              "z": 72959,
+              "headingDeg": 267.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQG",
+      "name": "Giebelstadt Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.6480560303,
+      "lon": 9.966388702390002,
+      "x": -44912,
+      "z": 89272,
+      "elevationM": 298.4,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 1716,
+          "widthM": 30,
+          "elevationM": 298.4,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -45770.5,
+              "z": 89451.6,
+              "headingDeg": 77.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -44093.6,
+              "z": 89088.1,
+              "headingDeg": 257.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQK",
+      "name": "Kulmbach Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.134921,
+      "lon": 11.459069,
+      "x": 60894,
+      "z": 35075,
+      "elevationM": 503.4,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 691,
+          "widthM": 49,
+          "elevationM": 503.4,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 60555.5,
+              "z": 35099.1,
+              "headingDeg": 84.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 61243,
+              "z": 35032.4,
+              "headingDeg": 264.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQL",
+      "name": "Lichtenfels Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.148609,
+      "lon": 11.048056,
+      "x": 31760,
+      "z": 33551,
+      "elevationM": 260,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 781,
+          "widthM": 30,
+          "elevationM": 260,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 31400.2,
+              "z": 33885.9,
+              "headingDeg": 45.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 31956.2,
+              "z": 33337.2,
+              "headingDeg": 225.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQM",
+      "name": "Hof-Plauen Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 50.288544,
+      "lon": 11.852876,
+      "x": 88808,
+      "z": 17973,
+      "elevationM": 587.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 1469,
+          "widthM": 30,
+          "elevationM": 587.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 88157.4,
+              "z": 18000.5,
+              "headingDeg": 87,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 89624.7,
+              "z": 17922.4,
+              "headingDeg": 267,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQT",
+      "name": "Haßfurt-Schweinfurt Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.0182,
+      "lon": 10.529165,
+      "x": -5021,
+      "z": 48068,
+      "elevationM": 218.8,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1032,
+          "widthM": 22,
+          "elevationM": 218.8,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -5458.6,
+              "z": 47872.2,
+              "headingDeg": 113.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -4515.1,
+              "z": 48289.7,
+              "headingDeg": 293.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDQY",
+      "name": "Coburg-Steinrücken Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.230556,
+      "lon": 10.995833,
+      "x": 28058,
+      "z": 24429,
+      "elevationM": 360.9,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 758,
+          "widthM": 36,
+          "elevationM": 360.9,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 27671.7,
+              "z": 24557.5,
+              "headingDeg": 69.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 28379.4,
+              "z": 24287,
+              "headingDeg": 249.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDRY",
+      "name": "Speyer Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.304722,
+      "lon": 8.451389,
+      "x": -152300,
+      "z": 127492,
+      "elevationM": 95.1,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 1674,
+          "widthM": 30,
+          "elevationM": 95.1,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -152406.1,
+              "z": 126972,
+              "headingDeg": 165.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -151988.2,
+              "z": 128593,
+              "headingDeg": 345.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDSX",
+      "name": "Völkleshofen-Lichtenberg Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.009332,
+      "lon": 9.354601,
+      "x": -88278,
+      "z": 160375,
+      "elevationM": 396.5,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 816,
+          "widthM": 30,
+          "elevationM": 396.5,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -88693.2,
+              "z": 160458,
+              "headingDeg": 77.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -87896.4,
+              "z": 160281.9,
+              "headingDeg": 257.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDTQ",
+      "name": "Pattonville Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.864166,
+      "lon": 9.224722,
+      "x": -97484,
+      "z": 176535,
+      "elevationM": 280.4,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 650,
+          "widthM": 22,
+          "elevationM": 280.4,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -97802.9,
+              "z": 176452.1,
+              "headingDeg": 103.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -97171.4,
+              "z": 176607.8,
+              "headingDeg": 283.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "10R/28L",
+          "surface": "grass",
+          "lengthM": 700,
+          "widthM": 30,
+          "elevationM": 280.4,
+          "ends": [
+            {
+              "ident": "10R",
+              "x": -97861.6,
+              "z": 176483.1,
+              "headingDeg": 103.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28L",
+              "x": -97181.7,
+              "z": 176651.3,
+              "headingDeg": 283.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDTY",
+      "name": "Adolf Würth Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.118332,
+      "lon": 9.783889,
+      "x": -57849,
+      "z": 148241,
+      "elevationM": 396.8,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 1496,
+          "widthM": 30,
+          "elevationM": 396.8,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -58605.5,
+              "z": 148122.4,
+              "headingDeg": 99,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -57127.6,
+              "z": 148356.4,
+              "headingDeg": 279,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "10L/28R",
+          "surface": "grass",
+          "lengthM": 734,
+          "widthM": 30,
+          "elevationM": 396.8,
+          "ends": [
+            {
+              "ident": "10L",
+              "x": -58001.6,
+              "z": 148155.9,
+              "headingDeg": 98.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28R",
+              "x": -57276.4,
+              "z": 148267.2,
+              "headingDeg": 278.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDUF",
+      "name": "Falkenberg-Lönnewitz Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.547779,
+      "lon": 13.228056,
+      "x": 186285,
+      "z": -122205,
+      "elevationM": 86.6,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 1161,
+          "widthM": 30,
+          "elevationM": 86.6,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 185749.3,
+              "z": -122118.2,
+              "headingDeg": 80.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 186893.8,
+              "z": -122312.3,
+              "headingDeg": 260.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDVA",
+      "name": "Bad Gandersheim Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.854168,
+      "lon": 10.025556,
+      "x": -40718,
+      "z": -156312,
+      "elevationM": 241.1,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "grass",
+          "lengthM": 726,
+          "widthM": 30,
+          "elevationM": 241.1,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -40703.8,
+              "z": -156477,
+              "headingDeg": 174.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -40637.6,
+              "z": -155753.8,
+              "headingDeg": 354.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDVK",
+      "name": "Kassel Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 51.418395,
+      "lon": 9.391638,
+      "x": -85653,
+      "z": -107802,
+      "elevationM": 253.6,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2551,
+          "widthM": 45,
+          "elevationM": 253.6,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -86886.5,
+              "z": -108180.7,
+              "headingDeg": 95,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -84345.3,
+              "z": -107958.1,
+              "headingDeg": 275,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDVN",
+      "name": "Northeim Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.70639,
+      "lon": 10.039722,
+      "x": -39714,
+      "z": -139861,
+      "elevationM": 123.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 711,
+          "widthM": 30,
+          "elevationM": 123.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -40036.4,
+              "z": -140009.7,
+              "headingDeg": 112.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -39381.3,
+              "z": -139733.2,
+              "headingDeg": 292.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EDVW",
+      "name": "Bad Pyrmont Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 51.966667,
+      "lon": 9.291667,
+      "x": -92739,
+      "z": -168835,
+      "elevationM": 359.1,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 609,
+          "widthM": 22,
+          "elevationM": 359.1,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -92994.7,
+              "z": -168550.2,
+              "headingDeg": 43.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -92578.7,
+              "z": -168994.4,
+              "headingDeg": 223.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETHF",
+      "name": "Fritzlar Army Airfield",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 51.1146,
+      "lon": 9.286,
+      "x": -93140,
+      "z": -73983,
+      "elevationM": 171.3,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1059,
+          "widthM": 30,
+          "elevationM": 171.3,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -93606.9,
+              "z": -74228,
+              "headingDeg": 118.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -92679.7,
+              "z": -73716.3,
+              "headingDeg": 298.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETHN",
+      "name": "Niederstetten Army Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.39162,
+      "lon": 9.956747,
+      "x": -45596,
+      "z": 117819,
+      "elevationM": 468,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 979,
+          "widthM": 30,
+          "elevationM": 468,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -45967.7,
+              "z": 117921.1,
+              "headingDeg": 74.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -45022.8,
+              "z": 117665.1,
+              "headingDeg": 254.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETIC",
+      "name": "Grafenwöhr Army Air Field",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.6987,
+      "lon": 11.9402,
+      "x": 94998,
+      "z": 83635,
+      "elevationM": 413.5,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "paved",
+          "lengthM": 994,
+          "widthM": 22,
+          "elevationM": 413.5,
+          "ends": [
+            {
+              "ident": "14",
+              "x": 94699.9,
+              "z": 83233.8,
+              "headingDeg": 143.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": 95288.2,
+              "z": 84035.6,
+              "headingDeg": 323.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETIH",
+      "name": "Hohenfels Army Airfield",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.216541,
+      "lon": 11.836064,
+      "x": 87616,
+      "z": 137309,
+      "elevationM": 443.5,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 656,
+          "widthM": 22,
+          "elevationM": 443.5,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 87284.7,
+              "z": 137304,
+              "headingDeg": 90.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 87940.4,
+              "z": 137310.1,
+              "headingDeg": 270.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETIN",
+      "name": "Kitzingen Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.744293,
+      "lon": 10.207313,
+      "x": -27835,
+      "z": 78559,
+      "elevationM": 203.3,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 795,
+          "widthM": 30,
+          "elevationM": 203.3,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -28672.2,
+              "z": 78870.1,
+              "headingDeg": 64.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -27956.3,
+              "z": 78525.3,
+              "headingDeg": 244.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETOI",
+      "name": "Vilseck Army Air Field",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.634077,
+      "lon": 11.767495,
+      "x": 82756,
+      "z": 90829,
+      "elevationM": 412.4,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 1022,
+          "widthM": 24,
+          "elevationM": 412.4,
+          "ends": [
+            {
+              "ident": "10",
+              "x": 82245.7,
+              "z": 90792.7,
+              "headingDeg": 101.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": 83245.2,
+              "z": 91004.1,
+              "headingDeg": 281.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETOU",
+      "name": "Wiesbaden Army Airfield",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 50.049800872802734,
+      "lon": 8.325400352478027,
+      "x": -161231,
+      "z": 44550,
+      "elevationM": 139.1,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2132,
+          "widthM": 37,
+          "elevationM": 139.1,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -162249.4,
+              "z": 44850.8,
+              "headingDeg": 73.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -160207.3,
+              "z": 44238.5,
+              "headingDeg": 253.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "ETSH",
+      "name": "Holzdorf Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 51.767799,
+      "lon": 13.1677,
+      "x": 182007,
+      "z": -146697,
+      "elevationM": 78.8,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2485,
+          "widthM": 30,
+          "elevationM": 78.8,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 180766.2,
+              "z": -146775.6,
+              "headingDeg": 93.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 183247.1,
+              "z": -146630.8,
+              "headingDeg": 273.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCB",
+      "name": "Cheb Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 50.066101,
+      "lon": 12.4117,
+      "x": 128419,
+      "z": 42736,
+      "elevationM": 483.1,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 994,
+          "widthM": 25,
+          "elevationM": 483.1,
+          "ends": [
+            {
+              "ident": "05",
+              "x": 128104.9,
+              "z": 43000.6,
+              "headingDeg": 53.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": 128900.2,
+              "z": 42404.8,
+              "headingDeg": 233.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 994,
+          "widthM": 22,
+          "elevationM": 483.1,
+          "ends": [
+            {
+              "ident": "06",
+              "x": 128089.8,
+              "z": 42981.1,
+              "headingDeg": 53.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": 128884.4,
+              "z": 42384.4,
+              "headingDeg": 233.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCH",
+      "name": "Chomutov Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 50.468899,
+      "lon": 13.4681,
+      "x": 203300,
+      "z": -2104,
+      "elevationM": 345,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 1203,
+          "widthM": 40,
+          "elevationM": 345,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 203359.6,
+              "z": -2141.1,
+              "headingDeg": 38.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 204108.1,
+              "z": -3083.5,
+              "headingDeg": 218.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "14/32",
+          "surface": "grass",
+          "lengthM": 836,
+          "widthM": 40,
+          "elevationM": 345,
+          "ends": [
+            {
+              "ident": "14",
+              "x": 202959.7,
+              "z": -2504.7,
+              "headingDeg": 140.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": 203491.4,
+              "z": -1859.2,
+              "headingDeg": 320.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKER",
+      "name": "Erpužice Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.802799,
+      "lon": 13.0381,
+      "x": 172820,
+      "z": 72046,
+      "elevationM": 478.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 848,
+          "widthM": 40,
+          "elevationM": 478.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 172403.5,
+              "z": 71943.7,
+              "headingDeg": 105.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 173219.4,
+              "z": 72176.1,
+              "headingDeg": 285.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKT",
+      "name": "Klatovy - Josef Hubáč Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.418301,
+      "lon": 13.3219,
+      "x": 192937,
+      "z": 114849,
+      "elevationM": 395.9,
+      "runways": [
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 793,
+          "widthM": 75,
+          "elevationM": 395.9,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": 192540.8,
+              "z": 114863.2,
+              "headingDeg": 87.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": 193333.2,
+              "z": 114826.7,
+              "headingDeg": 267.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09R/27L",
+          "surface": "grass",
+          "lengthM": 798,
+          "widthM": 25,
+          "elevationM": 395.9,
+          "ends": [
+            {
+              "ident": "09R",
+              "x": 192537.7,
+              "z": 114906.1,
+              "headingDeg": 87.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27L",
+              "x": 193335,
+              "z": 114877.2,
+              "headingDeg": 267.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKV",
+      "name": "Karlovy Vary Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 50.202999,
+      "lon": 12.915,
+      "x": 164095,
+      "z": 27496,
+      "elevationM": 605.3,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2141,
+          "widthM": 30,
+          "elevationM": 605.3,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 163120.7,
+              "z": 27068,
+              "headingDeg": 113.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 165088.4,
+              "z": 27912.4,
+              "headingDeg": 293.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKLN",
+      "name": "Plzeň-Líně Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 49.675201,
+      "lon": 13.2746,
+      "x": 189584,
+      "z": 86251,
+      "elevationM": 360.1,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 1435,
+          "widthM": 60,
+          "elevationM": 360.1,
+          "ends": [
+            {
+              "ident": "06",
+              "x": 188974.5,
+              "z": 86629.4,
+              "headingDeg": 58.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": 190193.7,
+              "z": 85872.2,
+              "headingDeg": 238.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPS",
+      "name": "Plasy Rybnice Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.9203,
+      "lon": 13.3769,
+      "x": 196835,
+      "z": 58966,
+      "elevationM": 435.9,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "grass",
+          "lengthM": 834,
+          "widthM": 100,
+          "elevationM": 435.9,
+          "ends": [
+            {
+              "ident": "03",
+              "x": 196598.3,
+              "z": 59318.8,
+              "headingDeg": 35.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": 197087.1,
+              "z": 58643.5,
+              "headingDeg": 215.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKRY",
+      "name": "Rokycany Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.751944,
+      "lon": 13.589722,
+      "x": 211921,
+      "z": 77708,
+      "elevationM": 405.1,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 838,
+          "widthM": 28,
+          "elevationM": 405.1,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 211515.3,
+              "z": 77712.5,
+              "headingDeg": 86.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 212351.8,
+              "z": 77667.9,
+              "headingDeg": 266.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKSA",
+      "name": "Staňkov Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.566515,
+      "lon": 13.04867,
+      "x": 173569,
+      "z": 98350,
+      "elevationM": 427.9,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 663,
+          "widthM": 40,
+          "elevationM": 427.9,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 173248.3,
+              "z": 98451.6,
+              "headingDeg": 70.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 173874.8,
+              "z": 98234.7,
+              "headingDeg": 250.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKTD",
+      "name": "Tachov Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.797223,
+      "lon": 12.707169,
+      "x": 149363,
+      "z": 72667,
+      "elevationM": 491.5,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 1082,
+          "widthM": 23,
+          "elevationM": 491.5,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 148807.6,
+              "z": 72646,
+              "headingDeg": 91.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 149889.2,
+              "z": 72679.9,
+              "headingDeg": 271.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKTO",
+      "name": "Toužim Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 50.086399,
+      "lon": 12.9528,
+      "x": 166774,
+      "z": 40476,
+      "elevationM": 648,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 1272,
+          "widthM": 100,
+          "elevationM": 648,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 166149.8,
+              "z": 40635.3,
+              "headingDeg": 74.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 167376.8,
+              "z": 40300.6,
+              "headingDeg": 254.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKZD",
+      "name": "Žatec-Macerka Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 50.317501,
+      "lon": 13.5128,
+      "x": 206468,
+      "z": 14750,
+      "elevationM": 269.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 1110,
+          "widthM": 40,
+          "elevationM": 269.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 205940.2,
+              "z": 14567.6,
+              "headingDeg": 110.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 206977.8,
+              "z": 14960.9,
+              "headingDeg": 290.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

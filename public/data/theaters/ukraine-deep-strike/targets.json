@@ -1,0 +1,232 @@
+{
+  "targets": [
+    {
+      "id": "ru_kamensk_fuel",
+      "name": "Kamensk-Shakhtinsky Fuel Terminal",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 48.368,
+      "lon": 40.285,
+      "headingDeg": 75,
+      "radiusM": 460,
+      "samType": "SA-11",
+      "samRangeKm": 28,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Strategic state-reserve petroleum tank farm near the Donets corridor.",
+      "x": 134460,
+      "z": 198372,
+      "elevationM": 94.2
+    },
+    {
+      "id": "ru_liski_refinery",
+      "name": "Liski Strategic Oil Depot",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 50.985,
+      "lon": 39.515,
+      "headingDeg": 10,
+      "radiusM": 450,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1650,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Voronezh Oblast rail-fed fuel depot and pumping station.",
+      "x": 79535,
+      "z": -92952,
+      "elevationM": 106.2
+    },
+    {
+      "id": "ru_prokhorovka_oil",
+      "name": "Stary Oskol Petroleum Complex",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 51.312,
+      "lon": 37.845,
+      "headingDeg": 135,
+      "radiusM": 440,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1700,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "High-capacity fuel and lubricant hub feeding Belgorod front logistics.",
+      "x": -39589,
+      "z": -129354,
+      "elevationM": 125.3
+    },
+    {
+      "id": "ru_belgorod_s400",
+      "name": "Belgorod S-400 Air Defense Battery",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 50.642,
+      "lon": 36.685,
+      "headingDeg": 245,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 45,
+      "points": 1600,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Forward S-400 Triumph SAM battery guarding the Belgorod-Kharkiv axis.",
+      "x": -122334,
+      "z": -54769,
+      "elevationM": 154.8
+    },
+    {
+      "id": "ru_millerovo_has",
+      "name": "Millerovo Airbase HAS Complex",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 48.952,
+      "lon": 40.298,
+      "headingDeg": 270,
+      "radiusM": 460,
+      "samType": "SA-10",
+      "samRangeKm": 40,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Key Russian Aerospace Forces base hosting Su-30SM and Su-34 strike squadrons.",
+      "x": 135387,
+      "z": 133361,
+      "elevationM": 140.8
+    },
+    {
+      "id": "ru_voronezh_has",
+      "name": "Voronezh Baltimor Airbase",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 51.618,
+      "lon": 39.148,
+      "headingDeg": 285,
+      "radiusM": 460,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 1900,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Major bomber airbase with hardened shelters and glide-bomb munitions.",
+      "x": 53356,
+      "z": -163418,
+      "elevationM": 155
+    },
+    {
+      "id": "ru_valuyki_depot",
+      "name": "Valuyki Rail & Munitions Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 50.212,
+      "lon": 38.095,
+      "headingDeg": 40,
+      "radiusM": 420,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1400,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Forward logistics railhead and artillery ammunition storage yard.",
+      "x": -21756,
+      "z": -6902,
+      "elevationM": 113.2
+    },
+    {
+      "id": "ru_rossosh_c2",
+      "name": "Rossosh Sector C2 & Radar HQ",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 50.195,
+      "lon": 39.568,
+      "headingDeg": 260,
+      "radiusM": 380,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened air-defense command bunker coordinating eastern rear sector.",
+      "x": 83315,
+      "z": -5009,
+      "elevationM": 85.4
+    },
+    {
+      "id": "ru_kursk_radar",
+      "name": "Kursk Khalino EW Radar Station",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 51.748,
+      "lon": 36.288,
+      "headingDeg": 220,
+      "radiusM": 320,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1350,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Long-range Nebo-M early-warning radar scanning Ukrainian airspace.",
+      "x": -150652,
+      "z": -177889,
+      "elevationM": 203.7
+    },
+    {
+      "id": "ru_don_bridge",
+      "name": "Pavlovsk Don River Rail Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 50.462,
+      "lon": 40.102,
+      "headingDeg": 85,
+      "radiusM": 280,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1450,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Critical steel bridge carrying fuel trains across the Don River.",
+      "x": 121406,
+      "z": -34732,
+      "elevationM": 80.9
+    },
+    {
+      "id": "ru_iskander_site",
+      "name": "Shebekino Iskander Launch Complex",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 50.445,
+      "lon": 37.162,
+      "headingDeg": 235,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 24,
+      "points": 1800,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Dispersed Iskander-M tactical ballistic missile launch site.",
+      "x": -88309,
+      "z": -32839,
+      "elevationM": 137.4
+    }
+  ]
+}

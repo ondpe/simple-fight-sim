@@ -1,0 +1,149 @@
+{
+  "targets": [
+    {
+      "id": "ce_erfurt_sam",
+      "name": "Erfurt SA-10 SAM Umbrella",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 50.982,
+      "lon": 11.028,
+      "headingDeg": 270,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 40,
+      "points": 1500,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Long-range SAM battery covering the Fulda Gap approach.",
+      "x": 30338,
+      "z": -59222,
+      "elevationM": 195.9
+    },
+    {
+      "id": "ce_leipzig_has",
+      "name": "Leipzig Forward Airbase HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 51.425,
+      "lon": 12.238,
+      "headingDeg": 265,
+      "radiusM": 440,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened shelters housing MiG-29 Fulcrum interceptors.",
+      "x": 116107,
+      "z": -108537,
+      "elevationM": 136.5
+    },
+    {
+      "id": "ce_leuna_refinery",
+      "name": "Leuna Chemical & Fuel Works",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 51.318,
+      "lon": 12.012,
+      "headingDeg": 15,
+      "radiusM": 480,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1700,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Primary Warsaw Pact synthetic fuel and refinery complex.",
+      "x": 100087,
+      "z": -96626,
+      "elevationM": 102.9
+    },
+    {
+      "id": "ce_eisenach_depot",
+      "name": "Eisenach Tank & Ammo Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 50.975,
+      "lon": 10.325,
+      "headingDeg": 255,
+      "radiusM": 380,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1350,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Forward armored division staging yard east of the Fulda Gap.",
+      "x": -19493,
+      "z": -58443,
+      "elevationM": 249.3
+    },
+    {
+      "id": "ce_jena_c2",
+      "name": "Jena Underground Sector HQ",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 50.928,
+      "lon": 11.588,
+      "headingDeg": 280,
+      "radiusM": 360,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1550,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened command bunker directing central front air defenses.",
+      "x": 70033,
+      "z": -53211,
+      "elevationM": 150.5
+    },
+    {
+      "id": "ce_saale_bridge",
+      "name": "Saale Valley Highway Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 50.875,
+      "lon": 11.605,
+      "headingDeg": 95,
+      "radiusM": 280,
+      "samType": "SA-13",
+      "samRangeKm": 9,
+      "points": 1300,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key Autobahn crossing feeding armored columns toward Fulda.",
+      "x": 71238,
+      "z": -47311,
+      "elevationM": 157
+    },
+    {
+      "id": "ce_brocken_radar",
+      "name": "Harz Mountain EW Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 51.798,
+      "lon": 10.618,
+      "headingDeg": 260,
+      "radiusM": 300,
+      "samType": "SA-2",
+      "samRangeKm": 32,
+      "points": 1400,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "High-altitude summit radar site overlooking West German airspace.",
+      "x": 1276,
+      "z": -150059,
+      "elevationM": 1071
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import f15eJson from './aircraft/f15e.json';
+import gripenCJson from './aircraft/gripenC.json';
 import type { AircraftSpec } from './aircraft/types';
+import { CombatAudio } from './audio/combatAudio';
 import { EngineAudio } from './audio/engineSound';
 import { CombatAvionics } from './combat/avionics';
 import { CombatWorldSystem } from './combat/projectiles';
@@ -14,7 +16,9 @@ import {
   LOADOUT_PRESETS,
   loadPilotProfile,
   savePilotProfile,
+  THEATER_CATALOG,
   type MissionBriefing,
+  type TheaterId,
 } from './mission/missionManager';
 import { AtcSystem } from './nav/atc';
 import { AutopilotController } from './nav/autopilot';
@@ -53,10 +57,18 @@ import type {
   RunwayEndData,
 } from './world/types';
 
-const ACTIVE_THEATER = 'persian-gulf';
+function resolveActiveTheater(): TheaterId {
+  const param = new URLSearchParams(window.location.search).get('theater');
+  if (param && THEATER_CATALOG.some((t) => t.id === param)) {
+    return param as TheaterId;
+  }
+  return 'persian-gulf';
+}
+
+const ACTIVE_THEATER: TheaterId = resolveActiveTheater();
 const THEATER_BASE_URL = `./data/theaters/${ACTIVE_THEATER}`;
 
-const AIRCRAFT_LIST: AircraftSpec[] = [f15eJson as AircraftSpec];
+const AIRCRAFT_LIST: AircraftSpec[] = [f15eJson as AircraftSpec, gripenCJson as AircraftSpec];
 
 /** Phase 1 (~700 KB total): terrain DEM + real airports + taxiways + precomputed military targets */
 async function loadCoreData(): Promise<{
@@ -83,51 +95,34 @@ async function loadCoreData(): Promise<{
   return { meta, elevBuffer, airports: airportsJson.airports, airportGround, targets: targetsJson.targets };
 }
 
-/** Build ground & carrier-deck takeoff presets only (no mid-air spawns). */
+/** Build ground & carrier-deck takeoff presets only (no mid-air spawns) for any theater. */
 function buildPresets(_meta: RegionMetadata, airports: AirportData[], _ilsStations: IlsStation[]): StartPreset[] {
   const presets: StartPreset[] = [];
+  const coalition = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
+  const pool = coalition.length > 0 ? coalition : airports;
 
-  const findEnd = (icao: string, ident: string) => {
-    const ap = airports.find((a) => a.icao === icao);
-    if (!ap) return null;
-    for (const r of ap.runways) {
-      const end = r.ends.find((e) => e.ident === ident);
-      if (end) return { ap, r, end };
-    }
-    return null;
-  };
-
-  const preferredStarts: readonly [string, string, string][] = [
-    ['OEDR', '34R', 'OEDR Dhahran AB 34R • Vzlet'],
-    ['CV61', '33', 'USS Ranger (CV-61) • Paluba 33'],
-    ['OEDF', '34R', 'OEDF King Fahd 34R • Vzlet'],
-    ['OEJB', '35', 'OEJB Jubail AB 35 • Vzlet'],
-    ['OBBI', '30R', 'OBBI Bahrain 30R • Vzlet'],
-    ['OERM', '34', 'OERM Ras Mishab 34 • Vzlet'],
-    ['OEPA', '34', 'OEPA Hafar Al-Batin 34 • Vzlet'],
-  ];
-
-  for (const [icao, prefEnd, label] of preferredStarts) {
-    const found = prefEnd ? findEnd(icao, prefEnd) : null;
-    const ap = found?.ap ?? airports.find((a) => a.icao === icao);
-    const r = found?.r ?? ap?.runways[0];
-    const end = found?.end ?? r?.ends[0];
-    if (ap && r && end) {
-      const rad = end.headingDeg * DEG_TO_RAD;
-      const offsetM = ap.type === 'carrier' ? 28 : 48;
-      presets.push({
-        id: `${icao}_${end.ident}_thr`,
-        label,
-        x: end.x + Math.sin(rad) * offsetM,
-        y: r.elevationM + 2.1,
-        z: end.z - Math.cos(rad) * offsetM,
-        headingDeg: end.headingDeg,
-        speedKt: 0,
-        pitchDeg: 0.5,
-        airborne: false,
-        defaultIlsId: end.ils ? `${ap.icao}_${end.ident}` : undefined,
-      });
-    }
+  for (const ap of pool.slice(0, 10)) {
+    const r = ap.runways[0];
+    if (!r) continue;
+    const end = r.ends.find((e) => e.ils) ?? r.ends[0];
+    const rad = end.headingDeg * DEG_TO_RAD;
+    const offsetM = ap.type === 'carrier' ? 28 : 48;
+    const shortName = ap.name.replace(/ International Airport| Airport| Air Base/gi, '').slice(0, 22);
+    presets.push({
+      id: `${ap.icao}_${end.ident}_thr`,
+      label:
+        ap.type === 'carrier'
+          ? `${ap.icao} ${shortName} • Paluba ${end.ident}`
+          : `${ap.icao} ${shortName} ${end.ident} • Vzlet`,
+      x: end.x + Math.sin(rad) * offsetM,
+      y: r.elevationM + 2.1,
+      z: end.z - Math.cos(rad) * offsetM,
+      headingDeg: end.headingDeg,
+      speedKt: 0,
+      pitchDeg: 0.5,
+      airborne: false,
+      defaultIlsId: end.ils ? `${ap.icao}_${end.ident}` : undefined,
+    });
   }
 
   return presets;
@@ -492,6 +487,8 @@ async function bootstrap(): Promise<void> {
       loadout.counts[spec.id] = rem - 1;
       const lockedAirId = avionics.getLockedAirTargetId();
       const lockedAir = lockedAirId ? threats.getFighterById(lockedAirId) : null;
+      if (spec.burnTimeSec === 0) combatAudio.playBombRelease();
+      else combatAudio.playMissileLaunch();
       combatWorld.fireWeapon(
         spec,
         fdm.position,
@@ -505,11 +502,13 @@ async function bootstrap(): Promise<void> {
     onChaffDeploy: () => {
       if (paused || fdm.crashed || loadout.chaff <= 0) return;
       loadout.chaff--;
+      combatAudio.playCountermeasure();
       combatWorld.deployCountermeasure('chaff', fdm.position, fdm.velocity, fdm.orientation);
     },
     onFlareDeploy: () => {
       if (paused || fdm.crashed || loadout.flares <= 0) return;
       loadout.flares--;
+      combatAudio.playCountermeasure();
       combatWorld.deployCountermeasure('flare', fdm.position, fdm.velocity, fdm.orientation);
     },
     onEcmToggle: () => {
@@ -521,11 +520,14 @@ async function bootstrap(): Promise<void> {
     },
     isAutopilotEngaged: () => autopilot.state.engaged,
   });
+  const combatAudio = new CombatAudio();
   let loadout = createDefaultLoadout();
   let playerHealthPct = 100;
   const avionics = new CombatAvionics(targets);
   const combatWorld = new CombatWorldSystem(targets, avionics.destroyedIds, {
     onTargetDestroyed: (t) => {
+      combatAudio.playExplosion(true);
+      combatAudio.playKillChime();
       targetComplexes.markTargetDestroyed(t.id);
       navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
     },
@@ -538,14 +540,18 @@ async function bootstrap(): Promise<void> {
     onMissileEvaded: (name) => {
       combatWorld.postMessage(`${name} EVADED / DECOYED`, 2.2);
     },
-    onEnemyFighterDestroyed: () => {},
+    onEnemyFighterDestroyed: () => {
+      combatAudio.playExplosion(true);
+      combatAudio.playKillChime();
+    },
     onPlayerHit: (dmg, missileName, launcher) => {
+      combatAudio.playExplosion(true);
       playerHealthPct = Math.max(0, playerHealthPct - dmg);
       combatWorld.spawnExplosion(fdm.position.clone(), 1.4);
       if (playerHealthPct <= 0) {
         fdm.triggerCombatDestruction(
           `Sestřelen raketou ${missileName}`,
-          `Zásah z ${launcher} zničil letoun F-15E (skóre ${combatWorld.score} b.).`,
+          `Zásah z ${launcher} zničil letoun (skóre ${combatWorld.score} b.).`,
         );
       } else {
         fdm.damageThrustScale = Math.max(0.62, playerHealthPct / 100);
@@ -804,7 +810,20 @@ async function bootstrap(): Promise<void> {
 
   // === F-15 SE2 Mission Generator, Pilot Career & Briefing/Debriefing ===
   const pilotProfile = loadPilotProfile();
-  let activeMission: MissionBriefing = generateMission(targets, airports, 'OEDR', 'pilot', 'balanced');
+  const defaultBaseIcao =
+    airports.find((a) => a.icao === meta.defaultAirport)?.icao ??
+    airports.find((a) => a.faction === 'coalition' || a.type === 'carrier')?.icao ??
+    airports[0]?.icao ??
+    'OEDR';
+  let activeMission: MissionBriefing = generateMission(
+    targets,
+    airports,
+    defaultBaseIcao,
+    'pilot',
+    'balanced',
+    ACTIVE_THEATER,
+    currentSpec.id,
+  );
   let missionWasAirborne = false;
   let missionDebriefed = false;
   let sortieAirKills = 0;
@@ -813,6 +832,22 @@ async function bootstrap(): Promise<void> {
     activeMission = mission;
     pilotProfile.callsign = callsign;
     savePilotProfile(pilotProfile);
+
+    // Switch fighter aircraft if changed in Briefing (F-15E Strike Eagle vs JAS-39C Gripen)
+    const chosenAc = AIRCRAFT_LIST.find((a) => a.id === mission.aircraftId);
+    if (chosenAc && chosenAc.id !== currentSpec.id) {
+      currentSpec = chosenAc;
+      fdm.setAircraft(currentSpec);
+      autopilot.setAircraft(currentSpec);
+      atc.setAircraft(currentSpec.id);
+      instruments.setAircraft(currentSpec);
+      controls.setAircraftCapabilities(
+        currentSpec.flapDetentsDeg.length,
+        currentSpec.retractableGear,
+        Boolean(currentSpec.speedBrakes),
+        Boolean(currentSpec.speedBrakes?.hasArmedMode),
+      );
+    }
 
     // Reset combat world, targets, threats, health & selected loadout
     avionics.destroyedIds.clear();
@@ -826,7 +861,7 @@ async function bootstrap(): Promise<void> {
     const lp = LOADOUT_PRESETS.find((l) => l.id === mission.loadoutId) ?? LOADOUT_PRESETS[0];
     loadout = lp.build();
 
-    // Place F-15E on the chosen coalition airbase runway or USS Ranger carrier deck (NEVER mid-air!)
+    // Place aircraft on the chosen coalition airbase runway or carrier deck (NEVER mid-air!)
     const basePreset = presets.find((p) => p.id.startsWith(`${mission.homeBaseIcao}_`));
     if (basePreset) {
       applyPreset(basePreset);
@@ -854,7 +889,7 @@ async function bootstrap(): Promise<void> {
     avionics.setMode('AG');
     avionics.selectTargetById(mission.primary.id);
     navMap.setAirspaces(buildSamThreatRings(targets));
-    combatWorld.postMessage(`OPERACE ${mission.codename} • VZLET Z ${mission.homeBaseIcao}`, 4.0);
+    combatWorld.postMessage(`OPERACE ${mission.codename} • ${currentSpec.name.toUpperCase()} • ${mission.homeBaseIcao}`, 4.0);
     paused = false;
   };
 
@@ -879,10 +914,15 @@ async function bootstrap(): Promise<void> {
     missionUi.showDebrief(summary, pilotProfile);
   };
 
-  const missionUi = new MissionModalController(pilotProfile, activeMission, airports, {
-    onGenerateNew: (homeBaseIcao, difficulty, loadoutId) =>
-      generateMission(targets, airports, homeBaseIcao, difficulty, loadoutId),
+  const missionUi = new MissionModalController(pilotProfile, activeMission, airports, AIRCRAFT_LIST, {
+    onGenerateNew: (homeBaseIcao, difficulty, loadoutId, aircraftId) =>
+      generateMission(targets, airports, homeBaseIcao, difficulty, loadoutId, ACTIVE_THEATER, aircraftId),
     onStartMission: (mission, callsign) => startMission(mission, callsign),
+    onTheaterChange: (theaterId) => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('theater', theaterId);
+      window.location.href = url.toString();
+    },
     onEndMissionDebrief: () => {
       if (!missionWasAirborne && combatWorld.score === 0) {
         paused = true;
@@ -935,6 +975,8 @@ async function bootstrap(): Promise<void> {
   const lookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const lookQuat = new THREE.Quaternion();
 
+  const carrierAirports = airports.filter((a) => a.type === 'carrier');
+
   function frame(now: number): void {
     requestAnimationFrame(frame);
     const rawDt = Math.max(0.001, (now - lastTime) / 1000);
@@ -946,6 +988,9 @@ async function bootstrap(): Promise<void> {
     const groundAtAc = terrain.sampleRawHeight(fdm.position.x, fdm.position.z);
     const aglM = Math.max(0, fdm.position.y - groundAtAc);
     const wind = weather.sampleWind(fdm.position.x, fdm.position.y, fdm.position.z, aglM);
+    const onCarrierDeck =
+      carrierAirports.length > 0 &&
+      carrierAirports.some((c) => Math.hypot(c.x - fdm.position.x, c.z - fdm.position.z) < 220);
 
     const simDt = paused ? 0 : frameDt * simRate;
 
@@ -964,7 +1009,7 @@ async function bootstrap(): Promise<void> {
           controls.stickRoll = controls.state.roll;
           controls.stickPitch = controls.state.pitch;
         }
-        fdm.step(FIXED_DT, controls.state, terrain, wind);
+        fdm.step(FIXED_DT, controls.state, terrain, wind, onCarrierDeck);
         accumulator -= FIXED_DT;
         subSteps++;
       }
@@ -1079,6 +1124,7 @@ async function bootstrap(): Promise<void> {
       if (controls.isGunFiring() && loadout.gunRounds > 0 && !fdm.onGround) {
         if (combatWorld.tryFireGun(simDt, fdm.position, fdm.velocity, fdm.orientation)) {
           loadout.gunRounds = Math.max(0, loadout.gunRounds - 4);
+          combatAudio.playGunBurst();
         }
       }
       combatWorld.update(simDt, terrain, airTargetRecords, (id) => {
@@ -1133,6 +1179,9 @@ async function bootstrap(): Promise<void> {
       incomingRwr,
       playerHealthPct,
     );
+    if (!paused && !fdm.crashed) {
+      combatAudio.updateRwrTone(rawDt, combatSnapshot.highestRwr);
+    }
     hud.update(
       telemetry,
       controls.stickRoll,

@@ -1,0 +1,18 @@
+{
+  "theaterId": "ukraine-deep-strike",
+  "region": "Ukraine Defense — Deep Strike on Russian Refineries (530×490 km)",
+  "biome": "temperate",
+  "timeZone": "Europe/Kyiv",
+  "defaultAirport": "UKHH",
+  "originLat": 50.15,
+  "originLon": 38.4,
+  "halfSizeX": 265000,
+  "halfSizeZ": 245000,
+  "gridX": 531,
+  "gridZ": 491,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 1366
+}

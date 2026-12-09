@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "data:gulf": "node scripts/build-theater.mjs --theater persian-gulf"
+    "data:gulf": "node scripts/build-theater.mjs --theater persian-gulf",
+    "data:iran": "node scripts/build-theater.mjs --theater iran-strike",
+    "data:ukraine": "node scripts/build-theater.mjs --theater ukraine-deep-strike",
+    "data:ceurope": "node scripts/build-theater.mjs --theater central-europe"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

@@ -2,18 +2,27 @@ import {
   DIFFICULTIES,
   getRankForScore,
   LOADOUT_PRESETS,
+  THEATER_CATALOG,
   type DebriefSummary,
   type DifficultyId,
   type LoadoutPresetId,
   type MissionBriefing,
   type PilotProfile,
+  type TheaterId,
 } from '../mission/missionManager';
+import type { AircraftSpec } from '../aircraft/types';
 import type { AirportData } from '../world/types';
 
 export interface MissionUiCallbacks {
-  onGenerateNew: (homeBaseIcao: string, difficulty: DifficultyId, loadoutId: LoadoutPresetId) => MissionBriefing;
+  onGenerateNew: (
+    homeBaseIcao: string,
+    difficulty: DifficultyId,
+    loadoutId: LoadoutPresetId,
+    aircraftId: string,
+  ) => MissionBriefing;
   onStartMission: (mission: MissionBriefing, callsign: string) => void;
   onEndMissionDebrief: () => void;
+  onTheaterChange: (theaterId: TheaterId) => void;
 }
 
 export class MissionModalController {
@@ -21,6 +30,7 @@ export class MissionModalController {
   private readonly pillBtn: HTMLButtonElement;
   private readonly callbacks: MissionUiCallbacks;
   private readonly coalitionBases: AirportData[];
+  private readonly aircraftList: AircraftSpec[];
   private currentMission: MissionBriefing;
   private profile: PilotProfile;
 
@@ -28,12 +38,15 @@ export class MissionModalController {
     profile: PilotProfile,
     initialMission: MissionBriefing,
     airports: AirportData[],
+    aircraftList: AircraftSpec[],
     callbacks: MissionUiCallbacks,
   ) {
     this.profile = profile;
     this.currentMission = initialMission;
+    this.aircraftList = aircraftList;
     this.callbacks = callbacks;
-    this.coalitionBases = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
+    const coal = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
+    this.coalitionBases = coal.length > 0 ? coal : airports.slice(0, 6);
 
     this.overlay = document.createElement('div');
     this.overlay.className = 'mission-modal-overlay';
@@ -60,8 +73,20 @@ export class MissionModalController {
     this.currentMission = mission;
     this.profile = profile;
     const rank = getRankForScore(profile.careerScore);
+    const activeTheaterMeta = THEATER_CATALOG.find((t) => t.id === mission.theaterId) ?? THEATER_CATALOG[0];
+
+    const theaterOpts = THEATER_CATALOG.map(
+      (th) => `<option value="${th.id}" ${th.id === mission.theaterId ? 'selected' : ''}>${th.label}</option>`,
+    ).join('');
+
+    const aircraftOpts = this.aircraftList
+      .map(
+        (ac) => `<option value="${ac.id}" ${ac.id === mission.aircraftId ? 'selected' : ''}>${ac.name}</option>`,
+      )
+      .join('');
 
     const baseOpts = this.coalitionBases
+      .slice(0, 12)
       .map(
         (b) =>
           `<option value="${b.icao}" ${b.icao === mission.homeBaseIcao ? 'selected' : ''}>${b.icao} — ${b.name}${b.type === 'carrier' ? ' (CV)' : ''}</option>`,
@@ -87,7 +112,7 @@ export class MissionModalController {
       <div class="mission-card">
         <div class="mission-top">
           <div>
-            <div class="mission-kicker">OPERATION DESERT STORM • PERSIAN GULF</div>
+            <div class="mission-kicker">${activeTheaterMeta.label.toUpperCase()}</div>
             <h2 class="mission-title">OPERACE ${mission.codename}</h2>
           </div>
           <div class="pilot-badge">
@@ -115,16 +140,24 @@ export class MissionModalController {
         </div>
 
         <div class="mission-form">
+          <label class="full-span">
+            <span>Bojiště / Kampaň</span>
+            <select id="m-theater">${theaterOpts}</select>
+          </label>
           <label>
-            <span>Výchozí základna (start ze země / paluby)</span>
-            <select id="m-base">${baseOpts}</select>
+            <span>Stíhací letoun</span>
+            <select id="m-aircraft">${aircraftOpts}</select>
           </label>
           <label>
             <span>Obtížnost</span>
             <select id="m-diff">${diffOpts}</select>
           </label>
           <label class="full-span">
-            <span>Výzbroj F-15E Strike Eagle</span>
+            <span>Výchozí základna (start ze země / paluby letadlové lodi)</span>
+            <select id="m-base">${baseOpts}</select>
+          </label>
+          <label class="full-span">
+            <span>Výzbroj na závěsníky</span>
             <select id="m-loadout">${loadOpts}</select>
           </label>
         </div>
@@ -136,10 +169,16 @@ export class MissionModalController {
       </div>
     `;
 
+    const theaterSel = this.overlay.querySelector('#m-theater') as HTMLSelectElement;
+    const acSel = this.overlay.querySelector('#m-aircraft') as HTMLSelectElement;
     const baseSel = this.overlay.querySelector('#m-base') as HTMLSelectElement;
     const diffSel = this.overlay.querySelector('#m-diff') as HTMLSelectElement;
     const loadSel = this.overlay.querySelector('#m-loadout') as HTMLSelectElement;
     const callsignInput = this.overlay.querySelector('#pilot-callsign') as HTMLInputElement;
+
+    theaterSel.onchange = () => {
+      this.callbacks.onTheaterChange(theaterSel.value as TheaterId);
+    };
 
     const regenerate = () => {
       this.profile.callsign = callsignInput.value.trim() || 'STRIKE 1';
@@ -147,12 +186,16 @@ export class MissionModalController {
         baseSel.value,
         diffSel.value as DifficultyId,
         loadSel.value as LoadoutPresetId,
+        acSel.value,
       );
       this.showBriefing(next, this.profile);
     };
 
     baseSel.onchange = regenerate;
     diffSel.onchange = regenerate;
+    acSel.onchange = () => {
+      this.currentMission.aircraftId = acSel.value;
+    };
     loadSel.onchange = () => {
       this.currentMission.loadoutId = loadSel.value as LoadoutPresetId;
     };
@@ -161,6 +204,7 @@ export class MissionModalController {
       this.currentMission.homeBaseIcao = baseSel.value;
       this.currentMission.difficulty = diffSel.value as DifficultyId;
       this.currentMission.loadoutId = loadSel.value as LoadoutPresetId;
+      this.currentMission.aircraftId = acSel.value;
       this.hide();
       this.callbacks.onStartMission(this.currentMission, callsignInput.value.trim() || 'STRIKE 1');
     };
@@ -223,6 +267,7 @@ export class MissionModalController {
         summary.mission.homeBaseIcao,
         summary.mission.difficulty,
         summary.mission.loadoutId,
+        summary.mission.aircraftId,
       );
       this.showBriefing(next, this.profile);
     };

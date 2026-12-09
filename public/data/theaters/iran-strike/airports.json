@@ -1,0 +1,1083 @@
+{
+  "airports": [
+    {
+      "icao": "CVN72",
+      "name": "USS Abraham Lincoln (CVN-72) — CSG 3",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 25.55,
+      "lon": 56.95,
+      "x": 134080,
+      "z": 144716,
+      "elevationM": 22,
+      "runways": [
+        {
+          "id": "32/14",
+          "surface": "paved",
+          "lengthM": 332,
+          "widthM": 56,
+          "elevationM": 22,
+          "ends": [
+            {
+              "ident": "32",
+              "x": 134197.8,
+              "z": 144833.4,
+              "headingDeg": 315,
+              "papi": true,
+              "ils": {
+                "ident": "CVN72",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "14",
+              "x": 133963,
+              "z": 144598.6,
+              "headingDeg": 135,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMDB",
+      "name": "Dubai International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 25.24979,
+      "lon": 55.370992,
+      "x": -22745,
+      "z": 178135,
+      "elevationM": 8.7,
+      "runways": [
+        {
+          "id": "12L/30R",
+          "surface": "paved",
+          "lengthM": 3568,
+          "widthM": 60,
+          "elevationM": 8.7,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": -24787.8,
+              "z": 176483.7,
+              "headingDeg": 121.9,
+              "papi": true,
+              "ils": {
+                "ident": "IDBE",
+                "freqMhz": 110.9,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "30R",
+              "x": -21757.6,
+              "z": 178367,
+              "headingDeg": 301.9,
+              "papi": true,
+              "ils": {
+                "ident": "IDB",
+                "freqMhz": 110.1,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "12R/30L",
+          "surface": "paved",
+          "lengthM": 3567,
+          "widthM": 60,
+          "elevationM": 8.7,
+          "ends": [
+            {
+              "ident": "12R",
+              "x": -23401.9,
+              "z": 177796.3,
+              "headingDeg": 121.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30L",
+              "x": -20372.1,
+              "z": 179679.4,
+              "headingDeg": 301.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMDW",
+      "name": "Al Maktoum International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 24.896171,
+      "lon": 55.16235,
+      "x": -43467,
+      "z": 217500,
+      "elevationM": 45.3,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 4446,
+          "widthM": 60,
+          "elevationM": 45.3,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -45481,
+              "z": 216284.6,
+              "headingDeg": 121.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -41700.2,
+              "z": 218624.7,
+              "headingDeg": 301.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 1819,
+          "widthM": 30,
+          "elevationM": 45.3,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -44451.2,
+              "z": 220337.7,
+              "headingDeg": 121.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -42905.8,
+              "z": 221297.4,
+              "headingDeg": 301.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMRK",
+      "name": "Ras Al Khaimah International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 25.613501,
+      "lon": 55.938801,
+      "x": 33649,
+      "z": 137647,
+      "elevationM": 26.5,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 3771,
+          "widthM": 45,
+          "elevationM": 26.5,
+          "ends": [
+            {
+              "ident": "16",
+              "x": 33162.4,
+              "z": 135843.8,
+              "headingDeg": 164.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": 34146,
+              "z": 139483.9,
+              "headingDeg": 344.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OOKB",
+      "name": "Khasab Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 26.171,
+      "lon": 56.240601,
+      "x": 63624,
+      "z": 75586,
+      "elevationM": 30.5,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 2520,
+          "widthM": 23,
+          "elevationM": 30.5,
+          "ends": [
+            {
+              "ident": "01",
+              "x": 63325.5,
+              "z": 76810.8,
+              "headingDeg": 13.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": 63921.5,
+              "z": 74361.8,
+              "headingDeg": 193.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIKB",
+      "name": "Bandar Abbas International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 27.2183,
+      "lon": 56.3778,
+      "x": 77250,
+      "z": -40999,
+      "elevationM": 5.6,
+      "runways": [
+        {
+          "id": "03L/21R",
+          "surface": "paved",
+          "lengthM": 3483,
+          "widthM": 30,
+          "elevationM": 5.6,
+          "ends": [
+            {
+              "ident": "03L",
+              "x": 76336.3,
+              "z": -39518.6,
+              "headingDeg": 27.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "21R",
+              "x": 77955.3,
+              "z": -42602.2,
+              "headingDeg": 207.7,
+              "papi": true,
+              "ils": {
+                "ident": "BND",
+                "freqMhz": 109.9,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "03R/21L",
+          "surface": "paved",
+          "lengthM": 3672,
+          "widthM": 45,
+          "elevationM": 5.6,
+          "ends": [
+            {
+              "ident": "03R",
+              "x": 76515.2,
+              "z": -39318.2,
+              "headingDeg": 27.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "21L",
+              "x": 78223.5,
+              "z": -42568.9,
+              "headingDeg": 207.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIKQ",
+      "name": "Qeshm International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 26.754639,
+      "lon": 55.902353,
+      "x": 30029,
+      "z": 10616,
+      "elevationM": 9,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 4225,
+          "widthM": 45,
+          "elevationM": 9,
+          "ends": [
+            {
+              "ident": "05",
+              "x": 28425,
+              "z": 11989.2,
+              "headingDeg": 49.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": 31632.9,
+              "z": 9239.6,
+              "headingDeg": 229.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBL",
+      "name": "Bandar Lengeh International Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 26.532283,
+      "lon": 54.82484,
+      "x": -76988,
+      "z": 35368,
+      "elevationM": 18.9,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2497,
+          "widthM": 45,
+          "elevationM": 18.9,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -78223.4,
+              "z": 35577.9,
+              "headingDeg": 80.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -75760.4,
+              "z": 35166,
+              "headingDeg": 260.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBK",
+      "name": "Kish International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 26.525427,
+      "lon": 53.980462,
+      "x": -160851,
+      "z": 36131,
+      "elevationM": 29.4,
+      "runways": [
+        {
+          "id": "09R/27L",
+          "surface": "paved",
+          "lengthM": 3649,
+          "widthM": 45,
+          "elevationM": 29.4,
+          "ends": [
+            {
+              "ident": "09R",
+              "x": -162694.3,
+              "z": 35889.6,
+              "headingDeg": 94.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27L",
+              "x": -159059,
+              "z": 36201.3,
+              "headingDeg": 274.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "AE-0003",
+      "name": "Skydive Dubai Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 25.090037,
+      "lon": 55.132345,
+      "x": -46447,
+      "z": 195919,
+      "elevationM": 0.9,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 675,
+          "widthM": 22,
+          "elevationM": 0.9,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -46719.5,
+              "z": 196050.7,
+              "headingDeg": 63.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -46114.2,
+              "z": 195751.3,
+              "headingDeg": 243.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "AE-0088",
+      "name": "Nad Al Sheba Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 25.11475,
+      "lon": 55.29435,
+      "x": -30357,
+      "z": 193168,
+      "elevationM": 11.6,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 854,
+          "widthM": 33,
+          "elevationM": 11.6,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -30408.3,
+              "z": 192886.4,
+              "headingDeg": 169.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -30247.7,
+              "z": 193725.1,
+              "headingDeg": 349.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "AE-0283",
+      "name": "Skydive Dubai Desert Campus",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 24.888479,
+      "lon": 55.546286,
+      "x": -5335,
+      "z": 218357,
+      "elevationM": 139.1,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 1607,
+          "widthM": 22,
+          "elevationM": 139.1,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -5498.5,
+              "z": 217598.5,
+              "headingDeg": 167.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -5158.6,
+              "z": 219168.7,
+              "headingDeg": 347.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBA",
+      "name": "Abu Musa Island Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 25.8757,
+      "lon": 55.033001,
+      "x": -56314,
+      "z": 108459,
+      "elevationM": 5.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2960,
+          "widthM": 45,
+          "elevationM": 5.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -57783.7,
+              "z": 108626,
+              "headingDeg": 83.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -54844,
+              "z": 108280.9,
+              "headingDeg": 263.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBH",
+      "name": "Bastak Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 27.2127,
+      "lon": 54.3186,
+      "x": -127267,
+      "z": -40376,
+      "elevationM": 411.5,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 1374,
+          "widthM": 30,
+          "elevationM": 411.5,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -127932.5,
+              "z": -40186.6,
+              "headingDeg": 74,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -126611.7,
+              "z": -40564.9,
+              "headingDeg": 254,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBS",
+      "name": "Siri Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 25.908899,
+      "lon": 54.539398,
+      "x": -105338,
+      "z": 104763,
+      "elevationM": 8.2,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 2540,
+          "widthM": 53,
+          "elevationM": 8.2,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -106330.7,
+              "z": 103950.5,
+              "headingDeg": 128.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -104334.5,
+              "z": 105520.3,
+              "headingDeg": 308.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIBV",
+      "name": "Lavan Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 26.810742,
+      "lon": 53.354302,
+      "x": -223040,
+      "z": 4370,
+      "elevationM": 22.3,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2070,
+          "widthM": 45,
+          "elevationM": 22.3,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -223805.1,
+              "z": 4040.9,
+              "headingDeg": 111.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -221878.1,
+              "z": 4797.9,
+              "headingDeg": 291.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIKJ",
+      "name": "Jiroft Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 28.723519,
+      "lon": 57.675037,
+      "x": 206090,
+      "z": -208560,
+      "elevationM": 797.7,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2227,
+          "widthM": 30,
+          "elevationM": 797.7,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 204745.6,
+              "z": -209637.8,
+              "headingDeg": 128.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 206493.8,
+              "z": -208257.5,
+              "headingDeg": 308.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OIKP",
+      "name": "Havadarya Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 27.1583,
+      "lon": 56.172501,
+      "x": 56860,
+      "z": -34320,
+      "elevationM": 5.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2601,
+          "widthM": 35,
+          "elevationM": 5.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 55549.2,
+              "z": -34063.9,
+              "headingDeg": 78.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 58101.6,
+              "z": -34564.8,
+              "headingDeg": 258.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OISF",
+      "name": "Fasa Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 28.8918,
+      "lon": 53.723301,
+      "x": -186392,
+      "z": -227293,
+      "elevationM": 1298.8,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "paved",
+          "lengthM": 2008,
+          "widthM": 30,
+          "elevationM": 1298.8,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -187076.9,
+              "z": -228083.4,
+              "headingDeg": 136.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -185696.3,
+              "z": -226625.2,
+              "headingDeg": 316.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OISJ",
+      "name": "Jahrom Airport",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 28.586700439499996,
+      "lon": 53.5791015625,
+      "x": -200713,
+      "z": -193329,
+      "elevationM": 1022.1,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2436,
+          "widthM": 30,
+          "elevationM": 1022.1,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -201915,
+              "z": -193162.4,
+              "headingDeg": 82.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -199501.6,
+              "z": -193496.4,
+              "headingDeg": 262.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OISL",
+      "name": "Lar Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 27.6747,
+      "lon": 54.383301,
+      "x": -120841,
+      "z": -91806,
+      "elevationM": 802.2,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 3169,
+          "widthM": 45,
+          "elevationM": 802.2,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -122430.5,
+              "z": -91783.3,
+              "headingDeg": 89.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -119262,
+              "z": -91827.9,
+              "headingDeg": 269.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OISR",
+      "name": "Lamerd Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 27.3727,
+      "lon": 53.188801,
+      "x": -239477,
+      "z": -58187,
+      "elevationM": 410,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 3075,
+          "widthM": 45,
+          "elevationM": 410,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -240907.7,
+              "z": -58854.9,
+              "headingDeg": 113.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -238096.8,
+              "z": -57608.1,
+              "headingDeg": 293.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMDM",
+      "name": "Al Minhad Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 25.0268001556,
+      "lon": 55.3661994934,
+      "x": -23221,
+      "z": 202959,
+      "elevationM": 50.3,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 3894,
+          "widthM": 45,
+          "elevationM": 50.3,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -25167.4,
+              "z": 202991.9,
+              "headingDeg": 88.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -21274.2,
+              "z": 202914,
+              "headingDeg": 268.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMFJ",
+      "name": "Fujairah International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 25.108411,
+      "lon": 56.328061,
+      "x": 72310,
+      "z": 193874,
+      "elevationM": 27.9,
+      "runways": [
+        {
+          "id": "11R/29L",
+          "surface": "paved",
+          "lengthM": 3013,
+          "widthM": 45,
+          "elevationM": 27.9,
+          "ends": [
+            {
+              "ident": "11R",
+              "x": 70776.4,
+              "z": 193214.1,
+              "headingDeg": 112.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29L",
+              "x": 73553.1,
+              "z": 194384.2,
+              "headingDeg": 292.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMRS",
+      "name": "Al Saqr Field",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 25.752944,
+      "lon": 55.959234,
+      "x": 35679,
+      "z": 122124,
+      "elevationM": 0.6,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 812,
+          "widthM": 22,
+          "elevationM": 0.6,
+          "ends": [
+            {
+              "ident": "15",
+              "x": 35586.1,
+              "z": 121472.3,
+              "headingDeg": 153.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": 35953.6,
+              "z": 122195.9,
+              "headingDeg": 333.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "OMSJ",
+      "name": "Sharjah International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 25.3286,
+      "lon": 55.5172,
+      "x": -8224,
+      "z": 169362,
+      "elevationM": 30.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 3291,
+          "widthM": 60,
+          "elevationM": 30.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -9451.1,
+              "z": 168259.8,
+              "headingDeg": 123.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -6693.1,
+              "z": 170054.7,
+              "headingDeg": 303.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -79,10 +79,48 @@ export interface PilotProfile {
   medals: string[];
 }
 
+export type TheaterId = 'persian-gulf' | 'iran-strike' | 'ukraine-deep-strike' | 'central-europe';
+
+export interface TheaterOption {
+  id: TheaterId;
+  label: string;
+  era: string;
+  subtitle: string;
+}
+
+export const THEATER_CATALOG: TheaterOption[] = [
+  {
+    id: 'persian-gulf',
+    label: 'Perský záliv — Desert Storm (1991)',
+    era: '1991',
+    subtitle: 'Dhahran / USS Ranger CV-61 vs. Irák & Kuvajt',
+  },
+  {
+    id: 'iran-strike',
+    label: 'Perský záliv / Írán — US Strike (Současnost)',
+    era: 'Současnost',
+    subtitle: 'USS Abraham Lincoln CVN-72 & SAE vs. Hormuz / Bandar Abbás',
+  },
+  {
+    id: 'ukraine-deep-strike',
+    label: 'Obrana Ukrajiny — Ruské rafinérie v týlu (Současnost)',
+    era: 'Současnost',
+    subtitle: 'Charkov / Dnipro / Čuhujiv vs. ruské rafinérie & S-400',
+  },
+  {
+    id: 'central-europe',
+    label: 'Střední Evropa — Fulda Gap (Studená válka)',
+    era: 'Studená válka',
+    subtitle: 'Ramstein AB & Německo vs. PVO a tankové sklady',
+  },
+];
+
 export interface MissionBriefing {
   id: string;
+  theaterId: TheaterId;
   codename: string;
   difficulty: DifficultyId;
+  aircraftId: string;
   homeBaseIcao: string;
   loadoutId: LoadoutPresetId;
   primary: MilitaryTargetData;
@@ -180,13 +218,16 @@ export function generateMission(
   homeBaseIcao: string,
   difficulty: DifficultyId,
   loadoutId: LoadoutPresetId,
+  theaterId: TheaterId = 'persian-gulf',
+  aircraftId = 'f15e',
 ): MissionBriefing {
-  const base = airports.find((a) => a.icao === homeBaseIcao) ?? airports[0];
+  const coal = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
+  const base = airports.find((a) => a.icao === homeBaseIcao) ?? coal[0] ?? airports[0];
   const primaryPool = targets.filter(
     (t) =>
+      t.category === 'oil_refinery' ||
       t.category === 'command_bunker' ||
       t.category === 'scud_site' ||
-      t.category === 'oil_refinery' ||
       t.category === 'airbase_has' ||
       t.category === 'sam_site',
   );
@@ -206,8 +247,10 @@ export function generateMission(
 
   return {
     id: `m_${Date.now()}`,
+    theaterId,
     codename,
     difficulty,
+    aircraftId,
     homeBaseIcao: base.icao,
     loadoutId,
     primary,

@@ -1,0 +1,18 @@
+{
+  "theaterId": "iran-strike",
+  "region": "Strait of Hormuz — US Strike on Iran (500×490 km)",
+  "biome": "desert",
+  "timeZone": "Asia/Dubai",
+  "defaultAirport": "OMAM",
+  "originLat": 26.85,
+  "originLon": 55.6,
+  "halfSizeX": 250000,
+  "halfSizeZ": 245000,
+  "gridX": 501,
+  "gridZ": 491,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 3783
+}

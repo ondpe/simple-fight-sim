@@ -1,0 +1,18 @@
+{
+  "theaterId": "central-europe",
+  "region": "Central Europe — Fulda Gap (440×370 km)",
+  "biome": "temperate",
+  "timeZone": "Europe/Berlin",
+  "defaultAirport": "ETAR",
+  "originLat": 50.45,
+  "originLon": 10.6,
+  "halfSizeX": 220000,
+  "halfSizeZ": 185000,
+  "gridX": 441,
+  "gridZ": 371,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 1434
+}

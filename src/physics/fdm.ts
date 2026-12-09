@@ -218,12 +218,32 @@ export class FlightDynamicsModel {
   }
 
   /** Advance physics by one fixed step (recommended dt = 1/120 s) */
-  step(dt: number, inputs: ControlInputs, terrain: TerrainQuery, wind: WindSample = ZERO_WIND): void {
+  step(
+    dt: number,
+    inputs: ControlInputs,
+    terrain: TerrainQuery,
+    wind: WindSample = ZERO_WIND,
+    onCarrierDeck = false,
+  ): void {
     if (this.crashed) {
       this.rpm = Math.max(0, this.rpm - dt * 1400);
       return;
     }
     if (this.crashGraceSec > 0) this.crashGraceSec -= dt;
+
+    // Carrier Steam Catapult (AB takeoff) & Arresting Wire Trap (low-throttle landing)
+    if (onCarrierDeck && this.onGround) {
+      _forward.set(0, 0, -1).applyQuaternion(this.orientation);
+      const fwdSpd = this.velocity.dot(_forward);
+      if (!inputs.parkingBrake && inputs.throttle > 0.85 && fwdSpd < 78) {
+        // Steam catapult acceleration (+26 m/s^2 -> ~150 kt off bow in ~2.8s)
+        this.velocity.addScaledVector(_forward, 26 * dt);
+      } else if (inputs.throttle < 0.35 && fwdSpd > 4) {
+        // 3-wire arresting cable smooth deceleration (-28 m/s^2)
+        const decel = Math.min(fwdSpd, 28 * dt);
+        this.velocity.addScaledVector(_forward, -decel);
+      }
+    }
     const wasOnGround = this.onGround;
     const preStepVy = this.velocity.y;
     const spec = this.spec;

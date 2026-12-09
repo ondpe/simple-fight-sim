@@ -1,0 +1,275 @@
+{
+  "targets": [
+    {
+      "id": "ir_bandar_abbas_has",
+      "name": "Bandar Abbas IRIAF Airbase HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 27.218,
+      "lon": 56.378,
+      "headingDeg": 210,
+      "radiusM": 450,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 1800,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened fighter shelters and UAV hangars at Bandar Abbas 9th Tactical Air Base.",
+      "x": 77270,
+      "z": -40966,
+      "elevationM": 5.6
+    },
+    {
+      "id": "ir_bandar_abbas_refinery",
+      "name": "Bandar Abbas Oil Refinery",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 27.145,
+      "lon": 56.088,
+      "headingDeg": 45,
+      "radiusM": 500,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1650,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Major Iranian strategic refinery and fuel storage complex west of Bandar Abbas.",
+      "x": 48468,
+      "z": -32839,
+      "elevationM": 10.4
+    },
+    {
+      "id": "ir_hormuz_s300",
+      "name": "Hormuz Strait S-300 / Bavar-373 SAM",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 27.095,
+      "lon": 56.458,
+      "headingDeg": 180,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 46,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Long-range strategic SAM umbrella denying airspace over the Strait of Hormuz.",
+      "x": 85216,
+      "z": -27273,
+      "elevationM": 5.5
+    },
+    {
+      "id": "ir_qeshm_radar",
+      "name": "Qeshm Island Coastal Anti-Ship Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 26.752,
+      "lon": 55.862,
+      "headingDeg": 160,
+      "radiusM": 300,
+      "samType": "Hawk",
+      "samRangeKm": 28,
+      "points": 1300,
+      "missionKinds": [
+        "destroy",
+        "sead",
+        "recon"
+      ],
+      "description": "Coastal surveillance & anti-ship targeting radar overlooking shipping lanes.",
+      "x": 26022,
+      "z": 10909,
+      "elevationM": 3
+    },
+    {
+      "id": "ir_qeshm_missiles",
+      "name": "Qeshm Underground Missile Site",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 26.868,
+      "lon": 55.985,
+      "headingDeg": 195,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 24,
+      "points": 1700,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "IRGC mobile ballistic & anti-ship cruise missile launch revetments.",
+      "x": 38238,
+      "z": -2004,
+      "elevationM": 21.4
+    },
+    {
+      "id": "ir_abu_musa_radar",
+      "name": "Abu Musa Island Radar & Missile Post",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 25.875,
+      "lon": 55.028,
+      "headingDeg": 210,
+      "radiusM": 280,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1200,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Forward island radar picket and Silkworm/Noor coastal defense battery.",
+      "x": -56810,
+      "z": 108537,
+      "elevationM": 5.3
+    },
+    {
+      "id": "ir_bandar_lengeh_has",
+      "name": "Bandar Lengeh IRGC Drone Base",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 26.536,
+      "lon": 54.825,
+      "headingDeg": 260,
+      "radiusM": 380,
+      "samType": "SA-13",
+      "samRangeKm": 11,
+      "points": 1400,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Shahed UAV launch hangars and coastal aviation dispersal pad.",
+      "x": -76972,
+      "z": 34954,
+      "elevationM": 20.1
+    },
+    {
+      "id": "ir_jask_naval",
+      "name": "Jask IRGC Naval & Sub Support Base",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 25.635,
+      "lon": 57.755,
+      "headingDeg": 225,
+      "radiusM": 300,
+      "samType": "SA-N-4",
+      "samRangeKm": 14,
+      "points": 1550,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "IRGC missile corvettes and fast-attack craft staging in the Gulf of Oman.",
+      "x": 214032,
+      "z": 135254,
+      "elevationM": 0
+    },
+    {
+      "id": "ir_hormuz_flotilla",
+      "name": "Hormuz Fast-Attack Missile Flotilla",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 26.585,
+      "lon": 56.425,
+      "headingDeg": 240,
+      "radiusM": 260,
+      "samType": "SA-N-5",
+      "samRangeKm": 9,
+      "points": 1350,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Armed IRGC patrol vessels threatening commercial shipping in the Strait.",
+      "x": 81938,
+      "z": 29500,
+      "elevationM": 0
+    },
+    {
+      "id": "ir_minab_c2",
+      "name": "Minab IRGC Aerospace C2 Bunker",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 27.142,
+      "lon": 57.082,
+      "headingDeg": 110,
+      "radiusM": 380,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Reinforced regional air-defense command bunker inland east of Bandar Abbas.",
+      "x": 147190,
+      "z": -32505,
+      "elevationM": 55.5
+    },
+    {
+      "id": "ir_kish_sam",
+      "name": "Kish Island SAM & Radar Battery",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 26.528,
+      "lon": 53.972,
+      "headingDeg": 185,
+      "radiusM": 320,
+      "samType": "Hawk",
+      "samRangeKm": 28,
+      "points": 1300,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Western Gulf island SAM battery protecting Iranian coastal shipping.",
+      "x": -161691,
+      "z": 35845,
+      "elevationM": 29.5
+    },
+    {
+      "id": "ir_lar_scud",
+      "name": "Lar Valley Ballistic Missile Depot",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 27.665,
+      "lon": 54.382,
+      "headingDeg": 170,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 40,
+      "points": 1900,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Mountain-valley medium-range ballistic missile launch and storage complex.",
+      "x": -120970,
+      "z": -90726,
+      "elevationM": 800.1
+    },
+    {
+      "id": "ir_sirik_depot",
+      "name": "Sirik Coastal Ammo & UAV Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 26.518,
+      "lon": 57.115,
+      "headingDeg": 95,
+      "radiusM": 360,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1250,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Coastal logistics and drone munition staging depot on the Makran coast.",
+      "x": 150468,
+      "z": 36958,
+      "elevationM": 15.5
+    }
+  ]
+}

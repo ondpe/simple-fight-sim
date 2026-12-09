@@ -1,0 +1,257 @@
+{
+  "airports": [
+    {
+      "icao": "UKHH",
+      "name": "Kharkiv International Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.926943,
+      "lon": 36.290814,
+      "x": -150452,
+      "z": 24831,
+      "elevationM": 149.2,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2204,
+          "widthM": 50,
+          "elevationM": 149.2,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -151615.2,
+              "z": 25058.1,
+              "headingDeg": 90.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -149411.1,
+              "z": 25080.2,
+              "headingDeg": 270.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "UKDD",
+      "name": "Dnipro International Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 48.357201,
+      "lon": 35.100601,
+      "x": -235351,
+      "z": 199574,
+      "elevationM": 141,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2732,
+          "widthM": 44,
+          "elevationM": 141,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -236721,
+              "z": 199574.4,
+              "headingDeg": 90,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -233989,
+              "z": 199574.4,
+              "headingDeg": 270,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "UUOB",
+      "name": "Belgorod International Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 50.643799,
+      "lon": 36.590099,
+      "x": -129103,
+      "z": -54970,
+      "elevationM": 221.5,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2317,
+          "widthM": 42,
+          "elevationM": 221.5,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -130130.4,
+              "z": -55492.9,
+              "headingDeg": 117.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -128068.9,
+              "z": -54435.5,
+              "headingDeg": 297.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 2437,
+          "widthM": 67,
+          "elevationM": 221.5,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -130201.6,
+              "z": -55626.6,
+              "headingDeg": 117.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -128033.2,
+              "z": -54513.6,
+              "headingDeg": 297.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "UUOO",
+      "name": "Voronezh International Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 51.814324,
+      "lon": 39.230948,
+      "x": 59273,
+      "z": -185273,
+      "elevationM": 152.1,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 2336,
+          "widthM": 49,
+          "elevationM": 152.1,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 58277.9,
+              "z": -186004.6,
+              "headingDeg": 129.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 60075.4,
+              "z": -184512.8,
+              "headingDeg": 309.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "UUOK",
+      "name": "Kursk East Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 51.750599,
+      "lon": 36.295601,
+      "x": -150110,
+      "z": -178179,
+      "elevationM": 204.5,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 2559,
+          "widthM": 40,
+          "elevationM": 204.5,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -151180.1,
+              "z": -178880.2,
+              "headingDeg": 123.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -149040.3,
+              "z": -177477.6,
+              "headingDeg": 303.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "UK59",
+      "name": "Chuhuiv Air Base",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.8382,
+      "lon": 36.641201,
+      "x": -125458,
+      "z": 34710,
+      "elevationM": 138.1,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 2501,
+          "widthM": 47,
+          "elevationM": 138.1,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -125607.9,
+              "z": 33473.9,
+              "headingDeg": 173.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -125308.3,
+              "z": 35956.4,
+              "headingDeg": 353.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
