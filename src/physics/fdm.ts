@@ -249,11 +249,20 @@ export class FlightDynamicsModel {
     const spec = this.spec;
     const atm = sampleISA(this.position.y);
 
-    // Smooth actuator dynamics (flaps ~4s full travel, gear ~6s, speedbrakes ~0.85s)
+    // Automatic takeoff/landing & low-speed maneuvering flaps for fighters (manual flap notches for civil aircraft)
     const maxFlap = spec.flapDetentsDeg[spec.flapDetentsDeg.length - 1] || 1;
-    const targetFlapDeg = spec.flapDetentsDeg[Math.min(inputs.flapNotch, spec.flapDetentsDeg.length - 1)] ?? 0;
-    const targetFlapNorm = targetFlapDeg / maxFlap;
-    this.flapNormalized += Math.max(-dt * 0.35, Math.min(dt * 0.35, targetFlapNorm - this.flapNormalized));
+    let targetFlapNorm: number;
+    if (spec.fighter) {
+      const iasNowKt = tasToIas(this.velocity.length(), atm.density) * MPS_TO_KT;
+      // Full auto-flaps below 140 kt / on takeoff & approach, cleanly retracted by 215 kt
+      targetFlapNorm = this.onGround
+        ? 0.65
+        : Math.max(0, Math.min(1, (215 - iasNowKt) / 75));
+    } else {
+      const targetFlapDeg = spec.flapDetentsDeg[Math.min(inputs.flapNotch, spec.flapDetentsDeg.length - 1)] ?? 0;
+      targetFlapNorm = targetFlapDeg / maxFlap;
+    }
+    this.flapNormalized += Math.max(-dt * 0.65, Math.min(dt * 0.65, targetFlapNorm - this.flapNormalized));
 
     const targetGear = spec.retractableGear ? (inputs.gearDown ? 1 : 0) : 1;
     this.gearPosition += Math.max(-dt * 0.22, Math.min(dt * 0.22, targetGear - this.gearPosition));
@@ -323,13 +332,13 @@ export class FlightDynamicsModel {
         ? 1 / Math.sqrt(1 + Math.pow(qDynPre / 14500, 1.15))
         : 1.0;
 
-    // Optional Auto-Yaw coordination helper (gain-scheduled for FBW fighters to prevent high-speed Dutch roll)
-    let yawCmd = inputs.yaw * (isFighterFbw && !this.onGround ? Math.max(0.28, fbwGain * 0.85) : 1.0);
-    if (inputs.autoYaw && !this.onGround) {
+    // Coordinated Roll + Yaw in flight (always active for FBW fighters; mouse steers nosewheel on ground)
+    let yawCmd = inputs.yaw * (isFighterFbw && !this.onGround ? 0 : 1.0);
+    if ((inputs.autoYaw || isFighterFbw) && !this.onGround) {
       const fwdSpd = Math.max(15, -vAirBody.z);
       const beta = Math.atan2(vAirBody.x, fwdSpd);
-      const yawScale = isFighterFbw ? Math.min(0.6, fbwGain * 0.78) : 1.0;
-      const autoCoord = (inputs.roll * 0.14 - beta * 1.1 - this.angularVelocity.y * 0.3) * yawScale;
+      const yawScale = isFighterFbw ? Math.min(0.65, fbwGain * 0.85) : 1.0;
+      const autoCoord = (inputs.roll * 0.24 - beta * 1.35 - this.angularVelocity.y * 0.35) * yawScale;
       yawCmd = Math.max(-1, Math.min(1, yawCmd + autoCoord));
     }
 
@@ -337,9 +346,11 @@ export class FlightDynamicsModel {
     _vTorque.set(0, 0, 0);
 
     // 1. Aerodynamic surfaces (driven by air-relative velocity including wind & gusts)
-    const rollCmd = inputs.roll * (isFighterFbw && !this.onGround ? Math.max(0.55, Math.min(1.0, fbwGain * 1.18)) : 1.0);
-    const wingClDelta = this.flapNormalized * spec.flapClMax + (sb ? this.speedBrakePos * sb.liftDumpCl : 0);
-    const wingCdDelta = this.flapNormalized * spec.flapCdMax + (sb ? this.speedBrakePos * sb.dragCd : 0);
+    const rollCmd = inputs.roll * (isFighterFbw && !this.onGround ? Math.max(0.65, Math.min(1.05, fbwGain * 1.25)) : 1.0);
+    // Arcade-forgiving extra lift from automatic low-speed fighter flaps
+    const autoFlapBoost = isFighterFbw ? 1.28 : 1.0;
+    const wingClDelta = this.flapNormalized * spec.flapClMax * autoFlapBoost + (sb ? this.speedBrakePos * sb.liftDumpCl : 0);
+    const wingCdDelta = this.flapNormalized * spec.flapCdMax * (isFighterFbw ? 0.55 : 1.0) + (sb ? this.speedBrakePos * sb.dragCd : 0);
     this.accumulateSurface(
       spec.surfaces.leftWing,
       vAirBody,
@@ -366,17 +377,25 @@ export class FlightDynamicsModel {
       _vTorque.x += this.speedBrakePos * sb.pitchMoment * (qDyn / 900);
     }
 
-    // Horizontal tail (elevator + trim, FBW gain-scheduled with smooth G-limiter around ~8.5G)
+    // Horizontal tail (elevator + trim):
+    // - Crisp, responsive positive-G pull-up (up to ~8.5G combat break turn)
+    // - Strict negative-G FBW limiter on push-over (caps comfortably around -1.6G so you never snap wings pushing down!)
     const rawPitch = inputs.pitch + inputs.trim * 0.45;
-    let pitchScale = isFighterFbw && !this.onGround ? Math.max(0.62, Math.min(1.15, fbwGain * 1.28)) : 1.0;
+    let pitchScale = isFighterFbw && !this.onGround ? Math.max(0.88, Math.min(1.45, fbwGain * 1.55)) : 1.0;
     if (isFighterFbw && !this.onGround) {
-      if (rawPitch > 0 && this.smoothGLoad > 7.6) {
-        pitchScale *= Math.max(0.15, 1 - (this.smoothGLoad - 7.6) * 0.35);
-      } else if (rawPitch < 0 && this.smoothGLoad < -2.4) {
-        pitchScale *= Math.max(0.15, 1 - (-2.4 - this.smoothGLoad) * 0.45);
+      if (rawPitch > 0) {
+        if (this.smoothGLoad > 7.8) {
+          pitchScale *= Math.max(0.12, 1 - (this.smoothGLoad - 7.8) * 0.42);
+        }
+      } else if (rawPitch < 0) {
+        // Gentle, strongly limited push-over: tapers hard past -0.8G so negative G stays safely around -1.5G..-2.0G
+        pitchScale *= 0.42;
+        if (this.smoothGLoad < -0.6) {
+          pitchScale *= Math.max(0.04, 1 - (-0.6 - this.smoothGLoad) * 0.72);
+        }
       }
     }
-    const elevCmd = Math.max(-1.35, Math.min(1.35, rawPitch * pitchScale));
+    const elevCmd = Math.max(-1.6, Math.min(1.6, rawPitch * pitchScale));
     this.accumulateSurface(spec.surfaces.hTail, vAirBody, atm.density, -elevCmd, 0, 0, 0);
 
     // Vertical tail (rudder — naturally takes over directional authority as airspeed rises!)
@@ -499,14 +518,13 @@ export class FlightDynamicsModel {
           const vUp = vWheelWorld.y;
           const normalForce = Math.max(0, wheel.springK * clampedPen - wheel.damperC * vUp);
 
-          // Speed-sensitive gentle nosewheel steering: full deflection at taxi speed, smoothly tapers
-          // down as speed builds so aerodynamic rudder takes over cleanly during takeoff roll!
+          // Arcade-friendly speed-sensitive nosewheel steering driven smoothly by mouse X / roll
           let steerRad = 0;
           if (wheel.name === 'nose' && wheel.maxSteerDeg) {
             const groundSpd = Math.hypot(vWheelBody.x, vWheelBody.z);
-            const speedFade = Math.max(0.11, 1 / (1 + (groundSpd / 12.5) ** 2));
+            const speedFade = Math.max(0.14, 1 / (1 + (groundSpd / 18) ** 2));
             const absY = Math.abs(inputs.yaw);
-            const gentleYaw = Math.sign(inputs.yaw) * (0.42 * absY + 0.58 * absY * absY);
+            const gentleYaw = Math.sign(inputs.yaw) * (0.55 * absY + 0.45 * absY * absY);
             steerRad = gentleYaw * wheel.maxSteerDeg * speedFade * DEG_TO_RAD;
           }
           const cosS = Math.cos(steerRad);

@@ -45,7 +45,7 @@ export class AutopilotPanel {
     this.el.className = 'ap-panel hidden';
     this.el.innerHTML = `
       <div class="ap-row">
-        <button id="ap-master" class="bar-btn ap-btn" title="Autopilot [Z]">AP</button>
+        <button id="ap-master" class="bar-btn ap-btn" title="Autopilot [A]">AP</button>
 
         <div class="ap-group">
           <button id="ap-hdg-mode" class="bar-btn ap-btn" title="Heading Select">HDG</button>

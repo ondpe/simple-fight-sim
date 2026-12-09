@@ -40,7 +40,7 @@ export class F15MfdConsole {
     const rngMinus = document.createElement('button');
     rngMinus.className = 'mfd-btn';
     rngMinus.textContent = '−';
-    rngMinus.title = 'Decrease radar range ([)';
+    rngMinus.title = 'Decrease radar range (Z)';
     rngMinus.onclick = () => callbacks.onRadarRangeCycle(-1);
 
     this.rangeLabel = document.createElement('span');
@@ -50,7 +50,7 @@ export class F15MfdConsole {
     const rngPlus = document.createElement('button');
     rngPlus.className = 'mfd-btn';
     rngPlus.textContent = '+';
-    rngPlus.title = 'Increase radar range (])';
+    rngPlus.title = 'Increase radar range (X)';
     rngPlus.onclick = () => callbacks.onRadarRangeCycle(1);
 
     this.modeBtn = document.createElement('button');

@@ -192,8 +192,8 @@ export class FlightControls {
         }
       }
       if (!this.pointerLocked) return;
-      const sensX = 0.0024;
-      const sensY = 0.0024;
+      const sensX = 0.0027;
+      const sensY = 0.0031;
       this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + e.movementX * sensX));
       this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + e.movementY * sensY));
     });
@@ -254,7 +254,7 @@ export class FlightControls {
         return;
       }
 
-      // 1-9: Throttle (1 = 0% idle, 9 = 100% full throttle)
+      // 1-9: Throttle (1 = 0% idle, 9 = 100% full throttle / Afterburner)
       const digitMatch = /^(?:Digit|Numpad)([1-9])$/.exec(code);
       if (digitMatch) {
         const n = Number(digitMatch[1]);
@@ -262,11 +262,19 @@ export class FlightControls {
         return;
       }
 
-      // F: extend flaps +1 notch (Shift+F is Fullscreen), R: retract flaps -1 notch
+      // F-15 SE2 combat & systems bindings
       if (code === 'KeyF' && !e.shiftKey) {
-        this.state.flapNotch = Math.min(this.maxFlapNotch, this.state.flapNotch + 1);
-      } else if (code === 'KeyR') {
-        this.state.flapNotch = Math.max(0, this.state.flapNotch - 1);
+        this.callbacks.onFlareDeploy?.();
+      } else if (code === 'KeyC') {
+        this.callbacks.onChaffDeploy?.();
+      } else if (code === 'KeyE') {
+        this.callbacks.onEcmToggle?.();
+      } else if (code === 'KeyA') {
+        this.callbacks.onApToggle?.();
+      } else if (code === 'KeyZ' || code === 'BracketLeft') {
+        this.callbacks.onRadarRangeCycle?.(-1);
+      } else if (code === 'KeyX' || code === 'BracketRight') {
+        this.callbacks.onRadarRangeCycle?.(1);
       } else if (code === 'KeyG' && this.retractableGear) {
         if (this.state.gearDown && this.callbacks.isOnGround?.()) {
           this.callbacks.onGearToggle?.(true, true);
@@ -278,34 +286,20 @@ export class FlightControls {
         this.cycleSpeedBrakes(e.shiftKey);
       } else if (code === 'Space') {
         this.state.parkingBrake = !this.state.parkingBrake;
-      } else if (code === 'KeyC') {
+      } else if (code === 'KeyR') {
         // Quick center virtual stick
         this.stickPitch = 0;
         this.stickRoll = 0;
-      } else if (code === 'KeyZ') {
-        this.callbacks.onApToggle?.();
       } else if (code === 'KeyH') {
         this.callbacks.onHudToggle?.();
       } else if (code === 'KeyV') {
         this.callbacks.onCombatModeCycle?.();
       } else if (code === 'KeyT') {
         this.callbacks.onTargetCycle?.(e.shiftKey ? -1 : 1);
-      } else if (code === 'BracketLeft') {
-        this.callbacks.onRadarRangeCycle?.(-1);
-      } else if (code === 'BracketRight') {
-        this.callbacks.onRadarRangeCycle?.(1);
       } else if (code === 'KeyU') {
         this.callbacks.onWeaponCycle?.();
       } else if (code === 'Enter') {
         this.callbacks.onWeaponFire?.();
-      } else if (code === 'KeyX') {
-        this.callbacks.onChaffDeploy?.();
-      } else if (code === 'KeyQ') {
-        this.callbacks.onFlareDeploy?.();
-      } else if (code === 'KeyE') {
-        this.callbacks.onEcmToggle?.();
-      } else if (code === 'KeyY') {
-        this.callbacks.onAtcConfirm?.();
       } else if (code === 'KeyP') {
         this.callbacks.onPauseToggle();
       } else if (code === 'Backspace') {
@@ -350,7 +344,7 @@ export class FlightControls {
     const rollKey = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
 
     if (pitchKey !== 0) {
-      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 1.9));
+      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 2.3));
     } else if (this.gyroActive) {
       this.stickPitch = this.gyroPitch;
     } else if (!this.pointerLocked) {
@@ -360,7 +354,7 @@ export class FlightControls {
     }
 
     if (rollKey !== 0) {
-      this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + rollKey * dt * 2.1));
+      this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + rollKey * dt * 2.4));
     } else if (this.gyroActive) {
       this.stickRoll = this.gyroRoll;
     } else if (!this.pointerLocked) {
@@ -368,23 +362,20 @@ export class FlightControls {
       if (Math.abs(this.stickRoll) < 0.005) this.stickRoll = 0;
     }
 
-    // Apply subtle center deadzone + smooth cubic-blended curve for precise landing flares
+    // Apply subtle center deadzone + responsive curve
     const shapeAxis = (v: number): number => {
-      const dead = this.gyroActive ? 0.075 : 0.03;
+      const dead = this.gyroActive ? 0.075 : 0.025;
       const abs = Math.abs(v);
       if (abs <= dead) return 0;
       const norm = (abs - dead) / (1 - dead);
-      return Math.sign(v) * (0.62 * norm + 0.38 * norm * norm);
+      return Math.sign(v) * (0.72 * norm + 0.28 * norm * norm);
     };
 
     this.state.pitch = shapeAxis(this.stickPitch);
     this.state.roll = shapeAxis(this.stickRoll);
 
-    // Rudder: A/D on desktop; on mobile ground roll tilt steers nosewheel + rudder naturally!
-    let targetYaw = (this.keys.has('KeyD') ? 1 : 0) - (this.keys.has('KeyA') ? 1 : 0);
-    if (targetYaw === 0 && this.gyroActive && onGround) {
-      targetYaw = this.state.roll;
-    }
+    // No manual yaw: on the ground, mouse X / roll steers the nosewheel smoothly; in the air, FBW coordinates roll + yaw!
+    const targetYaw = onGround ? this.state.roll : 0;
     this.state.yaw += (targetYaw - this.state.yaw) * Math.min(1, dt * 10);
 
     // Elevator trim: S/W or mobile trim buttons

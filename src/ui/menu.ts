@@ -107,7 +107,7 @@ export function buildTopBar(
     </div>
     <div class="bar-group">
       <button id="btn-nav" class="bar-btn icon-btn" title="Tactical Map [N]">${ICO_MAP}</button>
-      <button id="btn-ap" class="bar-btn ap-top-btn" title="Autopilot [Z]">AP</button>
+      <button id="btn-ap" class="bar-btn ap-top-btn" title="Autopilot [A]">AP</button>
       <button id="btn-simrate" class="bar-btn ap-top-btn simrate-btn" title="Sim Rate [Tab]">1×</button>
       <button id="btn-weather" class="bar-btn wx-btn" title="Weather & Time">${ICO_WX}<span id="btn-weather-txt">${initialWeather.level} · ${formatTime(initialWeather.timeHours)}</span></button>
       <button id="btn-mobile" class="bar-btn icon-btn" title="Mobile / Gyro">${ICO_MOBILE}</button>
@@ -150,28 +150,27 @@ export function buildTopBar(
         <div><b>U</b></div><div>Cycle Active Weapon</div>
         <div><b>Enter / LMB</b></div><div>Fire Missile / Release Bomb</div>
         <div><b>K (hold)</b></div><div>20mm M61 Vulcan Cannon</div>
-        <div><b>X / Q / E</b></div><div>Chaff / Flares / ECM Jammer</div>
-        <div><b>[ / ]</b></div><div>HSD Radar Range (20–160 NM)</div>
+        <div><b>F / C / E</b></div><div>Flares / Chaff / ECM Jammer</div>
+        <div><b>Z / X</b></div><div>HSD Radar Range (20–160 NM)</div>
       </div>
       <div class="help-section-title">Flight &amp; Aircraft Systems</div>
       <div class="help-grid">
-        <div><b>M / RMB</b></div><div>Mouse Stick / Free Look</div>
-        <div><b>↑ ↓ ← → / C</b></div><div>Pitch &amp; Roll / Center Stick</div>
+        <div><b>M / RMB</b></div><div>Mouse Stick (NWS on ground) / Free Look</div>
+        <div><b>↑ ↓ ← → / R</b></div><div>Pitch &amp; Roll / Center Stick</div>
         <div><b>1 – 8 / 9</b></div><div>Throttle (Idle–MIL / Afterburner)</div>
         <div><b>0</b></div><div>Engine On / Off</div>
         <div><b>G</b></div><div>Retract / Extend Landing Gear</div>
-        <div><b>F / R</b></div><div>Flaps Extend / Retract</div>
         <div><b>B</b></div><div>Speed Brakes (RET → ARM → EXT)</div>
         <div><b>W / S / Wheel</b></div><div>Pitch Trim</div>
-        <div><b>A / D</b></div><div>Rudder &amp; Nosewheel Steering</div>
         <div><b>, / . / Space</b></div><div>Wheel Brakes / Parking Brake</div>
       </div>
       <div class="help-section-title">Navigation &amp; Sim</div>
       <div class="help-grid">
+        <div><b>A</b></div><div>Autopilot Toggle</div>
         <div><b>N / H</b></div><div>Tactical Map / HUD Toggle</div>
         <div><b>Shift+F</b></div><div>Toggle Fullscreen</div>
-        <div><b>Z / Tab</b></div><div>Autopilot / Sim Rate (1×–4×)</div>
-        <div><b>P / Backspace</b></div><div>Pause / Reset Position</div>
+        <div><b>Tab</b></div><div>Sim Rate (1×–4×)</div>
+        <div><b>P / Backspace</b></div><div>Pause / Restart Mission</div>
         <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close Modal</div>
       </div>
     </div>

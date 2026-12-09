@@ -489,15 +489,8 @@ export class FlightHud {
       this.gearHudText.setAttribute('visibility', 'visible');
     }
 
-    // Flaps HUD indicator: visible ONLY when flaps are extended
-    const flapDeg = Math.round(t.flapDeg);
-    if (flapDeg >= 1) {
-      this.flapsHudText.textContent = `FLAPS ${flapDeg}°`;
-      this.flapsHudText.setAttribute('fill', t.iasKt > 235 ? '#ff5c5c' : '#38bdf8');
-      this.flapsHudText.setAttribute('visibility', 'visible');
-    } else {
-      this.flapsHudText.setAttribute('visibility', 'hidden');
-    }
+    // Fighter flaps are automatic at low airspeed — keep HUD uncluttered
+    this.flapsHudText.setAttribute('visibility', 'hidden');
 
     // G-LOC blackout / redout vignette
     if (Math.abs(t.gEffect) > 0.02) {
