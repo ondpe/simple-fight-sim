@@ -8,6 +8,14 @@ import { ThreatManager } from './combat/threats';
 import { createDefaultLoadout, cycleLoadoutWeapon, getActiveWeaponSpec } from './combat/weapons';
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
+import {
+  evaluateSortie,
+  generateMission,
+  LOADOUT_PRESETS,
+  loadPilotProfile,
+  savePilotProfile,
+  type MissionBriefing,
+} from './mission/missionManager';
 import { AtcSystem } from './nav/atc';
 import { AutopilotController } from './nav/autopilot';
 import { FlightPlanManager } from './nav/flightPlan';
@@ -21,6 +29,7 @@ import { FlightHud } from './ui/hud';
 import { InstrumentPanel } from './ui/instruments';
 import { buildTopBar, type StartPreset } from './ui/menu';
 import { F15MfdConsole } from './ui/mfdPanel';
+import { MissionModalController } from './ui/missionUi';
 import { NavMapPanel } from './ui/navMap';
 import { buildAirportsWorld } from './world/airportMesh';
 import { DynamicCzechBuildingsStreamer } from './world/dynamicBuildings';
@@ -758,7 +767,7 @@ async function bootstrap(): Promise<void> {
       <div id="crash-stats" class="crash-stats"></div>
       <div class="crash-actions">
         <button id="btn-crash-reset" class="bar-btn mob-go-btn">↻ Znovu na start</button>
-        <button id="btn-crash-map" class="bar-btn">Mapa ČR</button>
+        <button id="btn-crash-map" class="bar-btn">Taktická mapa</button>
       </div>
     </div>
   `;
@@ -793,7 +802,107 @@ async function bootstrap(): Promise<void> {
     }
   });
 
+  // === F-15 SE2 Mission Generator, Pilot Career & Briefing/Debriefing ===
+  const pilotProfile = loadPilotProfile();
+  let activeMission: MissionBriefing = generateMission(targets, airports, 'OEDR', 'pilot', 'balanced');
+  let missionWasAirborne = false;
+  let missionDebriefed = false;
+  let sortieAirKills = 0;
+
+  const startMission = (mission: MissionBriefing, callsign: string) => {
+    activeMission = mission;
+    pilotProfile.callsign = callsign;
+    savePilotProfile(pilotProfile);
+
+    // Reset combat world, targets, threats, health & selected loadout
+    avionics.destroyedIds.clear();
+    targetComplexes.resetTargets();
+    combatWorld.reset();
+    threats.reset();
+    playerHealthPct = 100;
+    sortieAirKills = 0;
+    missionWasAirborne = false;
+    missionDebriefed = false;
+    const lp = LOADOUT_PRESETS.find((l) => l.id === mission.loadoutId) ?? LOADOUT_PRESETS[0];
+    loadout = lp.build();
+
+    // Place F-15E on the chosen coalition airbase runway or USS Ranger carrier deck (NEVER mid-air!)
+    const basePreset = presets.find((p) => p.id.startsWith(`${mission.homeBaseIcao}_`));
+    if (basePreset) {
+      applyPreset(basePreset);
+    } else {
+      const baseAp = airports.find((a) => a.icao === mission.homeBaseIcao) ?? airports[0];
+      const baseRwy = baseAp.runways[0];
+      const baseEnd = baseRwy.ends[0];
+      placeOnRunwayThreshold(baseAp, baseRwy, baseEnd);
+    }
+
+    // Build mission flight plan: Primary Target -> Secondary Target -> Home Base RTB
+    flightPlan.clear();
+    flightPlan.setOrigin(mission.homeBaseIcao, fdm.position.x, fdm.position.z);
+    flightPlan.addWaypoint(mission.primary.x, mission.primary.z, `PRI: ${mission.primary.name.slice(0, 14)}`);
+    flightPlan.addWaypoint(mission.secondary.x, mission.secondary.z, `SEC: ${mission.secondary.name.slice(0, 14)}`);
+    const homeAp = airports.find((a) => a.icao === mission.homeBaseIcao);
+    if (homeAp && homeAp.runways[0]) {
+      const rwy = homeAp.runways[0];
+      const end = rwy.ends.find((e) => e.ils) ?? rwy.ends[0];
+      setDestinationFromThreshold(homeAp, rwy, end);
+    }
+    syncFlightPlanUi();
+
+    // Lock Primary Target on HUD & TGP and switch to A/G mode
+    avionics.setMode('AG');
+    avionics.selectTargetById(mission.primary.id);
+    navMap.setAirspaces(buildSamThreatRings(targets));
+    combatWorld.postMessage(`OPERACE ${mission.codename} • VZLET Z ${mission.homeBaseIcao}`, 4.0);
+    paused = false;
+  };
+
+  const finishSortieDebrief = (safeRtb: boolean) => {
+    if (missionDebriefed) {
+      missionUi.showBriefing(activeMission, pilotProfile);
+      return;
+    }
+    missionDebriefed = true;
+    paused = true;
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    const summary = evaluateSortie(
+      pilotProfile,
+      activeMission,
+      avionics.destroyedIds,
+      combatWorld.score,
+      combatWorld.targetsDestroyedCount,
+      sortieAirKills,
+      safeRtb,
+      fdm.crashed,
+    );
+    missionUi.showDebrief(summary, pilotProfile);
+  };
+
+  const missionUi = new MissionModalController(pilotProfile, activeMission, airports, {
+    onGenerateNew: (homeBaseIcao, difficulty, loadoutId) =>
+      generateMission(targets, airports, homeBaseIcao, difficulty, loadoutId),
+    onStartMission: (mission, callsign) => startMission(mission, callsign),
+    onEndMissionDebrief: () => {
+      if (!missionWasAirborne && combatWorld.score === 0) {
+        paused = true;
+        missionUi.showBriefing(activeMission, pilotProfile);
+        return;
+      }
+      const nearFriendly =
+        fdm.onGround &&
+        airports.some(
+          (a) =>
+            (a.faction === 'coalition' || a.type === 'carrier') &&
+            Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
+        );
+      finishSortieDebrief(nearFriendly);
+    },
+  });
+
   applyPreset(currentPreset);
+  paused = true;
+  missionUi.showBriefing(activeMission, pilotProfile);
 
   // PHASE 2: Lightweight theater overview for 2D tactical chart + enemy SAM threat rings
   // (3D terrain z=12, roads, landcover & 3D OSM buildings z=14 are 100% live-streamed on the fly)
@@ -973,7 +1082,9 @@ async function bootstrap(): Promise<void> {
         }
       }
       combatWorld.update(simDt, terrain, airTargetRecords, (id) => {
-        threats.destroyFighter(id);
+        if (threats.destroyFighter(id)) {
+          sortieAirKills++;
+        }
       });
       threats.update(
         simDt,
@@ -985,6 +1096,26 @@ async function bootstrap(): Promise<void> {
         combatWorld.getActiveCountermeasures('flare'),
         terrain,
       );
+
+      if (!fdm.onGround && telemetry.aglFt > 120) {
+        missionWasAirborne = true;
+      }
+      if (
+        missionWasAirborne &&
+        !missionDebriefed &&
+        fdm.onGround &&
+        telemetry.gsKt < 16 &&
+        (avionics.destroyedIds.has(activeMission.primary.id) || avionics.destroyedIds.has(activeMission.secondary.id))
+      ) {
+        const atFriendly = airports.some(
+          (a) =>
+            (a.faction === 'coalition' || a.type === 'carrier') &&
+            Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
+        );
+        if (atFriendly) {
+          finishSortieDebrief(true);
+        }
+      }
     }
 
     camera.updateMatrixWorld();

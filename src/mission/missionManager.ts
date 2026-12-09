@@ -1,0 +1,278 @@
+import { M_TO_NM } from '../physics/atmosphere';
+import type { AirportData, MilitaryTargetData } from '../world/types';
+import { createDefaultLoadout, type LoadoutState } from '../combat/weapons';
+
+export type DifficultyId = 'rookie' | 'pilot' | 'veteran' | 'ace';
+
+export interface DifficultyConfig {
+  id: DifficultyId;
+  label: string;
+  scoreMult: number;
+  description: string;
+}
+
+export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
+  rookie: { id: 'rookie', label: 'Rookie (0.75×)', scoreMult: 0.75, description: 'Volnější PVO, ideální pro nácvik' },
+  pilot: { id: 'pilot', label: 'Pilot (1.0×)', scoreMult: 1.0, description: 'Vyvážená kampaň F-15 SE2' },
+  veteran: { id: 'veteran', label: 'Veteran (1.5×)', scoreMult: 1.5, description: 'Aktivní SAM a stíhači' },
+  ace: { id: 'ace', label: 'Ace (2.0×)', scoreMult: 2.0, description: 'Plná bojová intenzita Desert Storm' },
+};
+
+export type LoadoutPresetId = 'balanced' | 'sead' | 'precision' | 'cap';
+
+export interface LoadoutPreset {
+  id: LoadoutPresetId;
+  label: string;
+  summary: string;
+  build: () => LoadoutState;
+}
+
+export const LOADOUT_PRESETS: LoadoutPreset[] = [
+  {
+    id: 'balanced',
+    label: 'Balanced Strike',
+    summary: '6× Mk-82, 4× GBU-12, 4× AGM-65D, 2× HARM, 4× AIM-120, 4× AIM-9M',
+    build: () => createDefaultLoadout(),
+  },
+  {
+    id: 'sead',
+    label: 'SEAD Wild Weasel',
+    summary: '6× AGM-88A HARM, 4× AGM-65D, 2× GBU-12, 4× AIM-120, 4× AIM-9M',
+    build: () => {
+      const l = createDefaultLoadout();
+      l.counts = { aim120: 4, aim9m: 4, agm88: 6, agm65: 4, gbu12: 2, mk82: 0 };
+      l.selectedAgId = 'agm88';
+      return l;
+    },
+  },
+  {
+    id: 'precision',
+    label: 'Deep Precision Strike',
+    summary: '8× GBU-12 LGB, 6× Mk-82, 4× AGM-65D, 2× HARM, 2× AIM-120, 2× AIM-9M',
+    build: () => {
+      const l = createDefaultLoadout();
+      l.counts = { aim120: 2, aim9m: 2, agm88: 2, agm65: 4, gbu12: 8, mk82: 6 };
+      l.selectedAgId = 'gbu12';
+      return l;
+    },
+  },
+  {
+    id: 'cap',
+    label: 'Air Superiority CAP',
+    summary: '8× AIM-120 AMRAAM, 6× AIM-9M, 2× AGM-88A HARM, 2× AGM-65D',
+    build: () => {
+      const l = createDefaultLoadout();
+      l.counts = { aim120: 8, aim9m: 6, agm88: 2, agm65: 2, gbu12: 0, mk82: 0 };
+      l.selectedAaId = 'aim120';
+      l.selectedAgId = 'agm88';
+      return l;
+    },
+  },
+];
+
+export interface PilotProfile {
+  callsign: string;
+  careerScore: number;
+  sorties: number;
+  groundKills: number;
+  airKills: number;
+  medals: string[];
+}
+
+export interface MissionBriefing {
+  id: string;
+  codename: string;
+  difficulty: DifficultyId;
+  homeBaseIcao: string;
+  loadoutId: LoadoutPresetId;
+  primary: MilitaryTargetData;
+  secondary: MilitaryTargetData;
+  primaryDistNm: number;
+  secondaryDistNm: number;
+}
+
+export interface DebriefSummary {
+  mission: MissionBriefing;
+  primaryDestroyed: boolean;
+  secondaryDestroyed: boolean;
+  safeRtb: boolean;
+  crashed: boolean;
+  groundKills: number;
+  airKills: number;
+  rawCombatScore: number;
+  objectiveBonus: number;
+  rtbBonus: number;
+  totalSortieScore: number;
+  rankBefore: string;
+  rankAfter: string;
+  newMedals: string[];
+}
+
+const STORAGE_KEY = 'simple-fight-sim-pilot-v1';
+
+const RANKS: { minScore: number; title: string }[] = [
+  { minScore: 0, title: '2nd Lieutenant' },
+  { minScore: 4000, title: '1st Lieutenant' },
+  { minScore: 10000, title: 'Captain' },
+  { minScore: 20000, title: 'Major' },
+  { minScore: 35000, title: 'Lt. Colonel' },
+  { minScore: 55000, title: 'Colonel' },
+  { minScore: 85000, title: 'Brig. General' },
+];
+
+const CODENAMES = [
+  'DESERT SABRE',
+  'IRON FALCON',
+  'SAND VIPER',
+  'EUPHRATES HAMMER',
+  'NIGHT HAWK',
+  'RED SCIMITAR',
+  'GULF LIGHTNING',
+  'STRIKE SPEAR',
+];
+
+export function getRankForScore(score: number): string {
+  let title = RANKS[0].title;
+  for (const r of RANKS) {
+    if (score >= r.minScore) title = r.title;
+  }
+  return title;
+}
+
+export function loadPilotProfile(): PilotProfile {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<PilotProfile>;
+      return {
+        callsign: parsed.callsign || 'STRIKE 1',
+        careerScore: Number(parsed.careerScore) || 0,
+        sorties: Number(parsed.sorties) || 0,
+        groundKills: Number(parsed.groundKills) || 0,
+        airKills: Number(parsed.airKills) || 0,
+        medals: Array.isArray(parsed.medals) ? parsed.medals : [],
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {
+    callsign: 'STRIKE 1',
+    careerScore: 0,
+    sorties: 0,
+    groundKills: 0,
+    airKills: 0,
+    medals: [],
+  };
+}
+
+export function savePilotProfile(profile: PilotProfile): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function generateMission(
+  targets: MilitaryTargetData[],
+  airports: AirportData[],
+  homeBaseIcao: string,
+  difficulty: DifficultyId,
+  loadoutId: LoadoutPresetId,
+): MissionBriefing {
+  const base = airports.find((a) => a.icao === homeBaseIcao) ?? airports[0];
+  const primaryPool = targets.filter(
+    (t) =>
+      t.category === 'command_bunker' ||
+      t.category === 'scud_site' ||
+      t.category === 'oil_refinery' ||
+      t.category === 'airbase_has' ||
+      t.category === 'sam_site',
+  );
+  const pool = primaryPool.length >= 2 ? primaryPool : targets;
+  const primary = pool[Math.floor(Math.random() * pool.length)];
+
+  // Pick a distinct secondary target reasonably close to primary so sortie flows nicely
+  const candidates = targets
+    .filter((t) => t.id !== primary.id)
+    .sort((a, b) => Math.hypot(a.x - primary.x, a.z - primary.z) - Math.hypot(b.x - primary.x, b.z - primary.z));
+  const nearSlice = candidates.slice(0, Math.min(6, candidates.length));
+  const secondary = nearSlice[Math.floor(Math.random() * nearSlice.length)] ?? candidates[0] ?? primary;
+
+  const primaryDistNm = Math.hypot(primary.x - base.x, primary.z - base.z) * M_TO_NM;
+  const secondaryDistNm = Math.hypot(secondary.x - base.x, secondary.z - base.z) * M_TO_NM;
+  const codename = CODENAMES[Math.floor(Math.random() * CODENAMES.length)];
+
+  return {
+    id: `m_${Date.now()}`,
+    codename,
+    difficulty,
+    homeBaseIcao: base.icao,
+    loadoutId,
+    primary,
+    secondary,
+    primaryDistNm,
+    secondaryDistNm,
+  };
+}
+
+export function evaluateSortie(
+  profile: PilotProfile,
+  mission: MissionBriefing,
+  destroyedIds: Set<string>,
+  rawCombatScore: number,
+  groundKills: number,
+  airKills: number,
+  safeRtb: boolean,
+  crashed: boolean,
+): DebriefSummary {
+  const mult = DIFFICULTIES[mission.difficulty].scoreMult;
+  const primaryDestroyed = destroyedIds.has(mission.primary.id);
+  const secondaryDestroyed = destroyedIds.has(mission.secondary.id);
+
+  let objectiveBonus = 0;
+  if (primaryDestroyed) objectiveBonus += Math.round(2500 * mult);
+  if (secondaryDestroyed) objectiveBonus += Math.round(1200 * mult);
+  const rtbBonus = safeRtb && !crashed ? Math.round(1000 * mult) : 0;
+  const totalSortieScore = Math.round(rawCombatScore * mult) + objectiveBonus + rtbBonus;
+
+  const rankBefore = getRankForScore(profile.careerScore);
+  profile.careerScore += totalSortieScore;
+  profile.sorties += 1;
+  profile.groundKills += groundKills;
+  profile.airKills += airKills;
+  const rankAfter = getRankForScore(profile.careerScore);
+
+  const newMedals: string[] = [];
+  const grant = (name: string) => {
+    if (!profile.medals.includes(name)) {
+      profile.medals.push(name);
+      newMedals.push(name);
+    }
+  };
+  if (primaryDestroyed && safeRtb) grant('Air Medal');
+  if (primaryDestroyed && secondaryDestroyed && safeRtb) grant('Distinguished Flying Cross');
+  if (airKills >= 2 && safeRtb) grant('Silver Star');
+  if (totalSortieScore >= 7500 && safeRtb) grant('Air Force Cross');
+  if (totalSortieScore >= 12000 && mission.difficulty === 'ace' && safeRtb) grant('Medal of Honor');
+
+  savePilotProfile(profile);
+
+  return {
+    mission,
+    primaryDestroyed,
+    secondaryDestroyed,
+    safeRtb,
+    crashed,
+    groundKills,
+    airKills,
+    rawCombatScore,
+    objectiveBonus,
+    rtbBonus,
+    totalSortieScore,
+    rankBefore,
+    rankAfter,
+    newMedals,
+  };
+}

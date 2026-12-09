@@ -63,13 +63,12 @@
 - [x] Model poškození F-15E (`HP %`, snížení maximálního tahu motorů při prvním zásahu, sestřelení při vyčerpání HP).
 
 ## Fáze 5 — Generátor misí, kampaň a uživatelská smyčka F-15 SE2
-- [ ] Kompletní herní smyčka (`src/mission/`):
-  1. **Výběr pilota** (persistentní profil v `localStorage`: skóre, nalétané mise, hodnost, medaile).
-  2. **Výběr obtížnosti** (Rookie / Pilot / Veteran / Ace) a **bojiště**.
-  3. **Generátor mise** (podle `stmissn.c` / `stgen.c`): primární cíl + sekundární cíl, typ úkolu (Destroy / Recon Photo / SEAD / Strike), výchozí a přistávací základna, automatická trasa waypointů.
-  4. **Briefing obrazovka** (taktická mapa, popis cílů, předpokládaná PVO) + **výběr výzbroje na závěsníky**.
-  5. **Let a plnění mise** (včetně přistání na domovské základně / katapultáže).
-  6. **Debriefing**: vyhodnocení primárního/sekundárního cíle, sestřelů, zničených PVO, bezpečného návratu, udělení bodů, povýšení a medailí.
+- [x] Kompletní herní smyčka (`src/mission/missionManager.ts`, `src/ui/missionUi.ts`):
+  1. **Pilotní profil** v `localStorage` (volací znak, kariérní skóre, nalétané mise, A/G a A/A sestřely, USAF hodnosti `2nd Lt` až `Brig. General`, medaile `Air Medal` až `Medal of Honor`).
+  2. **Výběr obtížnosti** (`Rookie` / `Pilot` / `Veteran` / `Ace`) a **výchozí základny** (vždy start ze země / paluby `USS Ranger CV-61`).
+  3. **Generátor mise**: primární + sekundární cíl, automatická trasa waypointů `PRI -> SEC -> Home Base ILS` a automatické zamčení primárního cíle na HUD/TGP.
+  4. **Briefing obrazovka** s výběrem výzbroje (`Balanced Strike`, `SEAD Wild Weasel`, `Deep Precision Strike`, `Air Superiority CAP`).
+  5. **Automatická detekce bezpečného přistání (RTB)** na koaliční základně / letadlové lodi + tlačítko `★ MISE / DEBRIEF` a kompletní **Debriefing** s povýšením a medailemi.
 
 ## Fáze 6 — Další bojiště a vylepšení
 - [ ] Přidání dalších klasických bojišť F-15 SE2 přes `scripts/build-theater.mjs`:

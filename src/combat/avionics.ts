@@ -191,6 +191,11 @@ export class CombatAvionics {
     this.lockedIndex = (this.lockedIndex + dir + n) % n;
   }
 
+  selectTargetById(targetId: string): void {
+    const idx = this.targets.findIndex((t) => t.id === targetId);
+    if (idx >= 0) this.lockedIndex = idx;
+  }
+
   getLockedTarget(): MilitaryTargetData | null {
     return this.lockedIndex >= 0 ? this.targets[this.lockedIndex] ?? null : null;
   }
