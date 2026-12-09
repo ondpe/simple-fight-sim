@@ -154,7 +154,6 @@ export class CombatAvionics {
   private lockedIndex = -1;
   private primaryTargetId: string | null = null;
   private secondaryTargetId: string | null = null;
-  private priorityObjectiveInView = false;
 
   private readonly radarRanges = [20, 40, 80, 160];
 
@@ -214,18 +213,32 @@ export class CombatAvionics {
     this.lockedIndex = bestIdx;
   }
 
+  cycleTargetByDistance(acX: number, acZ: number, dir: 1 | -1 = 1): void {
+    const alive: { idx: number; dist: number }[] = [];
+    for (let i = 0; i < this.targets.length; i++) {
+      const t = this.targets[i];
+      if (this.destroyedIds.has(t.id)) continue;
+      alive.push({ idx: i, dist: Math.hypot(t.x - acX, t.z - acZ) });
+    }
+    if (alive.length === 0) return;
+    alive.sort((a, b) => a.dist - b.dist);
+    const curPos = alive.findIndex((a) => a.idx === this.lockedIndex);
+    const nextPos = curPos === -1 ? 0 : (curPos + dir + alive.length) % alive.length;
+    this.lockedIndex = alive[nextPos].idx;
+  }
+
+  selectMissionObjective(): boolean {
+    const activeObj = this.getActiveObjective();
+    if (!activeObj) return false;
+    const objIdx = this.targets.findIndex((t) => t.id === activeObj.id);
+    if (objIdx < 0) return false;
+    this.mode = 'AG';
+    this.lockedIndex = objIdx;
+    return true;
+  }
+
   cycleTarget(dir: 1 | -1 = 1): void {
     if (this.targets.length === 0) return;
-    // If active mission objective (Primary, or Secondary after Primary is destroyed) is in view and not currently selected, snap to it first!
-    const activeObj = this.getActiveObjective();
-    const cur = this.getLockedTarget();
-    if (activeObj && this.priorityObjectiveInView && cur?.id !== activeObj.id) {
-      const objIdx = this.targets.findIndex((t) => t.id === activeObj.id);
-      if (objIdx >= 0) {
-        this.lockedIndex = objIdx;
-        return;
-      }
-    }
     const n = this.targets.length;
     for (let step = 1; step <= n; step++) {
       const idx = (this.lockedIndex + dir * step + n) % n;
@@ -320,14 +333,17 @@ export class CombatAvionics {
 
   private lockedAirId: string | null = null;
 
-  cycleAirTarget(airTargets: { id: string }[], dir: 1 | -1 = 1): void {
+  cycleAirTarget(airTargets: { id: string; pos?: THREE.Vector3 }[], dir: 1 | -1 = 1, acPos?: THREE.Vector3): void {
     if (airTargets.length === 0) {
       this.lockedAirId = null;
       return;
     }
-    const idx = airTargets.findIndex((a) => a.id === this.lockedAirId);
-    const next = idx === -1 ? 0 : (idx + dir + airTargets.length) % airTargets.length;
-    this.lockedAirId = airTargets[next].id;
+    const list = acPos
+      ? [...airTargets].sort((a, b) => (a.pos ? a.pos.distanceTo(acPos) : Infinity) - (b.pos ? b.pos.distanceTo(acPos) : Infinity))
+      : airTargets;
+    const idx = list.findIndex((a) => a.id === this.lockedAirId);
+    const next = idx === -1 ? 0 : (idx + dir + list.length) % list.length;
+    this.lockedAirId = list[next].id;
   }
 
   getLockedAirTargetId(): string | null {
@@ -364,15 +380,6 @@ export class CombatAvionics {
     const activeAaAmmo = loadout ? (loadout.counts[loadout.selectedAaId] ?? 0) : 0;
 
     const activeObj = this.getActiveObjective();
-    this.priorityObjectiveInView = false;
-    if (activeObj) {
-      const objTarget = this.targets.find((x) => x.id === activeObj.id);
-      if (objTarget) {
-        const oy = objTarget.category === 'naval_vessel' ? 4 : terrain.sample(objTarget.x, objTarget.z).heightM + 8;
-        this.priorityObjectiveInView = projectWorldToHud(objTarget.x, oy, objTarget.z, camera).inView;
-      }
-    }
-
     let lockedInfo: LockedTargetInfo | null = null;
     const t = this.getLockedTarget();
     if (t) {

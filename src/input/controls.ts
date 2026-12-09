@@ -11,6 +11,7 @@ export interface ControlCallbacks {
   onSimRateCycle?: () => void;
   onCombatModeCycle?: () => void;
   onTargetCycle?: (dir: 1 | -1) => void;
+  onSelectMissionObjective?: () => void;
   onRadarRangeCycle?: (dir: 1 | -1) => void;
   onWeaponCycle?: () => void;
   onWeaponFire?: () => void;
@@ -237,21 +238,16 @@ export class FlightControls {
         return;
       }
 
-      // 0: Engine ON / OFF toggle
-      if (code === 'Digit0' || code === 'Numpad0') {
-        this.state.engineOn = !this.state.engineOn;
-        return;
-      }
-
       // 1-9: Throttle (1 = 0% idle, 9 = 100% full throttle / Afterburner)
       const digitMatch = /^(?:Digit|Numpad)([1-9])$/.exec(code);
       if (digitMatch) {
         const n = Number(digitMatch[1]);
         this.state.throttle = (n - 1) / 8;
+        if (this.state.throttle > 0.15) this.state.parkingBrake = false;
         return;
       }
 
-      // F-15 SE2 combat & systems bindings
+      // F-15 SE2 simplified combat & systems bindings
       if (code === 'KeyF' && !e.shiftKey) {
         this.callbacks.onFlareDeploy?.();
       } else if (code === 'KeyC') {
@@ -271,10 +267,13 @@ export class FlightControls {
           this.state.gearDown = !this.state.gearDown;
           this.callbacks.onGearToggle?.(this.state.gearDown, false);
         }
-      } else if (code === 'KeyB' && this.hasSpeedBrakes) {
-        this.cycleSpeedBrakes(e.shiftKey);
-      } else if (code === 'Space') {
-        this.state.parkingBrake = !this.state.parkingBrake;
+      } else if (code === 'KeyB') {
+        // Simple airbrake toggle in air / wheel brake toggle on ground
+        if (this.callbacks.isOnGround?.()) {
+          this.state.parkingBrake = !this.state.parkingBrake;
+        } else if (this.hasSpeedBrakes) {
+          this.state.speedBrakeMode = this.state.speedBrakeMode === 'extended' ? 'retracted' : 'extended';
+        }
       } else if (code === 'KeyR') {
         // Quick center virtual stick
         this.stickPitch = 0;
@@ -284,10 +283,14 @@ export class FlightControls {
       } else if (code === 'KeyV') {
         this.callbacks.onCombatModeCycle?.();
       } else if (code === 'KeyT') {
-        this.callbacks.onTargetCycle?.(e.shiftKey ? -1 : 1);
-      } else if (code === 'KeyU') {
+        if (e.shiftKey) {
+          this.callbacks.onSelectMissionObjective?.();
+        } else {
+          this.callbacks.onTargetCycle?.(1);
+        }
+      } else if (code === 'KeyW' || code === 'KeyU') {
         this.callbacks.onWeaponCycle?.();
-      } else if (code === 'Enter') {
+      } else if (code === 'Space' || code === 'Enter') {
         this.callbacks.onWeaponFire?.();
       } else if (code === 'KeyP') {
         this.callbacks.onPauseToggle();

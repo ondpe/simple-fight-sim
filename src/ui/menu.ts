@@ -146,31 +146,30 @@ export function buildTopBar(
       <div class="help-section-title">Combat &amp; Weapons</div>
       <div class="help-grid">
         <div><b>V</b></div><div>Master Mode (NAV / A-A / A-G)</div>
-        <div><b>T / Shift+T</b></div><div>Next / Previous Target</div>
-        <div><b>U</b></div><div>Cycle Active Weapon</div>
-        <div><b>Enter / LMB</b></div><div>Fire Missile / Release Bomb</div>
+        <div><b>T</b></div><div>Cycle Targets (Nearest → Farthest)</div>
+        <div><b>Shift+T</b></div><div>Select Primary / Secondary Objective</div>
+        <div><b>W / U</b></div><div>Cycle Active Weapon</div>
+        <div><b>Space / Enter / LMB</b></div><div>Fire Missile / Release Bomb</div>
         <div><b>K (hold)</b></div><div>20mm M61 Vulcan Cannon</div>
         <div><b>F / C / E</b></div><div>Flares / Chaff / ECM Jammer</div>
         <div><b>Z / X</b></div><div>HSD Radar Range (20–160 NM)</div>
       </div>
-      <div class="help-section-title">Flight &amp; Aircraft Systems</div>
+      <div class="help-section-title">Flight &amp; Aircraft</div>
       <div class="help-grid">
-        <div><b>M / RMB</b></div><div>Mouse Stick (NWS on ground) / Free Look</div>
+        <div><b>M / RMB</b></div><div>Mouse Flight / Free Look</div>
         <div><b>↑ ↓ ← → / R</b></div><div>Pitch &amp; Roll / Center Stick</div>
         <div><b>1 – 8 / 9</b></div><div>Throttle (Idle–MIL / Afterburner)</div>
-        <div><b>0</b></div><div>Engine On / Off</div>
-        <div><b>G</b></div><div>Retract / Extend Landing Gear</div>
-        <div><b>B</b></div><div>Speed Brakes (RET → ARM → EXT)</div>
-        <div><b>, / . / Space</b></div><div>Wheel Brakes / Parking Brake</div>
+        <div><b>G</b></div><div>Landing Gear Up / Down</div>
+        <div><b>B</b></div><div>Airbrake Toggle (Wheel Brake on ground)</div>
       </div>
       <div class="help-section-title">Navigation &amp; Sim</div>
       <div class="help-grid">
         <div><b>A</b></div><div>Autopilot Toggle</div>
         <div><b>N / H</b></div><div>Tactical Map / HUD Toggle</div>
-        <div><b>Shift+F</b></div><div>Toggle Fullscreen</div>
+        <div><b>Shift+F</b></div><div>Fullscreen</div>
         <div><b>Tab</b></div><div>Sim Rate (1×–4×)</div>
         <div><b>P / Backspace</b></div><div>Pause / Restart Mission</div>
-        <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close Modal</div>
+        <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close</div>
       </div>
     </div>
   `;

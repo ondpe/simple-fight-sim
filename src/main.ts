@@ -436,10 +436,13 @@ async function bootstrap(): Promise<void> {
     onCombatModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => {
       if (avionics.mode === 'AA') {
-        avionics.cycleAirTarget(threats.getActiveFighters(), dir);
+        avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
       } else {
-        avionics.cycleTarget(dir);
+        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir);
       }
+    },
+    onSelectMissionObjective: () => {
+      avionics.selectMissionObjective();
     },
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
     onWeaponCycle: () => {
@@ -562,8 +565,8 @@ async function bootstrap(): Promise<void> {
   const mfdConsole = new F15MfdConsole(airports, targets, {
     onModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => {
-      if (avionics.mode === 'AA') avionics.cycleAirTarget(threats.getActiveFighters(), dir);
-      else avionics.cycleTarget(dir);
+      if (avionics.mode === 'AA') avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
+      else avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir);
     },
     onTargetNearest: () => avionics.selectNearestTarget(fdm.position.x, fdm.position.z),
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
