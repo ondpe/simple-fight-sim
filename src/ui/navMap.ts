@@ -12,6 +12,7 @@ import type {
   InfraData,
   MapPeakLabel,
   MapPlaceLabel,
+  MilitaryTargetData,
   OverviewData,
   RegionMetadata,
   RunwayData,
@@ -27,6 +28,7 @@ export interface NavMapCallbacks {
   onSkipWaypoint: () => void;
   onRemoveWaypoint: (id: string) => void;
   onClearFlightPlan: () => void;
+  onToggleUserTarget?: (targetId: string) => void;
 }
 
 interface ThresholdCandidate {
@@ -169,6 +171,11 @@ export class NavMapPanel {
   private flightPlan: FlightPlanSnapshot = { origin: null, waypoints: [], activeIndex: -1 };
   private hoveredHit: ThresholdCandidate | null = null;
   private cursorInfo = '';
+  private militaryTargets: MilitaryTargetData[] = [];
+  private destroyedTargetIds: Set<string> = new Set();
+  private primaryTargetId: string | null = null;
+  private secondaryTargetId: string | null = null;
+  private userTargetIds: Set<string> = new Set();
 
   private readonly mPerLat = 111320;
   private readonly mPerLon: number;
@@ -200,7 +207,7 @@ export class NavMapPanel {
           <span class="nav-sub">${airports.length} airbases</span>
         </div>
         <div class="nav-actions">
-          <button id="nav-btn-wp" class="bar-btn nav-wp-btn" title="Add Waypoint">+WP</button>
+          <button id="nav-btn-wp" class="bar-btn nav-wp-btn" style="display:none" title="Add Waypoint">+WP</button>
           <button id="nav-btn-asp" class="bar-btn icon-btn active" title="SAM Threat Rings">${ICO_AIRSPACE}</button>
           <button id="nav-btn-rds" class="bar-btn icon-btn active" title="Roads">${ICO_ROAD}</button>
           <button id="nav-btn-flw" class="bar-btn icon-btn" title="Follow Aircraft">${ICO_FOLLOW}</button>
@@ -265,6 +272,23 @@ export class NavMapPanel {
     if (this.open) {
       this.renderFrame(true);
       this.updateFooter();
+    }
+  }
+
+  setCombatTargets(
+    targets: MilitaryTargetData[],
+    destroyedIds: Set<string>,
+    primaryId: string | null,
+    secondaryId: string | null,
+    userTargetIds: string[],
+  ): void {
+    this.militaryTargets = targets;
+    this.destroyedTargetIds = destroyedIds;
+    this.primaryTargetId = primaryId;
+    this.secondaryTargetId = secondaryId;
+    this.userTargetIds = new Set(userTargetIds);
+    if (this.open) {
+      this.renderFrame(false);
     }
   }
 
@@ -851,12 +875,9 @@ export class NavMapPanel {
     clientY: number,
     wx: number,
     wz: number,
-    includeTeleportAir: boolean,
+    _includeTeleportAir: boolean,
     nearby: ThresholdCandidate[],
   ): void {
-    const clampedX = Math.max(-this.meta.halfSizeX + 1000, Math.min(this.meta.halfSizeX - 1000, wx));
-    const clampedZ = Math.max(-this.meta.halfSizeZ + 1000, Math.min(this.meta.halfSizeZ - 1000, wz));
-
     this.ctxMenu.innerHTML = '';
 
     const addHeader = (text: string) => {
@@ -877,28 +898,39 @@ export class NavMapPanel {
       this.ctxMenu.appendChild(btn);
     };
 
-    if (includeTeleportAir) {
-      const suggested = this.suggestPlaceName(clampedX, clampedZ);
-      addItem('➕ Add Waypoint Here', suggested ?? 'Flight plan point', () => {
-        this.callbacks.onAddWaypoint(clampedX, clampedZ, suggested, 'waypoint');
-      });
+    // 1) Check if clicked near an alive military target -> Mark / Unmark User Target (USR)
+    const [clickSx, clickSy] = this.worldToScreen(wx, wz);
+    let nearestTarget: MilitaryTargetData | null = null;
+    let bestTargetPx = 22;
+    for (const t of this.militaryTargets) {
+      if (this.destroyedTargetIds.has(t.id)) continue;
+      const [tx, ty] = this.worldToScreen(t.x, t.z);
+      const dPx = Math.hypot(tx - clickSx, ty - clickSy);
+      if (dPx < bestTargetPx) {
+        bestTargetPx = dPx;
+        nearestTarget = t;
+      }
+    }
+    if (nearestTarget) {
+      const targetRef = nearestTarget;
+      const isMarked = this.userTargetIds.has(targetRef.id);
+      addHeader(`${targetRef.name}`);
+      addItem(
+        isMarked ? '✖ Unmark User Target (USR)' : '🎯 Mark User Target (USR)',
+        `${targetRef.samType ? `SAM ${targetRef.samType}` : targetRef.category.replace('_', ' ')} • Shift+T priority`,
+        () => {
+          this.callbacks.onToggleUserTarget?.(targetRef.id);
+        },
+      );
     }
 
-    if (nearby.length > 0) {
-      addHeader(`${nearby[0].airport.icao} • ${nearby[0].airport.name}`);
-      const best = nearby[0];
-      addItem(`➕ Waypoint via ${best.airport.icao}`, 'Flyover 5 km', () => {
-        this.callbacks.onAddWaypoint(best.airport.x, best.airport.z, best.airport.icao, 'airport');
-      });
-      for (const hit of nearby) {
+    // 2) Friendly airports / carriers only -> Landing destination (RTB)
+    const friendlyNearby = nearby.filter((h) => h.airport.faction !== 'enemy');
+    if (friendlyNearby.length > 0) {
+      addHeader(`${friendlyNearby[0].airport.icao} • ${friendlyNearby[0].airport.name}`);
+      for (const hit of friendlyNearby) {
         const tag = `RWY ${hit.end.ident}`;
-        const ilsTxt = hit.end.ils
-          ? `ILS ${hit.end.ils.ident} ${hit.end.ils.freqMhz.toFixed(2)}`
-          : 'VFR';
-        addItem(`🛫 Depart: ${tag}`, 'Runway threshold', () => {
-          this.callbacks.onSetStartThreshold(hit.airport, hit.runway, hit.end);
-        });
-        addItem(`🎯 Destination: ${tag}`, ilsTxt, () => {
+        addItem(`🛬 Landing (RTB): ${tag}`, 'Friendly airbase', () => {
           this.callbacks.onSetDestinationThreshold(hit.airport, hit.runway, hit.end);
         });
       }
@@ -1516,6 +1548,49 @@ export class NavMapPanel {
       ctx.beginPath();
       ctx.arc(dx, dy, 8, 0, Math.PI * 2);
       ctx.stroke();
+    }
+
+    // 3.5 Military targets (PRI gold, SEC cyan, USR magenta, Radar/SAM orange, others yellow)
+    if (this.militaryTargets.length > 0) {
+      ctx.save();
+      ctx.font = 'bold 10px monospace';
+      for (const t of this.militaryTargets) {
+        if (this.destroyedTargetIds.has(t.id)) continue;
+        const [tx, ty] = this.worldToScreen(t.x, t.z);
+        if (tx < -12 || tx > w + 12 || ty < -12 || ty > h + 12) continue;
+        const isUsr = this.userTargetIds.has(t.id);
+        const isPri = t.id === this.primaryTargetId;
+        const isSec = t.id === this.secondaryTargetId;
+        const isRadar =
+          t.category === 'radar_site' ||
+          t.category === 'sam_site' ||
+          (t.samRangeKm > 0 && t.samType !== 'SA-13' && t.samType !== 'SA-14' && t.samType !== 'SA-N-5');
+        const col = isUsr ? '#e879f9' : isPri ? '#ffd166' : isSec ? '#38bdf8' : isRadar ? '#fb923c' : '#facc15';
+        ctx.fillStyle = col;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        if (isRadar) {
+          ctx.beginPath();
+          ctx.arc(tx, ty, 6, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 3);
+          ctx.lineTo(tx - 4, ty + 4);
+          ctx.lineTo(tx + 4, ty + 4);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          const r = isUsr || isPri || isSec ? 5 : 4;
+          ctx.fillRect(tx - r, ty - r, r * 2, r * 2);
+        }
+        const tag = isUsr ? `USR • ${t.name}` : isPri ? `PRI • ${t.name}` : isSec ? `SEC • ${t.name}` : t.name;
+        ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        ctx.lineWidth = 2.6;
+        ctx.strokeText(tag, tx + 8, ty + 3);
+        ctx.fillStyle = col;
+        ctx.fillText(tag, tx + 8, ty + 3);
+      }
+      ctx.restore();
     }
 
     // 4. Flight trail

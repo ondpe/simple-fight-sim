@@ -136,8 +136,15 @@ export function createDefaultLoadout(): LoadoutState {
 export function cycleLoadoutWeapon(loadout: LoadoutState, domain: WeaponDomain): WeaponSpec {
   const order = domain === 'AA' ? AA_ORDER : AG_ORDER;
   const currentId = domain === 'AA' ? loadout.selectedAaId : loadout.selectedAgId;
-  const idx = order.indexOf(currentId);
-  const nextId = order[(idx + 1) % order.length];
+  const idx = Math.max(0, order.indexOf(currentId));
+  let nextId = currentId;
+  for (let step = 1; step <= order.length; step++) {
+    const candidate = order[(idx + step) % order.length];
+    if ((loadout.counts[candidate] ?? 0) > 0) {
+      nextId = candidate;
+      break;
+    }
+  }
   if (domain === 'AA') loadout.selectedAaId = nextId;
   else loadout.selectedAgId = nextId;
   return WEAPON_CATALOG[nextId];

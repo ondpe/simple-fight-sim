@@ -79,6 +79,7 @@ export interface CombatAvionicsSnapshot {
   lockedAirTarget: LockedAirTargetInfo | null;
   activeObjectiveId: string | null;
   activeObjectiveRole: 'primary' | 'secondary' | null;
+  userTargetIds: string[];
   hudOrdnance: HudOrdnanceBox[];
   ccip: CcipSolution | null;
   rwrContacts: RwrContact[];
@@ -155,6 +156,7 @@ export class CombatAvionics {
   private lockedIndex = -1;
   private primaryTargetId: string | null = null;
   private secondaryTargetId: string | null = null;
+  private userTargetIds: string[] = [];
 
   private readonly radarRanges = [20, 40, 80, 160];
 
@@ -237,10 +239,44 @@ export class CombatAvionics {
     this.lockedIndex = alive[nextPos].idx;
   }
 
+  toggleUserTarget(targetId: string): boolean {
+    const idx = this.userTargetIds.indexOf(targetId);
+    if (idx >= 0) {
+      this.userTargetIds.splice(idx, 1);
+      return false;
+    }
+    this.userTargetIds.push(targetId);
+    return true;
+  }
+
+  clearUserTargets(): void {
+    this.userTargetIds = [];
+  }
+
+  getUserTargetIds(): string[] {
+    return this.userTargetIds.filter((id) => !this.destroyedIds.has(id));
+  }
+
   selectMissionObjective(): boolean {
-    const activeObj = this.getActiveObjective();
-    if (!activeObj) return false;
-    const objIdx = this.targets.findIndex((t) => t.id === activeObj.id);
+    // Priority order for Shift+T: User-marked targets first, then Primary, then Secondary (cycling through all alive)
+    const priorityIds: string[] = [];
+    for (const id of this.userTargetIds) {
+      if (!this.destroyedIds.has(id) && !priorityIds.includes(id)) {
+        priorityIds.push(id);
+      }
+    }
+    if (this.primaryTargetId && !this.destroyedIds.has(this.primaryTargetId) && !priorityIds.includes(this.primaryTargetId)) {
+      priorityIds.push(this.primaryTargetId);
+    }
+    if (this.secondaryTargetId && !this.destroyedIds.has(this.secondaryTargetId) && !priorityIds.includes(this.secondaryTargetId)) {
+      priorityIds.push(this.secondaryTargetId);
+    }
+    if (priorityIds.length === 0) return false;
+
+    const curId = this.getLockedTarget()?.id ?? null;
+    const curPos = curId ? priorityIds.indexOf(curId) : -1;
+    const nextId = curPos >= 0 ? priorityIds[(curPos + 1) % priorityIds.length] : priorityIds[0];
+    const objIdx = this.targets.findIndex((t) => t.id === nextId);
     if (objIdx < 0) return false;
     this.mode = 'AG';
     this.lockedIndex = objIdx;
@@ -558,6 +594,7 @@ export class CombatAvionics {
       lockedAirTarget,
       activeObjectiveId: activeObj?.id ?? null,
       activeObjectiveRole: activeObj?.role ?? null,
+      userTargetIds: this.getUserTargetIds(),
       hudOrdnance,
       ccip,
       rwrContacts,

@@ -264,17 +264,27 @@ export class F15MfdConsole {
     const lockedId = combat.lockedTarget?.target.id;
     const objId = combat.activeObjectiveId;
     const objColor = combat.activeObjectiveRole === 'secondary' ? '#38bdf8' : '#ffd166';
+    const userSet = new Set(combat.userTargetIds);
     for (const t of this.targets) {
       if (destroyedIds.has(t.id)) continue;
       const [sx, sy] = toScreen(t.x, t.z);
       if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
       const isLocked = t.id === lockedId;
       const isObj = t.id === objId;
+      const isUsr = userSet.has(t.id);
       const isRadarOrSam =
         t.category === 'radar_site' ||
         t.category === 'sam_site' ||
         (t.samRangeKm > 0 && t.samType !== 'SA-13' && t.samType !== 'SA-14' && t.samType !== 'SA-N-5');
-      const baseColor = isObj ? objColor : isLocked ? '#ffffff' : isRadarOrSam ? '#fb923c' : '#facc15';
+      const baseColor = isUsr
+        ? '#e879f9'
+        : isObj
+          ? objColor
+          : isLocked
+            ? '#ffffff'
+            : isRadarOrSam
+              ? '#fb923c'
+              : '#facc15';
       ctx.strokeStyle = baseColor;
       ctx.fillStyle = baseColor;
       ctx.lineWidth = 1.3;
@@ -303,11 +313,15 @@ export class F15MfdConsole {
         ctx.fill();
       } else {
         // Standard ground target (bunker / refinery / bridge / depot / SCUD): crisp square
-        const rSq = isObj ? 4.5 : 3.5;
+        const rSq = isObj || isUsr ? 4.5 : 3.5;
         ctx.fillRect(sx - rSq, sy - rSq, rSq * 2, rSq * 2);
       }
 
-      if (isObj) {
+      if (isUsr) {
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillStyle = '#e879f9';
+        ctx.fillText('USR', sx + 7, sy - 5);
+      } else if (isObj) {
         ctx.font = 'bold 8.5px monospace';
         ctx.fillStyle = objColor;
         ctx.fillText(combat.activeObjectiveRole === 'secondary' ? 'SEC' : 'PRI', sx + 7, sy - 5);

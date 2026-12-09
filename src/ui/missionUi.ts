@@ -138,6 +138,11 @@ export class MissionModalController {
             <div class="tgt-name">${mission.secondary.name}</div>
             <div class="tgt-meta">${mission.secondaryDistNm.toFixed(0)} NM • SAM: ${mission.secondary.samType} (${mission.secondary.samRangeKm} km)</div>
           </div>
+          <div class="tgt-card" style="grid-column:1/-1;border-color:rgba(34,211,238,0.45);background:rgba(14,42,58,0.45);">
+            <div class="tgt-tag" style="color:#22d3ee;">RECOMMENDED RTB LANDING (+1000)</div>
+            <div class="tgt-name">${mission.rtbBaseName} (${mission.rtbBaseIcao})</div>
+            <div class="tgt-meta">${mission.rtbDistFromSecNm.toFixed(0)} NM from Secondary • Route: ${mission.homeBaseIcao} → PRI → SEC → ${mission.rtbBaseIcao}</div>
+          </div>
         </div>
 
         <div class="mission-form">

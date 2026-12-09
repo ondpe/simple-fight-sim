@@ -629,6 +629,16 @@ async function bootstrap(): Promise<void> {
     onSetDestinationThreshold: (airport, runway, end) => {
       setDestinationFromThreshold(airport, runway, end);
     },
+    onToggleUserTarget: (targetId) => {
+      avionics.toggleUserTarget(targetId);
+      navMap.setCombatTargets(
+        targets,
+        avionics.destroyedIds,
+        activeMission.primary.id,
+        activeMission.secondary.id,
+        avionics.getUserTargetIds(),
+      );
+    },
     onTeleportFinal: (airport, runway, end) => {
       setDestinationFromThreshold(airport, runway, end);
       const rad = end.headingDeg * DEG_TO_RAD;
@@ -882,6 +892,8 @@ async function bootstrap(): Promise<void> {
     const randTime = timeChoices[Math.floor(Math.random() * timeChoices.length)];
     weather.setLevel(randWx);
     weather.setTimeHours(randTime);
+    avionics.clearUserTargets();
+    navMap.setCombatTargets(targets, avionics.destroyedIds, mission.primary.id, mission.secondary.id, []);
 
     // Switch fighter aircraft if changed in Briefing (F-15E Strike Eagle vs JAS-39C Gripen)
     const chosenAc = AIRCRAFT_LIST.find((a) => a.id === mission.aircraftId);
@@ -1336,6 +1348,13 @@ async function bootstrap(): Promise<void> {
         label: f.spec.type,
       })),
       threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z, guidance: m.guidance })),
+    );
+    navMap.setCombatTargets(
+      targets,
+      avionics.destroyedIds,
+      activeMission.primary.id,
+      activeMission.secondary.id,
+      combatSnapshot.userTargetIds,
     );
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
     if (!paused) {

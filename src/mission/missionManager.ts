@@ -201,6 +201,9 @@ export interface MissionBriefing {
   secondary: MilitaryTargetData;
   primaryDistNm: number;
   secondaryDistNm: number;
+  rtbBaseIcao: string;
+  rtbBaseName: string;
+  rtbDistFromSecNm: number;
 }
 
 export interface DebriefSummary {
@@ -317,6 +320,19 @@ export function generateMission(
 
   const primaryDistNm = Math.hypot(primary.x - base.x, primary.z - base.z) * M_TO_NM;
   const secondaryDistNm = Math.hypot(secondary.x - base.x, secondary.z - base.z) * M_TO_NM;
+
+  // Logical RTB landing base: nearest friendly coalition base/carrier to the secondary target
+  const rtbCandidates = coal.length > 0 ? coal : [base];
+  let rtbBase = base;
+  let bestRtbDistM = Infinity;
+  for (const ap of rtbCandidates) {
+    const d = Math.hypot(ap.x - secondary.x, ap.z - secondary.z);
+    if (d < bestRtbDistM) {
+      bestRtbDistM = d;
+      rtbBase = ap;
+    }
+  }
+  const rtbDistFromSecNm = bestRtbDistM * M_TO_NM;
   const codename = CODENAMES[Math.floor(Math.random() * CODENAMES.length)];
 
   return {
@@ -331,6 +347,9 @@ export function generateMission(
     secondary,
     primaryDistNm,
     secondaryDistNm,
+    rtbBaseIcao: rtbBase.icao,
+    rtbBaseName: rtbBase.name,
+    rtbDistFromSecNm,
   };
 }
 
