@@ -1169,6 +1169,7 @@ async function bootstrap(): Promise<void> {
         combatWorld.getActiveCountermeasures('flare'),
         terrain,
         currentSpec.fighter?.stealthRcsFactor ?? 1.0,
+        telemetry.gLoad,
       );
 
       if (!fdm.onGround && telemetry.aglFt > 120) {

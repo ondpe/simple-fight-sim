@@ -299,6 +299,7 @@ export class ThreatManager {
     activeFlares: THREE.Vector3[],
     terrain: TerrainQuery,
     stealthRcsFactor = 1.0,
+    playerGLoad = 1.0,
   ): void {
     // 1. Update Ground SAM batteries (search -> lock -> launch)
     // Nap-of-the-Earth (NOE) radar clutter floor: below 49 m (~160 ft) AGL, radar SAMs lose return in ground clutter
@@ -422,34 +423,61 @@ export class ThreatManager {
       const m = this.incomingMissiles[i];
       m.ageSec += dt;
 
+      const distToPlayerNow = m.pos.distanceTo(acPos);
+      const spd = m.vel.length();
+      _dir.copy(m.vel).normalize();
+
       if (!m.spoofed) {
-        // Check Chaff / Flares proximity spoofing
+        // 1) Check Chaff / Flares proximity spoofing (immediately silences launch warning & RWR tone)
         const decoys = m.guidance === 'ir' ? activeFlares : activeChaff;
         for (const dPos of decoys) {
-          if (m.pos.distanceTo(dPos) < 750) {
-            const spoofChance = m.guidance === 'radar' && ecmOn ? 0.92 : 0.72;
+          if (m.pos.distanceTo(dPos) < 1200) {
+            const spoofChance = m.guidance === 'radar' && ecmOn ? 0.94 : 0.80;
             if (Math.random() < spoofChance) {
               m.spoofed = true;
+              // Veer missile off-course toward decoy so player visually sees it miss
+              _dir.x += (Math.random() - 0.5) * 0.45;
+              _dir.y += (Math.random() - 0.5) * 0.25;
+              _dir.normalize();
               this.events.onMissileEvaded(m.name);
               break;
             }
           }
         }
-        // Check terrain masking & low-altitude ground clutter (< 160 ft AGL) for radar missiles
+        // 2) Check terrain masking & low-altitude ground clutter (< 160 ft AGL) for radar missiles
         if (!m.spoofed && m.guidance === 'radar' && m.ageSec > 1.2) {
           if (belowRadarFloor || !this.hasLineOfSight(m.pos.x, m.pos.y, m.pos.z, acPos, terrain)) {
             m.spoofed = true;
             this.events.onMissileEvaded(m.name);
           }
         }
+        // 3) Classic F-15 SE2 90-degree high-G break turn (beaming perpendicular to incoming missile) or overshoot
+        if (!m.spoofed && m.ageSec > 1.0 && distToPlayerNow < 2000) {
+          _toPlayer.copy(acPos).sub(m.pos).normalize();
+          const acSpd = acVel.length();
+          // Overshoot check: missile passed the aircraft and cannot turn 180 deg back
+          if (distToPlayerNow < 550 && _dir.dot(_toPlayer) < 0.15) {
+            m.spoofed = true;
+            this.events.onMissileEvaded(m.name);
+          } else if (acSpd > 115 && Math.abs(playerGLoad) >= 4.2 && distToPlayerNow < 1500) {
+            // Perpendicular (~60°..120°) high-G break maneuver defeats missile seeker / g-limit
+            const aspectCos = Math.abs(
+              (_toPlayer.x * acVel.x + _toPlayer.y * acVel.y + _toPlayer.z * acVel.z) / acSpd,
+            );
+            if (aspectCos < 0.5) {
+              const breakChance = Math.min(0.95, dt * (2.2 + (Math.abs(playerGLoad) - 4.0) * 0.65));
+              if (Math.random() < breakChance) {
+                m.spoofed = true;
+                this.events.onMissileEvaded(m.name);
+              }
+            }
+          }
+        }
       }
 
-      const spd = m.vel.length();
-      _dir.copy(m.vel).normalize();
       if (!m.spoofed) {
         // Lead-pursuit proportional navigation toward player
-        const dist = m.pos.distanceTo(acPos);
-        const leadT = Math.min(2.5, dist / Math.max(250, spd));
+        const leadT = Math.min(2.5, distToPlayerNow / Math.max(250, spd));
         _toPlayer.copy(acPos).addScaledVector(acVel, leadT * 0.65).sub(m.pos).normalize();
         const agility = m.ageSec < m.burnSec ? m.turnRateRadS : m.turnRateRadS * 0.55;
         _dir.lerp(_toPlayer, Math.min(1, agility * dt)).normalize();
