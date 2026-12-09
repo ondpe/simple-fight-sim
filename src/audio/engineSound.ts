@@ -24,6 +24,20 @@ export class EngineAudio {
     return this.enabled;
   }
 
+  setPaused(paused: boolean): void {
+    if (!this.ctx) return;
+    if (paused) {
+      if (this.engineGain) this.engineGain.gain.value = 0;
+      if (this.windGain) this.windGain.gain.value = 0;
+      if (this.stallGain) this.stallGain.gain.value = 0;
+      if (this.ctx.state === 'running') {
+        void this.ctx.suspend();
+      }
+    } else if (this.enabled && this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+  }
+
   private init(): void {
     const ctx = new AudioContext();
     this.ctx = ctx;

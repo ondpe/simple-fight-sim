@@ -309,6 +309,10 @@ async function bootstrap(): Promise<void> {
 
   const togglePause = () => {
     paused = !paused;
+    if (paused && document.pointerLockElement) {
+      document.exitPointerLock?.();
+    }
+    audio.setPaused(paused);
     topBarHandle?.setPauseBanner(paused);
     mobileCtrl?.setPaused(paused);
   };
@@ -1309,14 +1313,16 @@ async function bootstrap(): Promise<void> {
       threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z })),
     );
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
-    audio.update(
-      telemetry.rpm,
-      controls.state.engineOn && !fdm.crashed,
-      telemetry.iasKt,
-      telemetry.stallWarning,
-      currentSpec.engine.maxRpm,
-      currentSpec.engine.type === 'jet',
-    );
+    if (!paused) {
+      audio.update(
+        telemetry.rpm,
+        controls.state.engineOn && !fdm.crashed,
+        telemetry.iasKt,
+        telemetry.stallWarning,
+        currentSpec.engine.maxRpm,
+        currentSpec.engine.type === 'jet',
+      );
+    }
 
     renderer.render(scene, camera);
   }

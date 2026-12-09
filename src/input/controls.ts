@@ -336,14 +336,11 @@ export class FlightControls {
     const rollKey = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
 
     if (pitchKey !== 0) {
-      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 2.3));
+      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 1.15));
     } else if (this.gyroActive) {
       this.stickPitch = this.gyroPitch;
-    } else if (!this.pointerLocked) {
-      // Gently self-center when flying with arrow keys
-      this.stickPitch *= Math.max(0, 1 - dt * 4.5);
-      if (Math.abs(this.stickPitch) < 0.005) this.stickPitch = 0;
     }
+    // Note: pitch stick intentionally holds its position when ArrowUp/ArrowDown is released (press R to center)
 
     if (rollKey !== 0) {
       this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + rollKey * dt * 2.4));
