@@ -15,6 +15,13 @@ function el<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
+export interface HudObjectiveCue {
+  kind: 'primary' | 'secondary' | 'rtb';
+  label: string;
+  bearingDeg: number;
+  distNm: number;
+}
+
 export class FlightHud {
   private readonly svg: SVGSVGElement;
   visible = true;
@@ -67,6 +74,11 @@ export class FlightHud {
   private locDiamond!: SVGPolygonElement;
   private gsDiamond!: SVGPolygonElement;
   private gsScaleGroup!: SVGGElement;
+
+  // Mission objective steering caret below top heading box
+  private objCueGroup!: SVGGElement;
+  private objCueCaret!: SVGPolygonElement;
+  private objCueText!: SVGTextElement;
 
   /** Pixels per degree in HUD viewBox (1200x700) matching ~62 deg vertical camera FOV */
   private readonly pxPerDeg = 700 / 62;
@@ -205,6 +217,20 @@ export class FlightHud {
     this.hdgBoxText = el('text', { x: cx, y: 102, fill: '#5dff9e', 'font-size': 17, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, '000°');
     this.svg.appendChild(this.hdgBoxText);
 
+    // Objective steering bar (±45° around heading) + sliding triangle caret (PRI -> SEC -> Nearest Friendly Base)
+    const steerY = 117;
+    this.svg.appendChild(el('line', { x1: cx - 180, y1: steerY, x2: cx + 180, y2: steerY, stroke: 'rgba(93,255,158,0.38)', 'stroke-width': 1.2 }));
+    for (const deg of [-45, -30, -15, 0, 15, 30, 45]) {
+      const tx = cx + deg * 4;
+      const h = deg === 0 ? 7 : deg % 30 === 0 ? 5 : 3;
+      this.svg.appendChild(el('line', { x1: tx, y1: steerY - h, x2: tx, y2: steerY, stroke: 'rgba(93,255,158,0.55)', 'stroke-width': deg === 0 ? 1.8 : 1.1 }));
+    }
+    this.objCueGroup = el('g', { transform: `translate(${cx} ${steerY})`, visibility: 'hidden' });
+    this.objCueCaret = el('polygon', { points: '0,2 -7,13 7,13', fill: '#ffd166', stroke: '#08120c', 'stroke-width': 1 });
+    this.objCueText = el('text', { x: 0, y: 24, fill: '#ffd166', 'font-size': 10.5, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, '');
+    this.objCueGroup.append(this.objCueCaret, this.objCueText);
+    this.svg.appendChild(this.objCueGroup);
+
     // Virtual Joystick indicator (bottom-left of HUD center)
     this.stickBox = el('g', { transform: 'translate(295 495)' });
     this.stickBox.appendChild(el('rect', { x: -30, y: -30, width: 60, height: 60, rx: 6, fill: 'rgba(6,14,10,0.32)', stroke: 'rgba(93,255,158,0.4)', 'stroke-width': 1 }));
@@ -308,8 +334,8 @@ export class FlightHud {
     this.svg.appendChild(this.aaReticle);
 
     // RWR Threat Alert Banner + Combat Event Toast
-    this.rwrAlertText = el('text', { x: cx, y: 132, fill: '#ff4d4d', 'font-size': 16, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
-    this.combatToastText = el('text', { x: cx, y: 158, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
+    this.rwrAlertText = el('text', { x: cx, y: 160, fill: '#ff4d4d', 'font-size': 16, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
+    this.combatToastText = el('text', { x: cx, y: 184, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '800', visibility: 'hidden' }, '');
     this.cmText = el('text', { x: 256, y: cy + 136, fill: '#8fffbc', 'font-size': 11, 'font-family': 'monospace' }, 'M61 940  CHF 30  FLR 30');
     this.scoreText = el('text', { x: 952, y: cy + 122, fill: '#7cffb2', 'font-size': 12, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, 'SCORE 0');
     this.svg.append(this.rwrAlertText, this.combatToastText, this.cmText, this.scoreText);
@@ -330,6 +356,7 @@ export class FlightHud {
     windSpeedKt = 0,
     apFmaText = '',
     combat: CombatAvionicsSnapshot | null = null,
+    objectiveCue: HudObjectiveCue | null = null,
   ): void {
     if (!this.visible) return;
     const cx = 600;
@@ -357,6 +384,33 @@ export class FlightHud {
     this.hdgBoxText.textContent = `${String(Math.round(t.headingDeg) % 360).padStart(3, '0')}°`;
     this.destLabel.textContent = destSummary ?? '';
     this.apFmaLabel.textContent = apFmaText;
+
+    // Mission objective steering triangle (PRI -> SEC -> Nearest Friendly Base)
+    if (objectiveCue) {
+      let rel = ((objectiveCue.bearingDeg - t.headingDeg + 540) % 360) - 180;
+      const color =
+        objectiveCue.kind === 'primary'
+          ? '#ffd166'
+          : objectiveCue.kind === 'secondary'
+            ? '#38bdf8'
+            : '#4ade80';
+      const clamped = Math.max(-45, Math.min(45, rel));
+      const cueX = cx + clamped * 4;
+      this.objCueGroup.setAttribute('visibility', 'visible');
+      this.objCueGroup.setAttribute('transform', `translate(${cueX.toFixed(1)} 117)`);
+      if (rel < -45) {
+        this.objCueCaret.setAttribute('points', '-10,7 2,1 2,13');
+      } else if (rel > 45) {
+        this.objCueCaret.setAttribute('points', '10,7 -2,1 -2,13');
+      } else {
+        this.objCueCaret.setAttribute('points', '0,2 -7,13 7,13');
+      }
+      this.objCueCaret.setAttribute('fill', color);
+      this.objCueText.setAttribute('fill', color);
+      this.objCueText.textContent = `${objectiveCue.label} ${objectiveCue.distNm.toFixed(0)}NM`;
+    } else {
+      this.objCueGroup.setAttribute('visibility', 'hidden');
+    }
 
     // F-15E fighter telemetry readouts
     this.machText.textContent = `M ${t.mach.toFixed(2)}`;

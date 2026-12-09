@@ -1194,6 +1194,52 @@ async function bootstrap(): Promise<void> {
     if (!paused && !fdm.crashed) {
       combatAudio.updateRwrTone(rawDt, combatSnapshot.highestRwr);
     }
+    // Compute active mission steering cue: Primary -> Secondary -> Nearest Friendly Airbase / Carrier
+    let objectiveCue: import('./ui/hud').HudObjectiveCue | null = null;
+    if (activeMission) {
+      if (!avionics.destroyedIds.has(activeMission.primary.id)) {
+        const dx = activeMission.primary.x - fdm.position.x;
+        const dz = activeMission.primary.z - fdm.position.z;
+        objectiveCue = {
+          kind: 'primary',
+          label: 'PRI',
+          bearingDeg: ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360,
+          distNm: Math.hypot(dx, dz) * M_TO_NM,
+        };
+      } else if (!avionics.destroyedIds.has(activeMission.secondary.id)) {
+        const dx = activeMission.secondary.x - fdm.position.x;
+        const dz = activeMission.secondary.z - fdm.position.z;
+        objectiveCue = {
+          kind: 'secondary',
+          label: 'SEC',
+          bearingDeg: ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360,
+          distNm: Math.hypot(dx, dz) * M_TO_NM,
+        };
+      } else {
+        const friendly = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
+        const pool = friendly.length > 0 ? friendly : airports;
+        let nearest = pool[0];
+        let bestD = Infinity;
+        for (const ap of pool) {
+          const d = Math.hypot(ap.x - fdm.position.x, ap.z - fdm.position.z);
+          if (d < bestD) {
+            bestD = d;
+            nearest = ap;
+          }
+        }
+        if (nearest) {
+          const dx = nearest.x - fdm.position.x;
+          const dz = nearest.z - fdm.position.z;
+          objectiveCue = {
+            kind: 'rtb',
+            label: `RTB ${nearest.icao}`,
+            bearingDeg: ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360,
+            distNm: bestD * M_TO_NM,
+          };
+        }
+      }
+    }
+
     hud.update(
       telemetry,
       controls.stickRoll,
@@ -1205,6 +1251,7 @@ async function bootstrap(): Promise<void> {
       wind.speedKt,
       autopilot.state.fmaText,
       combatSnapshot,
+      objectiveCue,
     );
     mfdConsole.update(
       rawDt,

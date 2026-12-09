@@ -314,12 +314,22 @@ export class FlightDynamicsModel {
     const rawGroundEffect = hOverB < 1.0 ? Math.max(0, 1 - hOverB) ** 2 : 0;
     const groundEffect = rawGroundEffect * (1 - this.speedBrakePos * 0.72);
 
-    // Optional Auto-Yaw coordination helper (active in flight; gentle on ground)
-    let yawCmd = inputs.yaw;
+    const speedSqPre = vAirBody.lengthSq();
+    const qDynPre = 0.5 * atm.density * speedSqPre;
+    const isFighterFbw = Boolean(spec.fighter);
+    // Fly-By-Wire dynamic pressure gain scheduling: keeps stick authority smooth & flutter-free from 150 kt to Mach 2+
+    const fbwGain =
+      isFighterFbw && !this.onGround
+        ? 1 / Math.sqrt(1 + Math.pow(qDynPre / 6800, 1.35))
+        : 1.0;
+
+    // Optional Auto-Yaw coordination helper (gain-scheduled for FBW fighters to prevent high-speed Dutch roll)
+    let yawCmd = inputs.yaw * (isFighterFbw && !this.onGround ? Math.max(0.22, fbwGain) : 1.0);
     if (inputs.autoYaw && !this.onGround) {
       const fwdSpd = Math.max(15, -vAirBody.z);
       const beta = Math.atan2(vAirBody.x, fwdSpd);
-      const autoCoord = inputs.roll * 0.22 - beta * 1.4 - this.angularVelocity.y * 0.25;
+      const yawScale = isFighterFbw ? Math.min(0.65, fbwGain * 0.9) : 1.0;
+      const autoCoord = (inputs.roll * 0.16 - beta * 1.15 - this.angularVelocity.y * 0.32) * yawScale;
       yawCmd = Math.max(-1, Math.min(1, yawCmd + autoCoord));
     }
 
@@ -327,13 +337,14 @@ export class FlightDynamicsModel {
     _vTorque.set(0, 0, 0);
 
     // 1. Aerodynamic surfaces (driven by air-relative velocity including wind & gusts)
+    const rollCmd = inputs.roll * (isFighterFbw && !this.onGround ? Math.max(0.24, fbwGain * 1.05) : 1.0);
     const wingClDelta = this.flapNormalized * spec.flapClMax + (sb ? this.speedBrakePos * sb.liftDumpCl : 0);
     const wingCdDelta = this.flapNormalized * spec.flapCdMax + (sb ? this.speedBrakePos * sb.dragCd : 0);
     this.accumulateSurface(
       spec.surfaces.leftWing,
       vAirBody,
       atm.density,
-      inputs.roll,
+      rollCmd,
       wingClDelta,
       wingCdDelta,
       groundEffect,
@@ -342,21 +353,22 @@ export class FlightDynamicsModel {
       spec.surfaces.rightWing,
       vAirBody,
       atm.density,
-      -inputs.roll,
+      -rollCmd,
       wingClDelta,
       wingCdDelta,
       groundEffect,
     );
     // Flap & speedbrake pitching moments
-    const speedSq = vAirBody.lengthSq();
-    const qDyn = 0.5 * atm.density * speedSq;
+    const speedSq = speedSqPre;
+    const qDyn = qDynPre;
     _vTorque.x += this.flapNormalized * spec.flapPitchMoment * (qDyn / 900);
     if (sb && this.speedBrakePos > 0.001) {
       _vTorque.x += this.speedBrakePos * sb.pitchMoment * (qDyn / 900);
     }
 
-    // Horizontal tail (elevator + trim)
-    const elevCmd = Math.max(-1.25, Math.min(1.25, inputs.pitch + inputs.trim * 0.45));
+    // Horizontal tail (elevator + trim, FBW gain-scheduled at high dynamic pressure)
+    const pitchScale = isFighterFbw && !this.onGround ? Math.max(0.28, fbwGain * 1.12) : 1.0;
+    const elevCmd = Math.max(-1.25, Math.min(1.25, (inputs.pitch + inputs.trim * 0.45) * pitchScale));
     this.accumulateSurface(spec.surfaces.hTail, vAirBody, atm.density, -elevCmd, 0, 0, 0);
 
     // Vertical tail (rudder — naturally takes over directional authority as airspeed rises!)
@@ -541,6 +553,12 @@ export class FlightDynamicsModel {
     _vTorque.y -= this.angularVelocity.y * (iy * 0.08);
     _vTorque.z -= this.angularVelocity.z * (iz * 0.10);
 
+    // FBW lateral sideslip (beta) suppressor — eliminates Dutch roll without stalling low-speed handling
+    if (isFighterFbw && !this.onGround && speedSq > 1600) {
+      const airFactor = Math.min(1, (Math.sqrt(speedSq) - 40) / 80);
+      _vForce.x -= vAirBody.x * spec.massKg * 0.55 * airFactor;
+    }
+
     // Record specific (non-gravitational) body acceleration for slip ball & G-meter
     this.lastNonGravBodyAcc.copy(_vForce).divideScalar(spec.massKg);
     const rawSlip = -this.lastNonGravBodyAcc.x / (0.22 * G);
@@ -580,6 +598,20 @@ export class FlightDynamicsModel {
     this.angularVelocity.x = Math.max(-5, Math.min(5, wx + alphaX * dt));
     this.angularVelocity.y = Math.max(-5, Math.min(5, wy + alphaY * dt));
     this.angularVelocity.z = Math.max(-6, Math.min(6, wz + alphaZ * dt));
+
+    // Unconditionally stable implicit 3-axis FBW SAS / Yaw Damper for fighters:
+    // completely suppresses pitch flutter, wing rock, and yaw-roll Dutch roll at all speeds up to Mach 2+.
+    if (isFighterFbw && !this.onGround) {
+      const qNorm = Math.min(2.8, qDyn / 11000);
+      const stickIdlePitch = Math.abs(inputs.pitch) < 0.04 ? 1.45 : 1.0;
+      const stickIdleRoll = Math.abs(inputs.roll) < 0.04 ? 1.55 : 1.0;
+      const dampPitch = (2.6 + 2.1 * qNorm) * stickIdlePitch;
+      const dampYaw = 4.2 + 2.8 * qNorm;
+      const dampRoll = (3.4 + 2.2 * qNorm) * stickIdleRoll;
+      this.angularVelocity.x *= Math.exp(-dampPitch * dt);
+      this.angularVelocity.y *= Math.exp(-dampYaw * dt);
+      this.angularVelocity.z *= Math.exp(-dampRoll * dt);
+    }
 
     // Integrate quaternion: q(t+dt) = q(t) * exp(0.5 * omega * dt)
     const wMag = this.angularVelocity.length();
