@@ -1228,7 +1228,7 @@ async function bootstrap(): Promise<void> {
       incomingRwr,
       playerHealthPct,
       combatWorld.getActiveOrdnancePositions(),
-      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ pos: m.pos, name: m.name })),
+      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ pos: m.pos, name: m.name, guidance: m.guidance })),
     );
     if (!paused && !fdm.crashed) {
       combatAudio.updateRwrTone(rawDt, combatSnapshot.highestRwr);
@@ -1310,7 +1310,7 @@ async function bootstrap(): Promise<void> {
         bankRad: f.bankRad,
         label: f.spec.type,
       })),
-      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z })),
+      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z, guidance: m.guidance })),
     );
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
     if (!paused) {

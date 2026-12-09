@@ -143,7 +143,7 @@ export class F15MfdConsole {
       bankRad: number;
       label: string;
     }[] = [],
-    incomingMissiles: { x: number; z: number }[] = [],
+    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[] = [],
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
     this.rangeLabel.textContent = `HSD ${combat.radarRangeNm}NM`;
@@ -162,7 +162,7 @@ export class F15MfdConsole {
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
     fighters: { id: string; x: number; z: number; label: string }[],
-    incomingMissiles: { x: number; z: number }[],
+    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[],
   ): void {
     const ctx = this.hsdCtx;
     const w = this.hsdCanvas.width;
@@ -226,44 +226,95 @@ export class F15MfdConsole {
     }
     ctx.restore();
 
-    // Draw airports & carrier
+    // Draw airports & carrier (distinct F-15 SE2 airfield runway / carrier deck symbols)
     ctx.font = '9px monospace';
     for (const ap of this.airports) {
       const [sx, sy] = toScreen(ap.x, ap.z);
-      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
-      const color = ap.type === 'carrier' ? '#38bdf8' : ap.faction === 'enemy' ? '#f59e0b' : '#22d3ee';
+      if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+      const color = ap.type === 'carrier' ? '#38bdf8' : ap.faction === 'enemy' ? '#f87171' : '#22d3ee';
+      ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.fillRect(sx - 2.5, sy - 2.5, 5, 5);
+      ctx.lineWidth = 1.4;
+      if (ap.type === 'carrier') {
+        // Aircraft carrier deck silhouette
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, sy + 2);
+        ctx.lineTo(sx - 3, sy - 3);
+        ctx.lineTo(sx + 6, sy - 3);
+        ctx.lineTo(sx + 5, sy + 2);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Airfield runway symbol [=]
+        ctx.beginPath();
+        ctx.moveTo(sx - 5, sy - 2);
+        ctx.lineTo(sx + 5, sy - 2);
+        ctx.moveTo(sx - 5, sy + 2);
+        ctx.lineTo(sx + 5, sy + 2);
+        ctx.moveTo(sx, sy - 2);
+        ctx.lineTo(sx, sy + 2);
+        ctx.stroke();
+      }
       if (ap.type === 'carrier' || ap.type === 'large_airport') {
-        ctx.fillText(ap.icao, sx + 4, sy + 3);
+        ctx.fillText(ap.icao, sx + 6, sy + 3);
       }
     }
 
-    // Draw military targets (highlight active mission objective: PRI gold -> SEC cyan)
+    // Draw military targets with distinct F-15 SE2 category icons (radar/SAM vs ships vs ground buildings)
     const lockedId = combat.lockedTarget?.target.id;
     const objId = combat.activeObjectiveId;
     const objColor = combat.activeObjectiveRole === 'secondary' ? '#38bdf8' : '#ffd166';
     for (const t of this.targets) {
       if (destroyedIds.has(t.id)) continue;
       const [sx, sy] = toScreen(t.x, t.z);
-      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
       const isLocked = t.id === lockedId;
       const isObj = t.id === objId;
-      ctx.strokeStyle = isObj ? objColor : isLocked ? '#ffffff' : '#facc15';
-      ctx.fillStyle = isObj ? objColor : isLocked ? '#ffffff' : 'rgba(250, 204, 21, 0.7)';
-      const rDia = isObj ? 5.5 : 4;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - rDia);
-      ctx.lineTo(sx + rDia, sy);
-      ctx.lineTo(sx, sy + rDia);
-      ctx.lineTo(sx - rDia, sy);
-      ctx.closePath();
-      ctx.fill();
+      const isRadarOrSam =
+        t.category === 'radar_site' ||
+        t.category === 'sam_site' ||
+        (t.samRangeKm > 0 && t.samType !== 'SA-13' && t.samType !== 'SA-14' && t.samType !== 'SA-N-5');
+      const baseColor = isObj ? objColor : isLocked ? '#ffffff' : isRadarOrSam ? '#fb923c' : '#facc15';
+      ctx.strokeStyle = baseColor;
+      ctx.fillStyle = baseColor;
+      ctx.lineWidth = 1.3;
+
+      if (isRadarOrSam) {
+        // Distinct Radar / SAM dish + wave arc icon
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5.2, -Math.PI * 0.85, -Math.PI * 0.15);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 2.5);
+        ctx.lineTo(sx - 3.2, sy + 3.8);
+        ctx.lineTo(sx + 3.2, sy + 3.8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (t.category === 'naval_vessel') {
+        // Ship hull icon
+        ctx.beginPath();
+        ctx.moveTo(sx - 5, sy);
+        ctx.lineTo(sx - 2, sy - 2.5);
+        ctx.lineTo(sx + 4, sy - 2.5);
+        ctx.lineTo(sx + 5.5, sy);
+        ctx.lineTo(sx + 3, sy + 2.5);
+        ctx.lineTo(sx - 4, sy + 2.5);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Standard ground target (bunker / refinery / bridge / depot / SCUD): crisp square
+        const rSq = isObj ? 4.5 : 3.5;
+        ctx.fillRect(sx - rSq, sy - rSq, rSq * 2, rSq * 2);
+      }
+
       if (isObj) {
         ctx.font = 'bold 8.5px monospace';
+        ctx.fillStyle = objColor;
         ctx.fillText(combat.activeObjectiveRole === 'secondary' ? 'SEC' : 'PRI', sx + 7, sy - 5);
       }
       if (isLocked && combat.mode !== 'AA') {
+        ctx.strokeStyle = isObj ? objColor : '#ffffff';
+        ctx.lineWidth = 1.2;
         ctx.strokeRect(sx - 7, sy - 7, 14, 14);
         // Bearing cue line from ownship to locked target
         ctx.strokeStyle = isObj ? objColor : 'rgba(255, 255, 255, 0.45)';
@@ -298,13 +349,21 @@ export class F15MfdConsole {
       }
     }
 
-    // Draw incoming enemy missiles (bright flashing red dots)
+    // Draw incoming enemy missiles with F-15 SE2 blinking threat colors:
+    // Yellow blinking = IR (Flare), Red blinking = Radar (Chaff), Yellow/Red alternating = Dual (ECM + Maneuver)
+    const blinkOn = Math.floor(performance.now() / 160) % 2 === 0;
     for (const m of incomingMissiles) {
       const [sx, sy] = toScreen(m.x, m.z);
       if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
-      ctx.fillStyle = '#ff2222';
+      if (m.guidance === 'dual') {
+        ctx.fillStyle = blinkOn ? '#ffe033' : '#ff3333';
+      } else if (m.guidance === 'radar') {
+        ctx.fillStyle = blinkOn ? '#ff3333' : 'rgba(255, 51, 51, 0.35)';
+      } else {
+        ctx.fillStyle = blinkOn ? '#ffe033' : 'rgba(255, 224, 51, 0.35)';
+      }
       ctx.beginPath();
-      ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
 

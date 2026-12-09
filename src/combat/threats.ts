@@ -83,7 +83,7 @@ export interface EnemyFighter {
 export interface IncomingMissile {
   id: string;
   name: string;
-  guidance: 'radar' | 'ir';
+  guidance: 'radar' | 'ir' | 'dual';
   launcherName: string;
   mesh: THREE.Mesh;
   pos: THREE.Vector3;
@@ -137,8 +137,9 @@ function buildFighterMesh(): THREE.Group {
   return g;
 }
 
-function samGuidance(samType: string): 'radar' | 'ir' {
+function samGuidance(samType: string): 'radar' | 'ir' | 'dual' {
   if (samType === 'SA-13' || samType === 'SA-14' || samType === 'SA-N-5') return 'ir';
+  if (samType === 'SA-10' || samType === 'SA-11' || samType === 'SA-12' || samType === 'Hawk') return 'dual';
   return 'radar';
 }
 
@@ -256,7 +257,7 @@ export class ThreatManager {
 
   private launchEnemyMissile(
     name: string,
-    guidance: 'radar' | 'ir',
+    guidance: 'radar' | 'ir' | 'dual',
     launcherName: string,
     origin: THREE.Vector3,
     initialDir: THREE.Vector3,
@@ -434,17 +435,27 @@ export class ThreatManager {
 
       if (!m.spoofed) {
         // 1) Check Chaff / Flares proximity spoofing (immediately silences launch warning & RWR tone)
-        const decoys = m.guidance === 'ir' ? activeFlares : activeChaff;
+        // IR (yellow) -> Flares; Radar (red) -> Chaff; Dual (yellow/red) -> resistant to decoys unless ECM is ON + maneuver
+        const decoys =
+          m.guidance === 'ir'
+            ? activeFlares
+            : m.guidance === 'radar'
+              ? activeChaff
+              : [...activeChaff, ...activeFlares];
         for (const dPos of decoys) {
           if (m.pos.distanceTo(dPos) < 1200) {
             const spoofChance =
-              m.guidance === 'radar'
+              m.guidance === 'dual'
                 ? ecmOn
-                  ? 0.94
-                  : 0.80
-                : afterburnerOn
-                  ? 0.55
-                  : 0.82;
+                  ? 0.62
+                  : 0.14
+                : m.guidance === 'radar'
+                  ? ecmOn
+                    ? 0.94
+                    : 0.80
+                  : afterburnerOn
+                    ? 0.55
+                    : 0.82;
             if (Math.random() < spoofChance) {
               m.spoofed = true;
               // Veer missile off-course toward decoy so player visually sees it miss

@@ -21,6 +21,7 @@ export interface HudOrdnanceBox {
   y: number;
   kind: 'friendly' | 'enemy';
   label: string;
+  guidance?: 'ir' | 'radar' | 'dual';
 }
 
 export interface LockedTargetInfo {
@@ -380,7 +381,7 @@ export class CombatAvionics {
     incomingRwrAlerts: { code: string; relBearingDeg: number; name: string }[] = [],
     healthPct = 100,
     friendlyOrdnance: { pos: THREE.Vector3; label: string }[] = [],
-    enemyMissiles: { pos: THREE.Vector3; name: string }[] = [],
+    enemyMissiles: { pos: THREE.Vector3; name: string; guidance: 'ir' | 'radar' | 'dual' }[] = [],
   ): CombatAvionicsSnapshot {
     const CANNON_RANGE_M = 2500;
     const activeAgSpec = loadout ? WEAPON_CATALOG[loadout.selectedAgId] : undefined;
@@ -474,7 +475,7 @@ export class CombatAvionics {
     for (const m of enemyMissiles) {
       const p = projectWorldToHud(m.pos.x, m.pos.y, m.pos.z, camera);
       if (p.inView) {
-        hudOrdnance.push({ x: p.x, y: p.y, kind: 'enemy', label: m.name });
+        hudOrdnance.push({ x: p.x, y: p.y, kind: 'enemy', label: m.name, guidance: m.guidance });
       }
     }
 

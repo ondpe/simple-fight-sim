@@ -575,15 +575,26 @@ export class FlightHud {
         this.tdBoxGroup.setAttribute('visibility', 'hidden');
       }
 
-      // Render green squares around own fired weapons and yellow squares around incoming enemy missiles
+      // Render green squares around own fired weapons and F-15 SE2 blinking threat squares around incoming enemy missiles:
+      // Yellow blinking = IR (Flares), Red blinking = Radar (Chaff), Yellow/Red alternating = Dual/Advanced (ECM + Maneuver)
       while (this.ordnanceLayer.firstChild) {
         this.ordnanceLayer.removeChild(this.ordnanceLayer.firstChild);
       }
+      const blinkOn = Math.floor(performance.now() / 160) % 2 === 0;
       for (const box of combat.hudOrdnance) {
         const isFriendly = box.kind === 'friendly';
         const sz = isFriendly ? 16 : 20;
         const half = sz * 0.5;
-        const col = isFriendly ? '#39ff6a' : '#ffe033';
+        let col = '#39ff6a';
+        if (!isFriendly) {
+          if (box.guidance === 'dual') {
+            col = blinkOn ? '#ffe033' : '#ff3333';
+          } else if (box.guidance === 'radar') {
+            col = blinkOn ? '#ff3333' : 'rgba(255, 51, 51, 0.35)';
+          } else {
+            col = blinkOn ? '#ffe033' : 'rgba(255, 224, 51, 0.35)';
+          }
+        }
         this.ordnanceLayer.appendChild(
           el('rect', {
             x: (box.x - half).toFixed(1),
@@ -592,7 +603,7 @@ export class FlightHud {
             height: sz,
             fill: 'none',
             stroke: col,
-            'stroke-width': isFriendly ? 1.8 : 2.1,
+            'stroke-width': isFriendly ? 1.8 : 2.2,
           }),
         );
       }
