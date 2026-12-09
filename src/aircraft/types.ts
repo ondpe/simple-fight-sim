@@ -142,5 +142,7 @@ export interface AircraftSpec {
     maxGLoad: number;
     minGLoad: number;
     maxTouchdownMps: number;
+    /** Radar detection range multiplier (e.g. 0.45 for stealth F-35A, 1.0 for conventional fighters) */
+    stealthRcsFactor?: number;
   };
 }

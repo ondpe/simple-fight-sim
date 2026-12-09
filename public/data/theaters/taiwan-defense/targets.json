@@ -1,0 +1,253 @@
+{
+  "targets": [
+    {
+      "id": "tw_taoyuan_beachhead",
+      "name": "Taoyuan Occupied Airhead & Supply Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 25.078,
+      "lon": 121.232,
+      "headingDeg": 185,
+      "radiusM": 480,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 1950,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Captured Taoyuan International Airport serving as primary PLA airlift & armor beachhead.",
+      "x": 28756,
+      "z": -158965,
+      "elevationM": 25.6
+    },
+    {
+      "id": "tw_songshan_has",
+      "name": "Taipei Songshan Occupied Airbase HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 25.069,
+      "lon": 121.552,
+      "headingDeg": 280,
+      "radiusM": 440,
+      "samType": "SA-11",
+      "samRangeKm": 28,
+      "points": 1800,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Forward helicopter & strike-fighter staging base inside occupied Taipei basin.",
+      "x": 61386,
+      "z": -157963,
+      "elevationM": 4.3
+    },
+    {
+      "id": "tw_hsinchu_has",
+      "name": "Hsinchu Occupied Fighter Base HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 24.818,
+      "lon": 120.938,
+      "headingDeg": 230,
+      "radiusM": 450,
+      "samType": "SA-10",
+      "samRangeKm": 40,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Captured ROCAF base now hosting forward PLA J-16 & J-20 interceptors.",
+      "x": -1224,
+      "z": -130022,
+      "elevationM": 6.6
+    },
+    {
+      "id": "tw_yangmingshan_hq9",
+      "name": "Yangmingshan HQ-9 Long-Range SAM",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 25.175,
+      "lon": 121.545,
+      "headingDeg": 190,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 46,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "High-elevation HQ-9 (S-300 class) battery dominating Northern Taiwan airspace.",
+      "x": 60672,
+      "z": -169763,
+      "elevationM": 809.6
+    },
+    {
+      "id": "tw_keelung_fleet",
+      "name": "Keelung Harbor PLA Amphibious Flotilla",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 25.195,
+      "lon": 121.758,
+      "headingDeg": 210,
+      "radiusM": 300,
+      "samType": "SA-N-6",
+      "samRangeKm": 36,
+      "points": 2000,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Type 075 LHD amphibious assault group and Type 052D destroyer escort off Keelung.",
+      "x": 82392,
+      "z": -171989,
+      "elevationM": 0
+    },
+    {
+      "id": "tw_tamsui_fleet",
+      "name": "Tamsui Strait Landing Force",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 25.215,
+      "lon": 121.355,
+      "headingDeg": 145,
+      "radiusM": 280,
+      "samType": "SA-N-4",
+      "samRangeKm": 16,
+      "points": 1700,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "PLA amphibious landing ships unloading mechanized reinforcements at Tamsui estuary.",
+      "x": 41298,
+      "z": -174216,
+      "elevationM": 0
+    },
+    {
+      "id": "tw_linkou_c2",
+      "name": "Linkou Plateau PLA Invasion HQ Bunker",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 25.085,
+      "lon": 121.378,
+      "headingDeg": 170,
+      "radiusM": 380,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1900,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Forward Eastern Theater Command bunker coordinating the push south toward Taichung.",
+      "x": 43643,
+      "z": -159744,
+      "elevationM": 240.8
+    },
+    {
+      "id": "tw_taoyuan_refinery",
+      "name": "Taoyuan Captured Fuel & Refinery Hub",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 25.035,
+      "lon": 121.305,
+      "headingDeg": 60,
+      "radiusM": 480,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1650,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Captured petroleum refinery fueling PLA mechanized units advancing down Highway 1.",
+      "x": 36200,
+      "z": -154178,
+      "elevationM": 83.2
+    },
+    {
+      "id": "tw_yilan_missile",
+      "name": "Yilan East-Flank DF-16 & SAM Complex",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 24.758,
+      "lon": 121.755,
+      "headingDeg": 180,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 28,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "PLA east-coast lodgment firing anti-ship & ballistic missiles toward Hualien and 7th Fleet.",
+      "x": 82086,
+      "z": -123343,
+      "elevationM": 12.3
+    },
+    {
+      "id": "tw_miaoli_radar",
+      "name": "Miaoli Coastal EW Radar & HQ-17",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 24.565,
+      "lon": 120.785,
+      "headingDeg": 200,
+      "radiusM": 320,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1450,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Forward mobile surveillance radar tracking ROCAF sorties from Tainan & Taichung.",
+      "x": -16825,
+      "z": -101858,
+      "elevationM": 152.6
+    },
+    {
+      "id": "tw_guandu_bridge",
+      "name": "Tamsui / Guandu Strategic Highway Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 25.125,
+      "lon": 121.456,
+      "headingDeg": 110,
+      "radiusM": 280,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1500,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key steel arch bridge linking the Tamsui landing zone to occupied Taipei.",
+      "x": 51597,
+      "z": -164197,
+      "elevationM": 26.1
+    },
+    {
+      "id": "tw_penghu_outpost",
+      "name": "Penghu Strait PLA Naval & Radar Post",
+      "category": "naval_vessel",
+      "faction": "enemy",
+      "lat": 23.565,
+      "lon": 119.525,
+      "headingDeg": 115,
+      "radiusM": 280,
+      "samType": "SA-N-4",
+      "samRangeKm": 16,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Captured Penghu anchorage hosting PLA missile frigates blocking the Taiwan Strait.",
+      "x": -145308,
+      "z": 9462,
+      "elevationM": 0
+    }
+  ]
+}

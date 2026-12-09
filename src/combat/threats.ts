@@ -298,6 +298,7 @@ export class ThreatManager {
     activeChaff: THREE.Vector3[],
     activeFlares: THREE.Vector3[],
     terrain: TerrainQuery,
+    stealthRcsFactor = 1.0,
   ): void {
     // 1. Update Ground SAM batteries (search -> lock -> launch)
     if (!acOnGround) {
@@ -308,8 +309,10 @@ export class ThreatManager {
           this.samCooldowns.set(s.id, cd);
           continue;
         }
+        const guidance = samGuidance(s.samType);
+        const effRangeM = s.samRangeKm * 1000 * (guidance === 'radar' ? stealthRcsFactor : 1.0);
         const distM = Math.hypot(s.x - acPos.x, s.z - acPos.z);
-        if (distM > s.samRangeKm * 1000) {
+        if (distM > effRangeM) {
           this.samLockTimers.set(s.id, 0);
           continue;
         }
@@ -318,8 +321,7 @@ export class ThreatManager {
           this.samLockTimers.set(s.id, 0);
           continue;
         }
-        // Build lock (ECM slows radar lock acquisition significantly)
-        const guidance = samGuidance(s.samType);
+        // Build lock (ECM & Stealth slow radar lock acquisition significantly)
         const lockRate = guidance === 'radar' && ecmOn ? 0.52 : 1.0;
         const lockT = (this.samLockTimers.get(s.id) ?? 0) + dt * lockRate;
         if (lockT >= 4.8) {
@@ -336,6 +338,7 @@ export class ThreatManager {
     }
 
     // 2. Update Enemy CAP / Interceptor Fighters
+    const interceptRangeM = 48000 * Math.max(0.45, stealthRcsFactor);
     for (const f of this.fighters) {
       if (!f.alive) continue;
       f.fireCooldown = Math.max(0, f.fireCooldown - dt);
@@ -345,7 +348,7 @@ export class ThreatManager {
       let desiredY: number;
       let desiredZ: number;
 
-      if (!acOnGround && distToPlayer < 48000) {
+      if (!acOnGround && distToPlayer < interceptRangeM) {
         // Intercept player!
         desiredX = acPos.x;
         desiredY = Math.max(terrain.sample(f.pos.x, f.pos.z).heightM + 450, Math.min(9500, acPos.y + 150));

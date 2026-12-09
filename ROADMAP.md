@@ -70,12 +70,16 @@
   4. **Briefing obrazovka** s výběrem výzbroje (`Balanced Strike`, `SEAD Wild Weasel`, `Deep Precision Strike`, `Air Superiority CAP`).
   5. **Automatická detekce bezpečného přistání (RTB)** na koaliční základně / letadlové lodi + tlačítko `★ MISE / DEBRIEF` a kompletní **Debriefing** s povýšením a medailemi.
 
-## Fáze 6 — Další bojiště, Gripen C a vylepšení
-- [x] Přidán druhý letoun **Saab JAS-39C Gripen** (`src/aircraft/gripenC.json`) s 6-DoF fyzikou (Volvo RM12, 80.5 kN AB, STOL krátký vzlet/přistání, vysoká obratnost) — přepínatelný v Briefingu i v horní liště.
-- [x] Přidána 3 nová předpočítaná bojiště přes `scripts/build-theater.mjs` (celkem 4 hratelné kampaně přepínatelné v Briefingu):
+## Fáze 6 — Další bojiště, Gripen C, F-35A a vylepšení
+- [x] Přidány další dva letouny (celkem 3 stíhačky v Briefingu i horní liště):
+  - **Saab JAS-39C Gripen** (`src/aircraft/gripenC.json`) — Volvo RM12, 86.5 kN AB, STOL krátký vzlet/přistání, vysoká obratnost.
+  - **Lockheed Martin F-35A Lightning II** (`src/aircraft/f35a.json`) — P&W F135, 191 kN AB, **stealth RCS (`0.45×`)** zkracující detekční a zaměřovací dosah nepřátelských SAM radarů a stíhačů o 55 %.
+- [x] Celkem **6 předpočítaných bojišť** přes `scripts/build-theater.mjs` přepínatelných v Briefingu:
   - **Perský záliv — Desert Storm (1991)** (`persian-gulf`, `OEDR` Dhahran + `USS Ranger CV-61`)
   - **Perský záliv / Írán — US Strike (Současnost)** (`iran-strike`, `USS Abraham Lincoln CVN-72` + SAE vs. Hormuz / Bandar Abbás / S-300 / rafinérie / IRGC lodě)
   - **Obrana Ukrajiny — Ruské rafinérie v týlu (Současnost)** (`ukraine-deep-strike`, Charkov / Dnipro / Čuhujiv vs. Novošachtinsk, Liski, Kamensk, S-400, Millerovo, Baltimor)
+  - **Obrana NATO — CZ & PL vs. RU / SK / HU (F-35A)** (`nato-east-front`, Ostrava, Brno, Náměšť, Čáslav, Krakov, Katovice vs. Sliač, Malacky, Slovnaft, Žilina Iskander, Tatry S-400, Pápa, Százhalombatta)
+  - **Obrana Tchaj-wanu — Jih & Východ vs. Invaze ČLR (F-35A)** (`taiwan-defense`, Hualien Chiashan, Taitung, Tainan, Kaohsiung, Pingtung + `USS Ronald Reagan CVN-76` vs. obsazený sever Tchaj-pej/Taoyuan/Hsinchu, HQ-9 a invazní flotila u Keelungu a Tamsui)
   - **Střední Evropa — Fulda Gap (Studená válka)** (`central-europe`, Ramstein AB & Německo vs. PVO a tankové sklady)
-- [x] **Parní katapult a záchytná lana (3-wire)** na letadlových lodích `CV-61` a `CVN-72` (`src/physics/fdm.ts`).
+- [x] **Parní katapult a záchytná lana (3-wire)** na letadlových lodích `CV-61`, `CVN-72` a `CVN-76` (`src/physics/fdm.ts`).
 - [x] **Procedurální WebAudio bojové zvuky** (`src/audio/combatAudio.ts`): RWR lock/launch tóny, odpal raket, shoz bomb, 20mm Vulcan, chaff/flares, exploze a zásahový signál.

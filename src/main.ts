@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import f15eJson from './aircraft/f15e.json';
 import gripenCJson from './aircraft/gripenC.json';
+import f35aJson from './aircraft/f35a.json';
 import type { AircraftSpec } from './aircraft/types';
 import { CombatAudio } from './audio/combatAudio';
 import { EngineAudio } from './audio/engineSound';
@@ -68,7 +69,11 @@ function resolveActiveTheater(): TheaterId {
 const ACTIVE_THEATER: TheaterId = resolveActiveTheater();
 const THEATER_BASE_URL = `./data/theaters/${ACTIVE_THEATER}`;
 
-const AIRCRAFT_LIST: AircraftSpec[] = [f15eJson as AircraftSpec, gripenCJson as AircraftSpec];
+const AIRCRAFT_LIST: AircraftSpec[] = [
+  f15eJson as AircraftSpec,
+  gripenCJson as AircraftSpec,
+  f35aJson as AircraftSpec,
+];
 
 /** Phase 1 (~700 KB total): terrain DEM + real airports + taxiways + precomputed military targets */
 async function loadCoreData(): Promise<{
@@ -815,6 +820,8 @@ async function bootstrap(): Promise<void> {
     airports.find((a) => a.faction === 'coalition' || a.type === 'carrier')?.icao ??
     airports[0]?.icao ??
     'OEDR';
+  const defaultAircraftId =
+    ACTIVE_THEATER === 'nato-east-front' || ACTIVE_THEATER === 'taiwan-defense' ? 'f35a' : currentSpec.id;
   let activeMission: MissionBriefing = generateMission(
     targets,
     airports,
@@ -822,7 +829,7 @@ async function bootstrap(): Promise<void> {
     'pilot',
     'balanced',
     ACTIVE_THEATER,
-    currentSpec.id,
+    defaultAircraftId,
   );
   let missionWasAirborne = false;
   let missionDebriefed = false;
@@ -1141,6 +1148,7 @@ async function bootstrap(): Promise<void> {
         combatWorld.getActiveCountermeasures('chaff'),
         combatWorld.getActiveCountermeasures('flare'),
         terrain,
+        currentSpec.fighter?.stealthRcsFactor ?? 1.0,
       );
 
       if (!fdm.onGround && telemetry.aglFt > 120) {

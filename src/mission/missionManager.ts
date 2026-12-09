@@ -79,7 +79,13 @@ export interface PilotProfile {
   medals: string[];
 }
 
-export type TheaterId = 'persian-gulf' | 'iran-strike' | 'ukraine-deep-strike' | 'central-europe';
+export type TheaterId =
+  | 'persian-gulf'
+  | 'iran-strike'
+  | 'ukraine-deep-strike'
+  | 'central-europe'
+  | 'nato-east-front'
+  | 'taiwan-defense';
 
 export interface TheaterOption {
   id: TheaterId;
@@ -106,6 +112,18 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: 'Obrana Ukrajiny — Ruské rafinérie v týlu (Současnost)',
     era: 'Současnost',
     subtitle: 'Charkov / Dnipro / Čuhujiv vs. ruské rafinérie & S-400',
+  },
+  {
+    id: 'nato-east-front',
+    label: 'Obrana NATO — CZ & PL vs. RU / SK / HU (F-35A)',
+    era: 'Hypotetická',
+    subtitle: 'Ostrava / Brno / Čáslav / Krakov vs. Sliač, Malacky, Slovnaft & S-400',
+  },
+  {
+    id: 'taiwan-defense',
+    label: 'Obrana Tchaj-wanu — Jih & Východ vs. Invaze ČLR (F-35A)',
+    era: 'Hypotetická',
+    subtitle: 'Hualien / Tainan / Kaohsiung / CVN-76 vs. obsazený sever & invazní flotila',
   },
   {
     id: 'central-europe',

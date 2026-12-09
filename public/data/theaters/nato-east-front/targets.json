@@ -1,0 +1,251 @@
+{
+  "targets": [
+    {
+      "id": "ne_sliac_has",
+      "name": "Sliač Airbase Forward Russian HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 48.638,
+      "lon": 19.134,
+      "headingDeg": 360,
+      "radiusM": 440,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 1850,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Central Slovak airbase hosting forward-deployed Russian Su-34 & Su-35 squadrons.",
+      "x": 49904,
+      "z": 45864,
+      "elevationM": 313.9
+    },
+    {
+      "id": "ne_malacky_has",
+      "name": "Malacky-Kuchyňa Airbase HAS",
+      "category": "airbase_has",
+      "faction": "enemy",
+      "lat": 48.403,
+      "lon": 17.118,
+      "headingDeg": 20,
+      "radiusM": 420,
+      "samType": "SA-11",
+      "samRangeKm": 28,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Western Slovak tactical airbase just 55 km from Brno and South Moravia.",
+      "x": -97182,
+      "z": 72024,
+      "elevationM": 206.3
+    },
+    {
+      "id": "ne_slovnaft_ref",
+      "name": "Bratislava Slovnaft Oil Refinery",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 48.128,
+      "lon": 17.185,
+      "headingDeg": 45,
+      "radiusM": 520,
+      "samType": "SA-10",
+      "samRangeKm": 40,
+      "points": 1950,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key Danube fuel refinery supplying advancing armored columns along the Morava river.",
+      "x": -92293,
+      "z": 102637,
+      "elevationM": 132.8
+    },
+    {
+      "id": "ne_zilina_iskander",
+      "name": "Žilina Iskander-M Launch Complex",
+      "category": "scud_site",
+      "faction": "enemy",
+      "lat": 49.218,
+      "lon": 18.615,
+      "headingDeg": 325,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1900,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Mobile ballistic missile site in northern Slovakia targeting Ostrava and Kraków.",
+      "x": 12038,
+      "z": -18702,
+      "elevationM": 427.5
+    },
+    {
+      "id": "ne_poprad_s400",
+      "name": "Tatry / Poprad S-400 SAM Umbrella",
+      "category": "sam_site",
+      "faction": "enemy",
+      "lat": 49.075,
+      "lon": 20.245,
+      "headingDeg": 345,
+      "radiusM": 360,
+      "samType": "SA-10",
+      "samRangeKm": 46,
+      "points": 1750,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "High-altitude Carpathian S-400 battery denying NATO airspace over southern Poland.",
+      "x": 130962,
+      "z": -2783,
+      "elevationM": 706.1
+    },
+    {
+      "id": "ne_trencin_bridge",
+      "name": "Trenčín Váh River Rail & Highway Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 48.898,
+      "lon": 18.032,
+      "headingDeg": 55,
+      "radiusM": 280,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1450,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Main Váh valley crossing feeding logistics toward the Moravian border passes.",
+      "x": -30497,
+      "z": 16921,
+      "elevationM": 208.5
+    },
+    {
+      "id": "ne_trnava_c2",
+      "name": "Trnava Joint Forward C2 Bunker",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 48.382,
+      "lon": 17.595,
+      "headingDeg": 300,
+      "radiusM": 380,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Hardened command bunker directing western Slovak & Moravian front operations.",
+      "x": -62380,
+      "z": 74362,
+      "elevationM": 149.3
+    },
+    {
+      "id": "ne_papa_depot",
+      "name": "Pápa Airbase Strategic Ammo & Armor Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 47.362,
+      "lon": 17.502,
+      "headingDeg": 340,
+      "radiusM": 440,
+      "samType": "SA-11",
+      "samRangeKm": 26,
+      "points": 1600,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Hungarian airlift logistics hub repurposed as Russian-aligned munitions staging yard.",
+      "x": -69165,
+      "z": 187908,
+      "elevationM": 142.1
+    },
+    {
+      "id": "ne_gyor_bridge",
+      "name": "Győr / Komárno Danube Rail Bridge",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 47.752,
+      "lon": 18.128,
+      "headingDeg": 15,
+      "radiusM": 300,
+      "samType": "SA-13",
+      "samRangeKm": 11,
+      "points": 1500,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Critical Danube railway bridge linking Hungarian supply lines into Slovakia.",
+      "x": -23493,
+      "z": 144493,
+      "elevationM": 109
+    },
+    {
+      "id": "ne_szazhalombatta_ref",
+      "name": "Danube Oil Refinery (Százhalombatta)",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 47.335,
+      "lon": 18.925,
+      "headingDeg": 90,
+      "radiusM": 520,
+      "samType": "SA-10",
+      "samRangeKm": 42,
+      "points": 2000,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Largest petroleum refinery south of Budapest fueling the central front.",
+      "x": 34656,
+      "z": 190914,
+      "elevationM": 122.4
+    },
+    {
+      "id": "ne_kosice_radar",
+      "name": "Prešov / Košice Long-Range EW Radar",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 48.995,
+      "lon": 21.318,
+      "headingDeg": 330,
+      "radiusM": 320,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1400,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Eastern Carpathian early-warning radar monitoring Rzeszów NATO air corridor.",
+      "x": 209247,
+      "z": 6123,
+      "elevationM": 396.9
+    },
+    {
+      "id": "ne_banska_depot",
+      "name": "Zvolen Armored Column Staging Yard",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 48.575,
+      "lon": 19.128,
+      "headingDeg": 290,
+      "radiusM": 400,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1450,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Railhead and mechanized brigade staging area in central Slovakia.",
+      "x": 49466,
+      "z": 52877,
+      "elevationM": 291.3
+    }
+  ]
+}

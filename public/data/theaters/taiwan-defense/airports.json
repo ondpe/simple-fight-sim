@@ -1,0 +1,879 @@
+{
+  "airports": [
+    {
+      "icao": "RCYU",
+      "name": "Hualien Chiashan Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 24.023163,
+      "lon": 121.617991,
+      "x": 68115,
+      "z": -41541,
+      "elevationM": 14.3,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "paved",
+          "lengthM": 2748,
+          "widthM": 45,
+          "elevationM": 14.3,
+          "ends": [
+            {
+              "ident": "03",
+              "x": 67402.6,
+              "z": -40364.6,
+              "headingDeg": 26.4,
+              "papi": true,
+              "ils": {
+                "ident": "HLA",
+                "freqMhz": 110.5,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "21",
+              "x": 68626.3,
+              "z": -42824.8,
+              "headingDeg": 206.4,
+              "papi": true,
+              "ils": {
+                "ident": "HLN",
+                "freqMhz": 109.9,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "03R/21L",
+          "surface": "paved",
+          "lengthM": 2778,
+          "widthM": 23,
+          "elevationM": 14.3,
+          "ends": [
+            {
+              "ident": "03R",
+              "x": 67606.4,
+              "z": -40186.5,
+              "headingDeg": 26.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "21L",
+              "x": 68830.1,
+              "z": -42680,
+              "headingDeg": 206.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CVN76",
+      "name": "USS Ronald Reagan (CVN-76) — 7th Fleet",
+      "type": "carrier",
+      "faction": "coalition",
+      "lat": 23.62,
+      "lon": 122.42,
+      "x": 149897,
+      "z": 3340,
+      "elevationM": 22,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 333,
+          "widthM": 58,
+          "elevationM": 22,
+          "ends": [
+            {
+              "ident": "02",
+              "x": 149853.6,
+              "z": 3500.4,
+              "headingDeg": 15,
+              "papi": true,
+              "ils": {
+                "ident": "CVN76",
+                "freqMhz": 108.1,
+                "glideslopeDeg": 3.5
+              }
+            },
+            {
+              "ident": "20",
+              "x": 149939.8,
+              "z": 3178.8,
+              "headingDeg": 195,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCFN",
+      "name": "Taitung Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.754856,
+      "lon": 121.101794,
+      "x": 15479,
+      "z": 99647,
+      "elevationM": 41.6,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 2450,
+          "widthM": 45,
+          "elevationM": 41.6,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 14683.9,
+              "z": 100588.7,
+              "headingDeg": 38.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 16213.4,
+              "z": 98674.1,
+              "headingDeg": 218.6,
+              "papi": true,
+              "ils": {
+                "ident": "TTT",
+                "freqMhz": 109.7,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCNN",
+      "name": "Tainan International Airport / Tainan Air Base",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 22.950399,
+      "lon": 120.206001,
+      "x": -75866,
+      "z": 77880,
+      "elevationM": 13.4,
+      "runways": [
+        {
+          "id": "18L/36R",
+          "surface": "paved",
+          "lengthM": 3074,
+          "widthM": 45,
+          "elevationM": 13.4,
+          "ends": [
+            {
+              "ident": "18L",
+              "x": -75764.1,
+              "z": 76332.1,
+              "headingDeg": 178.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36R",
+              "x": -75662.1,
+              "z": 79404.5,
+              "headingDeg": 358.1,
+              "papi": true,
+              "ils": {
+                "ident": "TNN",
+                "freqMhz": 110.3,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "18R/36L",
+          "surface": "paved",
+          "lengthM": 3061,
+          "widthM": 45,
+          "elevationM": 13.4,
+          "ends": [
+            {
+              "ident": "18R",
+              "x": -76069.8,
+              "z": 76354.4,
+              "headingDeg": 180,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36L",
+              "x": -76069.8,
+              "z": 79415.7,
+              "headingDeg": 0,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCKH",
+      "name": "Kaohsiung International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 22.577101,
+      "lon": 120.349998,
+      "x": -61183,
+      "z": 119435,
+      "elevationM": 7.6,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 3061,
+          "widthM": 60,
+          "elevationM": 7.6,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -62712,
+              "z": 119379.5,
+              "headingDeg": 92.1,
+              "papi": true,
+              "ils": {
+                "ident": "KHA",
+                "freqMhz": 110.1,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "27",
+              "x": -59653,
+              "z": 119491,
+              "headingDeg": 272.1,
+              "papi": true,
+              "ils": {
+                "ident": "KHH",
+                "freqMhz": 109.5,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCSQ",
+      "name": "Pingtung Air Force Base North",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.700199,
+      "lon": 120.482002,
+      "x": -47722,
+      "z": 105732,
+      "elevationM": 27.6,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2401,
+          "widthM": 45,
+          "elevationM": 27.6,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -48843.8,
+              "z": 106010,
+              "headingDeg": 77.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -46498.2,
+              "z": 105498.1,
+              "headingDeg": 257.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCMQ",
+      "name": "Taichung International Airport / Ching Chuang Kang Air Base",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 24.2647,
+      "lon": 120.621002,
+      "x": -33548,
+      "z": -68428,
+      "elevationM": 200.6,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 3679,
+          "widthM": 45,
+          "elevationM": 200.6,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -33650,
+              "z": -70298.6,
+              "headingDeg": 176.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -33446.2,
+              "z": -66625.1,
+              "headingDeg": 356.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCTP",
+      "name": "Taiwan Taoyuan International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 25.0777,
+      "lon": 121.233002,
+      "x": 28858,
+      "z": -158932,
+      "elevationM": 25.6,
+      "runways": [
+        {
+          "id": "05L/23R",
+          "surface": "paved",
+          "lengthM": 3682,
+          "widthM": 60,
+          "elevationM": 25.6,
+          "ends": [
+            {
+              "ident": "05L",
+              "x": 27124.5,
+              "z": -158397.3,
+              "headingDeg": 49.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23R",
+              "x": 29915.9,
+              "z": -160798.9,
+              "headingDeg": 229.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "05R/23L",
+          "surface": "paved",
+          "lengthM": 3834,
+          "widthM": 60,
+          "elevationM": 25.6,
+          "ends": [
+            {
+              "ident": "05R",
+              "x": 27887.7,
+              "z": -157055,
+              "headingDeg": 49.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23L",
+              "x": 30795,
+              "z": -159554.9,
+              "headingDeg": 229.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCSS",
+      "name": "Taipei Songshan International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 25.067244,
+      "lon": 121.552822,
+      "x": 61470,
+      "z": -157768,
+      "elevationM": 4.1,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "paved",
+          "lengthM": 2653,
+          "widthM": 60,
+          "elevationM": 4.1,
+          "ends": [
+            {
+              "ident": "10",
+              "x": 60162.7,
+              "z": -158063.3,
+              "headingDeg": 91.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": 62814.1,
+              "z": -157974.1,
+              "headingDeg": 271.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCPO",
+      "name": "Hsinchu Air Base",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 24.8180007935,
+      "lon": 120.939002991,
+      "x": -1121,
+      "z": -130022,
+      "elevationM": 6.6,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "paved",
+          "lengthM": 3637,
+          "widthM": 45,
+          "elevationM": 6.6,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -2345.1,
+              "z": -128730.5,
+              "headingDeg": 44.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": 204.3,
+              "z": -131324.3,
+              "headingDeg": 224.5,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCAY",
+      "name": "Gangshan Air Force Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.782499,
+      "lon": 120.263,
+      "x": -70054,
+      "z": 96570,
+      "elevationM": 10.3,
+      "runways": [
+        {
+          "id": "18L/36R",
+          "surface": "paved",
+          "lengthM": 2282,
+          "widthM": 44,
+          "elevationM": 10.3,
+          "ends": [
+            {
+              "ident": "18L",
+              "x": -69951.8,
+              "z": 95334.4,
+              "headingDeg": 180,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36R",
+              "x": -69951.8,
+              "z": 97616.5,
+              "headingDeg": 0,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18R/36L",
+          "surface": "paved",
+          "lengthM": 2462,
+          "widthM": 44,
+          "elevationM": 10.3,
+          "ends": [
+            {
+              "ident": "18R",
+              "x": -70155.6,
+              "z": 95423.4,
+              "headingDeg": 182.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36L",
+              "x": -70257.6,
+              "z": 97883.6,
+              "headingDeg": 2.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCDC",
+      "name": "Pingtung Air Force Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.672579,
+      "lon": 120.461712,
+      "x": -49791,
+      "z": 108807,
+      "elevationM": 23,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2347,
+          "widthM": 45,
+          "elevationM": 23,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -50985.6,
+              "z": 108870.9,
+              "headingDeg": 87.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -48640,
+              "z": 108781.9,
+              "headingDeg": 267.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCGI",
+      "name": "Lüdao Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 22.673901,
+      "lon": 121.466003,
+      "x": 52617,
+      "z": 108659,
+      "elevationM": 8.4,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 1058,
+          "widthM": 23,
+          "elevationM": 8.4,
+          "ends": [
+            {
+              "ident": "17",
+              "x": 52514.5,
+              "z": 108158.5,
+              "headingDeg": 163.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": 52821,
+              "z": 109171.5,
+              "headingDeg": 343.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCKU",
+      "name": "Chiayi Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 23.462577,
+      "lon": 120.390544,
+      "x": -57048,
+      "z": 20864,
+      "elevationM": 21.8,
+      "runways": [
+        {
+          "id": "18L/36R",
+          "surface": "paved",
+          "lengthM": 1625,
+          "widthM": 23,
+          "elevationM": 21.8,
+          "ends": [
+            {
+              "ident": "18L",
+              "x": -56594,
+              "z": 20338.1,
+              "headingDeg": 180,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36R",
+              "x": -56594,
+              "z": 21963.5,
+              "headingDeg": 0,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18R/36L",
+          "surface": "paved",
+          "lengthM": 3052,
+          "widthM": 45,
+          "elevationM": 21.8,
+          "ends": [
+            {
+              "ident": "18R",
+              "x": -57103.6,
+              "z": 19224.9,
+              "headingDeg": 178.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36L",
+              "x": -57001.7,
+              "z": 22275.2,
+              "headingDeg": 358.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCKW",
+      "name": "Hengchun Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.0411,
+      "lon": 120.730003,
+      "x": -22433,
+      "z": 179103,
+      "elevationM": 11.6,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "paved",
+          "lengthM": 1702,
+          "widthM": 30,
+          "elevationM": 11.6,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -22943.5,
+              "z": 178468.2,
+              "headingDeg": 138.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -21821.7,
+              "z": 179748.5,
+              "headingDeg": 318.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCLY",
+      "name": "Lanyu Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.027000427246094,
+      "lon": 121.53500366210938,
+      "x": 59653,
+      "z": 180672,
+      "elevationM": 12.8,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 1226,
+          "widthM": 24,
+          "elevationM": 12.8,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 59040.9,
+              "z": 180060.2,
+              "headingDeg": 131.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 59958.9,
+              "z": 180872.7,
+              "headingDeg": 311.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCQC",
+      "name": "Penghu Magong Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 23.568701,
+      "lon": 119.627998,
+      "x": -134805,
+      "z": 9050,
+      "elevationM": 21.6,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 3005,
+          "widthM": 45,
+          "elevationM": 21.6,
+          "ends": [
+            {
+              "ident": "02",
+              "x": -135212.9,
+              "z": 10486.4,
+              "headingDeg": 17.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": -134294.9,
+              "z": 7625.5,
+              "headingDeg": 197.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCQS",
+      "name": "Chihhang Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 22.7931,
+      "lon": 121.181999,
+      "x": 23657,
+      "z": 95390,
+      "elevationM": 24.7,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 3297,
+          "widthM": 45,
+          "elevationM": 24.7,
+          "ends": [
+            {
+              "ident": "04",
+              "x": 22739.1,
+              "z": 96759.4,
+              "headingDeg": 33.8,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": 24575.1,
+              "z": 94020.8,
+              "headingDeg": 213.8,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "RCWA",
+      "name": "Wang'an Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 23.369108,
+      "lon": 119.503598,
+      "x": -147490,
+      "z": 31269,
+      "elevationM": 35.1,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 921,
+          "widthM": 23,
+          "elevationM": 35.1,
+          "ends": [
+            {
+              "ident": "02",
+              "x": -147653.5,
+              "z": 31692.9,
+              "headingDeg": 19.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": -147347.8,
+              "z": 30824.5,
+              "headingDeg": 199.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

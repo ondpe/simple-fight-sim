@@ -1,0 +1,18 @@
+{
+  "theaterId": "taiwan-defense",
+  "region": "Taiwan Defense — South & East Coast vs PLA Invasion (420×490 km)",
+  "biome": "temperate",
+  "timeZone": "Asia/Taipei",
+  "defaultAirport": "RCYU",
+  "originLat": 23.65,
+  "originLon": 120.95,
+  "halfSizeX": 210000,
+  "halfSizeZ": 245000,
+  "gridX": 421,
+  "gridZ": 491,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 3761
+}

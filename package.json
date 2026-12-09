@@ -10,7 +10,9 @@
     "data:gulf": "node scripts/build-theater.mjs --theater persian-gulf",
     "data:iran": "node scripts/build-theater.mjs --theater iran-strike",
     "data:ukraine": "node scripts/build-theater.mjs --theater ukraine-deep-strike",
-    "data:ceurope": "node scripts/build-theater.mjs --theater central-europe"
+    "data:ceurope": "node scripts/build-theater.mjs --theater central-europe",
+    "data:nato": "node scripts/build-theater.mjs --theater nato-east-front",
+    "data:taiwan": "node scripts/build-theater.mjs --theater taiwan-defense"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

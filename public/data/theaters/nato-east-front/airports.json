@@ -1,0 +1,4310 @@
+{
+  "airports": [
+    {
+      "icao": "LKMT",
+      "name": "Leoš Janáček Airport Ostrava",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 49.696301,
+      "lon": 18.111099,
+      "x": -24726,
+      "z": -71946,
+      "elevationM": 251.5,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 3533,
+          "widthM": 63,
+          "elevationM": 251.5,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -26031.8,
+              "z": -70721.5,
+              "headingDeg": 46.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -23463.6,
+              "z": -73148.4,
+              "headingDeg": 226.6,
+              "papi": true,
+              "ils": {
+                "ident": "OSV",
+                "freqMhz": 110.95,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKTB",
+      "name": "Brno-Tuřany Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.151276,
+      "lon": 16.693972,
+      "x": -128118,
+      "z": -11274,
+      "elevationM": 235.5,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 797,
+          "widthM": 30,
+          "elevationM": 235.5,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -128722.8,
+              "z": -11276.6,
+              "headingDeg": 97.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -127932.3,
+              "z": -11174.2,
+              "headingDeg": 277.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2649,
+          "widthM": 60,
+          "elevationM": 235.5,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -129436.9,
+              "z": -11454.9,
+              "headingDeg": 97.5,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -126810.2,
+              "z": -11109.7,
+              "headingDeg": 277.5,
+              "papi": true,
+              "ils": {
+                "ident": "BO",
+                "freqMhz": 111.5,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKNA",
+      "name": "Náměšť Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.166272,
+      "lon": 16.123981,
+      "x": -169704,
+      "z": -12943,
+      "elevationM": 463.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "paved",
+          "lengthM": 2401,
+          "widthM": 45,
+          "elevationM": 463.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -170603.8,
+              "z": -13697.5,
+              "headingDeg": 129.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -168746.8,
+              "z": -12175.1,
+              "headingDeg": 309.3,
+              "papi": true,
+              "ils": {
+                "ident": "NA",
+                "freqMhz": 110.5,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCV",
+      "name": "Čáslav Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.939701,
+      "lon": 15.3818,
+      "x": -223853,
+      "z": -99042,
+      "elevationM": 236.2,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1317,
+          "widthM": 40,
+          "elevationM": 236.2,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -224356.7,
+              "z": -99442,
+              "headingDeg": 136.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -223452,
+              "z": -98484.8,
+              "headingDeg": 316.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 2424,
+          "widthM": 60,
+          "elevationM": 236.2,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -224677.7,
+              "z": -99921,
+              "headingDeg": 136.9,
+              "papi": true,
+              "ils": {
+                "ident": "CL",
+                "freqMhz": 108.9,
+                "glideslopeDeg": 3
+              }
+            },
+            {
+              "ident": "31",
+              "x": -223021.5,
+              "z": -98151,
+              "headingDeg": 316.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPKK",
+      "name": "Kraków John Paul II International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 50.077702,
+      "lon": 19.7848,
+      "x": 97386,
+      "z": -114404,
+      "elevationM": 239.4,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "paved",
+          "lengthM": 2595,
+          "widthM": 60,
+          "elevationM": 239.4,
+          "ends": [
+            {
+              "ident": "07",
+              "x": 96167.5,
+              "z": -114147.7,
+              "headingDeg": 78.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": 98706.5,
+              "z": -114681.9,
+              "headingDeg": 258.1,
+              "papi": true,
+              "ils": {
+                "ident": "KRW",
+                "freqMhz": 110.3,
+                "glideslopeDeg": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPKT",
+      "name": "Katowice Wojciech Korfanty International Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 50.476015,
+      "lon": 19.080705,
+      "x": 46016,
+      "z": -158744,
+      "elevationM": 299.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 3283,
+          "widthM": 45,
+          "elevationM": 299.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 44476,
+              "z": -158753.6,
+              "headingDeg": 90.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 47759.1,
+              "z": -158742.5,
+              "headingDeg": 270.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZSL",
+      "name": "Sliač Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 48.63779830932617,
+      "lon": 19.13409996032715,
+      "x": 49911,
+      "z": 45886,
+      "elevationM": 313.6,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "paved",
+          "lengthM": 2404,
+          "widthM": 57,
+          "elevationM": 313.6,
+          "ends": [
+            {
+              "ident": "18",
+              "x": 49957.4,
+              "z": 44653.8,
+              "headingDeg": 181.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": 49876.5,
+              "z": 47056.5,
+              "headingDeg": 1.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZMC",
+      "name": "Malacky/Kuchyňa Air Base",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 48.402,
+      "lon": 17.118401,
+      "x": -97152,
+      "z": 72135,
+      "elevationM": 205.9,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 2498,
+          "widthM": 60,
+          "elevationM": 205.9,
+          "ends": [
+            {
+              "ident": "01",
+              "x": -97527,
+              "z": 73326,
+              "headingDeg": 17.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": -96786.8,
+              "z": 70939.9,
+              "headingDeg": 197.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZIB",
+      "name": "M. R. Štefánik Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 48.1702,
+      "lon": 17.2127,
+      "x": -90272,
+      "z": 97939,
+      "elevationM": 132.1,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 2879,
+          "widthM": 60,
+          "elevationM": 132.1,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -91242.7,
+              "z": 98985.6,
+              "headingDeg": 43.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -89265.5,
+              "z": 96893,
+              "headingDeg": 223.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13/31",
+          "surface": "paved",
+          "lengthM": 3156,
+          "widthM": 45,
+          "elevationM": 132.1,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -90907.1,
+              "z": 97326.9,
+              "headingDeg": 134.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -88659.9,
+              "z": 99542.4,
+              "headingDeg": 314.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CZ-0128",
+      "name": "Velké Pavlovice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.880556,
+      "lon": 16.825,
+      "x": -118559,
+      "z": 18863,
+      "elevationM": 171,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "grass",
+          "lengthM": 604,
+          "widthM": 25,
+          "elevationM": 171,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -118673.7,
+              "z": 18583,
+              "headingDeg": 159,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -118457.2,
+              "z": 19147.4,
+              "headingDeg": 339,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CZ-0155",
+      "name": "Náchod Vysokov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.412962,
+      "lon": 16.121845,
+      "x": -169860,
+      "z": -151725,
+      "elevationM": 439.8,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 646,
+          "widthM": 25,
+          "elevationM": 439.8,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -170152.5,
+              "z": -151998.8,
+              "headingDeg": 132.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -169678.9,
+              "z": -151559.2,
+              "headingDeg": 312.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CZ-0169",
+      "name": "Kejžlice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.591899,
+      "lon": 15.401365,
+      "x": -222426,
+      "z": -60324,
+      "elevationM": 484,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "grass",
+          "lengthM": 670,
+          "widthM": 40,
+          "elevationM": 484,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -222479.8,
+              "z": -60675.1,
+              "headingDeg": 169.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -222357,
+              "z": -60016,
+              "headingDeg": 349.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "CZ-0192",
+      "name": "Choceň Airstrip",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.97728,
+      "lon": 16.184921,
+      "x": -165258,
+      "z": -103225,
+      "elevationM": 266.1,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 627,
+          "widthM": 22,
+          "elevationM": 266.1,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -165407.7,
+              "z": -103483,
+              "headingDeg": 148.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -165083.9,
+              "z": -102945.7,
+              "headingDeg": 328.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPKM",
+      "name": "Katowice-Muchowiec Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.238184,
+      "lon": 19.033685,
+      "x": 42585,
+      "z": -132269,
+      "elevationM": 273.9,
+      "runways": [
+        {
+          "id": "05L/23R",
+          "surface": "paved",
+          "lengthM": 1130,
+          "widthM": 30,
+          "elevationM": 273.9,
+          "ends": [
+            {
+              "ident": "05L",
+              "x": 42185,
+              "z": -131903.2,
+              "headingDeg": 50.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23R",
+              "x": 43053.2,
+              "z": -132626.8,
+              "headingDeg": 230.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPKN",
+      "name": "Opole-Kamień Śląski Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.530598,
+      "lon": 18.079283,
+      "x": -27047,
+      "z": -164820,
+      "elevationM": 203.1,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 981,
+          "widthM": 60,
+          "elevationM": 203.1,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -27517.3,
+              "z": -165015.1,
+              "headingDeg": 111.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -26605.9,
+              "z": -164652,
+              "headingDeg": 291.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPML",
+      "name": "Mielec Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.3223,
+      "lon": 21.462099,
+      "x": 219760,
+      "z": -141632,
+      "elevationM": 165.6,
+      "runways": [
+        {
+          "id": "08R/26L",
+          "surface": "paved",
+          "lengthM": 2554,
+          "widthM": 45,
+          "elevationM": 165.6,
+          "ends": [
+            {
+              "ident": "08R",
+              "x": 218446.9,
+              "z": -141632.4,
+              "headingDeg": 90.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26L",
+              "x": 221000.5,
+              "z": -141621.4,
+              "headingDeg": 270.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "17/35",
+          "surface": "paved",
+          "lengthM": 657,
+          "widthM": 25,
+          "elevationM": 165.6,
+          "ends": [
+            {
+              "ident": "17",
+              "x": 219103.6,
+              "z": -142122.1,
+              "headingDeg": 180.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": 219096.3,
+              "z": -141465.5,
+              "headingDeg": 0.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPNT",
+      "name": "Nowy Targ Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.462797,
+      "lon": 20.050304,
+      "x": 116757,
+      "z": -45953,
+      "elevationM": 627.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1434,
+          "widthM": 80,
+          "elevationM": 627.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": 116179.3,
+              "z": -46334.2,
+              "headingDeg": 121.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": 117403.1,
+              "z": -45587.5,
+              "headingDeg": 301.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPRG",
+      "name": "Rybnik-Gotartowice Glider Field",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.070801,
+      "lon": 18.6283,
+      "x": 13009,
+      "z": -113636,
+      "elevationM": 256,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "grass",
+          "lengthM": 629,
+          "widthM": 100,
+          "elevationM": 256,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 12727.3,
+              "z": -113639.1,
+              "headingDeg": 92.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 13355.6,
+              "z": -113608.3,
+              "headingDeg": 272.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPRU",
+      "name": "Częstochowa-Rudniki Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.884716,
+      "lon": 19.201842,
+      "x": 54854,
+      "z": -204241,
+      "elevationM": 262.1,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "paved",
+          "lengthM": 2065,
+          "widthM": 60,
+          "elevationM": 262.1,
+          "ends": [
+            {
+              "ident": "08",
+              "x": 53931.4,
+              "z": -204116.2,
+              "headingDeg": 83.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": 55981.6,
+              "z": -204361.2,
+              "headingDeg": 263.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "EPWR",
+      "name": "Copernicus Wrocław Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 51.103719,
+      "lon": 16.882096,
+      "x": -114393,
+      "z": -228620,
+      "elevationM": 122.8,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 2590,
+          "widthM": 45,
+          "elevationM": 122.8,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -115581.8,
+              "z": -229185.5,
+              "headingDeg": 114.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -113232.5,
+              "z": -228094.6,
+              "headingDeg": 294.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HU-0019",
+      "name": "Bátonyterenye-Világosipuszta sportreptér",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.025531,
+      "lon": 19.805066,
+      "x": 98864,
+      "z": 114044,
+      "elevationM": 264.9,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 685,
+          "widthM": 30,
+          "elevationM": 264.9,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 98859.3,
+              "z": 114082.2,
+              "headingDeg": 116.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 99474,
+              "z": 114385.1,
+              "headingDeg": 296.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "HU-0036",
+      "name": "Sárospatak Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.318035,
+      "lon": 21.586117,
+      "x": 228808,
+      "z": 81482,
+      "elevationM": 95.1,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 1008,
+          "widthM": 30,
+          "elevationM": 95.1,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 228719.6,
+              "z": 81397,
+              "headingDeg": 129.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 229493.1,
+              "z": 82042.9,
+              "headingDeg": 309.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHBP",
+      "name": "Budapest Liszt Ferenc International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 47.43018,
+      "lon": 19.262393,
+      "x": 59272,
+      "z": 180318,
+      "elevationM": 138.1,
+      "runways": [
+        {
+          "id": "13L/31R",
+          "surface": "paved",
+          "lengthM": 3643,
+          "widthM": 45,
+          "elevationM": 138.1,
+          "ends": [
+            {
+              "ident": "13L",
+              "x": 58914.5,
+              "z": 178624.1,
+              "headingDeg": 133.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31R",
+              "x": 61570.2,
+              "z": 181117.6,
+              "headingDeg": 313.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13R/31L",
+          "surface": "paved",
+          "lengthM": 2951,
+          "widthM": 45,
+          "elevationM": 138.1,
+          "ends": [
+            {
+              "ident": "13R",
+              "x": 56236.9,
+              "z": 178256.7,
+              "headingDeg": 133.4,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "31L",
+              "x": 58381.9,
+              "z": 180282.7,
+              "headingDeg": 313.4,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHDC",
+      "name": "Debrecen International Airport",
+      "type": "large_airport",
+      "faction": "enemy",
+      "lat": 47.489469,
+      "lon": 21.616278,
+      "x": 231009,
+      "z": 173718,
+      "elevationM": 108.8,
+      "runways": [
+        {
+          "id": "04R/22L",
+          "surface": "paved",
+          "lengthM": 2451,
+          "widthM": 40,
+          "elevationM": 108.8,
+          "ends": [
+            {
+              "ident": "04R",
+              "x": 230040.2,
+              "z": 174616.6,
+              "headingDeg": 47.1,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22L",
+              "x": 231835,
+              "z": 172946.9,
+              "headingDeg": 227.1,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHDK",
+      "name": "Dunakeszi Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.613899,
+      "lon": 19.143299,
+      "x": 50583,
+      "z": 159867,
+      "elevationM": 121,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 775,
+          "widthM": 30,
+          "elevationM": 121,
+          "ends": [
+            {
+              "ident": "11",
+              "x": 50252.4,
+              "z": 159820.9,
+              "headingDeg": 116,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": 50949.2,
+              "z": 160160.6,
+              "headingDeg": 296,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHFH",
+      "name": "Farkashegy Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.486196,
+      "lon": 18.915263,
+      "x": 33945,
+      "z": 174083,
+      "elevationM": 210.3,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 1069,
+          "widthM": 200,
+          "elevationM": 210.3,
+          "ends": [
+            {
+              "ident": "15",
+              "x": 33668.8,
+              "z": 173625.2,
+              "headingDeg": 149.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": 34207,
+              "z": 174548.8,
+              "headingDeg": 329.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHFM",
+      "name": "Fertőszentmiklós Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.582802,
+      "lon": 16.8454,
+      "x": -117070,
+      "z": 163328,
+      "elevationM": 133,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 988,
+          "widthM": 23,
+          "elevationM": 133,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -117245.3,
+              "z": 162861,
+              "headingDeg": 159.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -116895.2,
+              "z": 163785,
+              "headingDeg": 339.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHKD",
+      "name": "Kecskéd Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.517121,
+      "lon": 18.325024,
+      "x": -9118,
+      "z": 170640,
+      "elevationM": 173.7,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 1234,
+          "widthM": 25,
+          "elevationM": 173.7,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -9388.1,
+              "z": 170084.8,
+              "headingDeg": 154.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -8851,
+              "z": 171195.5,
+              "headingDeg": 334.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHLI",
+      "name": "Lipót Szigetköz Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.8575,
+      "lon": 17.448333,
+      "x": -73081,
+      "z": 132749,
+      "elevationM": 114.9,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 775,
+          "widthM": 30,
+          "elevationM": 114.9,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -73434.8,
+              "z": 132611.7,
+              "headingDeg": 112.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -72718.8,
+              "z": 132909.1,
+              "headingDeg": 292.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHNY",
+      "name": "Nyíregyháza Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.983898,
+      "lon": 21.692301,
+      "x": 236556,
+      "z": 118678,
+      "elevationM": 103,
+      "runways": [
+        {
+          "id": "18L/36R",
+          "surface": "grass",
+          "lengthM": 994,
+          "widthM": 60,
+          "elevationM": 103,
+          "ends": [
+            {
+              "ident": "18L",
+              "x": 236816.3,
+              "z": 118230.1,
+              "headingDeg": 179.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36R",
+              "x": 236821.3,
+              "z": 119224.4,
+              "headingDeg": 359.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18R/36L",
+          "surface": "paved",
+          "lengthM": 1002,
+          "widthM": 22,
+          "elevationM": 103,
+          "ends": [
+            {
+              "ident": "18R",
+              "x": 236570,
+              "z": 118166.3,
+              "headingDeg": 181.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36L",
+              "x": 236548.1,
+              "z": 119168.1,
+              "headingDeg": 1.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHPR",
+      "name": "Győr-Pér Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 47.628436,
+      "lon": 17.804718,
+      "x": -47079,
+      "z": 158249,
+      "elevationM": 128.9,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "paved",
+          "lengthM": 1986,
+          "widthM": 30,
+          "elevationM": 128.9,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -47919.6,
+              "z": 157751.6,
+              "headingDeg": 120.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -46205,
+              "z": 158753.3,
+              "headingDeg": 300.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12L/30R",
+          "surface": "grass",
+          "lengthM": 1112,
+          "widthM": 43,
+          "elevationM": 128.9,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": -46701.1,
+              "z": 158174.5,
+              "headingDeg": 120,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30R",
+              "x": -45738.2,
+              "z": 158731.2,
+              "headingDeg": 300,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHSA",
+      "name": "Szentkirályszabadja Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.0779,
+      "lon": 17.968399,
+      "x": -35137,
+      "z": 219534,
+      "elevationM": 275.4,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "paved",
+          "lengthM": 1979,
+          "widthM": 60,
+          "elevationM": 275.4,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -35472.7,
+              "z": 218610.1,
+              "headingDeg": 159.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -34794.2,
+              "z": 220469.3,
+              "headingDeg": 339.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHSN",
+      "name": "Szolnok Air Base",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 47.122897,
+      "lon": 20.2355,
+      "x": 130269,
+      "z": 214525,
+      "elevationM": 89,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "paved",
+          "lengthM": 1970,
+          "widthM": 70,
+          "elevationM": 89,
+          "ends": [
+            {
+              "ident": "02",
+              "x": 129925.7,
+              "z": 215460.1,
+              "headingDeg": 20.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": 130617.5,
+              "z": 213615.1,
+              "headingDeg": 200.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHSS",
+      "name": "Szolnok-Szandai Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 47.142879,
+      "lon": 20.197313,
+      "x": 127482,
+      "z": 212301,
+      "elevationM": 81.1,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "grass",
+          "lengthM": 1104,
+          "widthM": 100,
+          "elevationM": 81.1,
+          "ends": [
+            {
+              "ident": "01",
+              "x": 127364.1,
+              "z": 212833.5,
+              "headingDeg": 12.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": 127606.7,
+              "z": 211756.4,
+              "headingDeg": 192.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LHTL",
+      "name": "Tököl Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 47.345299,
+      "lon": 18.980801,
+      "x": 38727,
+      "z": 189767,
+      "elevationM": 96.9,
+      "runways": [
+        {
+          "id": "14L/32R",
+          "surface": "grass",
+          "lengthM": 1144,
+          "widthM": 50,
+          "elevationM": 96.9,
+          "ends": [
+            {
+              "ident": "14L",
+              "x": 38510.8,
+              "z": 189265.9,
+              "headingDeg": 143.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32R",
+              "x": 39194.9,
+              "z": 190183.2,
+              "headingDeg": 323.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKBA",
+      "name": "Břeclav Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.790439,
+      "lon": 16.892531,
+      "x": -113632,
+      "z": 28894,
+      "elevationM": 161.8,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 736,
+          "widthM": 110,
+          "elevationM": 161.8,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -113998.6,
+              "z": 28932.1,
+              "headingDeg": 81.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -113271.5,
+              "z": 28819.5,
+              "headingDeg": 261.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKBO",
+      "name": "Bohuňovice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.670601,
+      "lon": 17.295,
+      "x": -84268,
+      "z": -69085,
+      "elevationM": 235.9,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 852,
+          "widthM": 22,
+          "elevationM": 235.9,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -84683.6,
+              "z": -68985.1,
+              "headingDeg": 76.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -83855.9,
+              "z": -69185.9,
+              "headingDeg": 256.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKBR",
+      "name": "Broumov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.561901,
+      "lon": 16.3428,
+      "x": -153740,
+      "z": -168305,
+      "elevationM": 409,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "grass",
+          "lengthM": 929,
+          "widthM": 22,
+          "elevationM": 409,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -154091.3,
+              "z": -168618.2,
+              "headingDeg": 138.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -153473.6,
+              "z": -167924.8,
+              "headingDeg": 318.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCM",
+      "name": "Medlánky Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.236698,
+      "lon": 16.555,
+      "x": -138258,
+      "z": -20783,
+      "elevationM": 269.9,
+      "runways": [
+        {
+          "id": "16/34",
+          "surface": "grass",
+          "lengthM": 916,
+          "widthM": 74,
+          "elevationM": 269.9,
+          "ends": [
+            {
+              "ident": "16",
+              "x": -138454.6,
+              "z": -21206.6,
+              "headingDeg": 152.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "34",
+              "x": -138031.4,
+              "z": -20393.8,
+              "headingDeg": 332.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCR",
+      "name": "Chrudim Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.936401,
+      "lon": 15.7806,
+      "x": -194757,
+      "z": -98674,
+      "elevationM": 299,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "grass",
+          "lengthM": 1002,
+          "widthM": 26,
+          "elevationM": 299,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -195246,
+              "z": -98351,
+              "headingDeg": 63.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -194348.6,
+              "z": -98796.5,
+              "headingDeg": 243.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKCT",
+      "name": "Chotěboř Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.685799,
+      "lon": 15.6761,
+      "x": -202381,
+      "z": -70777,
+      "elevationM": 594.1,
+      "runways": [
+        {
+          "id": "17/35",
+          "surface": "grass",
+          "lengthM": 1012,
+          "widthM": 50,
+          "elevationM": 594.1,
+          "ends": [
+            {
+              "ident": "17",
+              "x": -202457.3,
+              "z": -71203.8,
+              "headingDeg": 166.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35",
+              "x": -202224.5,
+              "z": -70219.1,
+              "headingDeg": 346.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKDK",
+      "name": "Dvůr Králové nad Labem Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.4142,
+      "lon": 15.8369,
+      "x": -190650,
+      "z": -151863,
+      "elevationM": 284.1,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "grass",
+          "lengthM": 873,
+          "widthM": 100,
+          "elevationM": 284.1,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -191080,
+              "z": -151929.4,
+              "headingDeg": 99.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -190219.1,
+              "z": -151785,
+              "headingDeg": 279.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKFR",
+      "name": "Frýdlant Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.589401,
+      "lon": 18.3792,
+      "x": -5166,
+      "z": -60046,
+      "elevationM": 427.3,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 774,
+          "widthM": 65,
+          "elevationM": 427.3,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -5544.8,
+              "z": -59990.6,
+              "headingDeg": 78.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -4786.2,
+              "z": -60146.4,
+              "headingDeg": 258.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKHB",
+      "name": "Havlíčkův Brod Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.597198,
+      "lon": 15.5492,
+      "x": -211640,
+      "z": -60914,
+      "elevationM": 463,
+      "runways": [
+        {
+          "id": "11/29",
+          "surface": "grass",
+          "lengthM": 808,
+          "widthM": 50,
+          "elevationM": 463,
+          "ends": [
+            {
+              "ident": "11",
+              "x": -212105.4,
+              "z": -61129.8,
+              "headingDeg": 113.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29",
+              "x": -211362.7,
+              "z": -60811.8,
+              "headingDeg": 293.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKHC",
+      "name": "Hořice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.3576,
+      "lon": 15.576983,
+      "x": -209613,
+      "z": -145562,
+      "elevationM": 281,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 761,
+          "widthM": 23,
+          "elevationM": 281,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -209919.2,
+              "z": -145783.4,
+              "headingDeg": 125.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -209299.4,
+              "z": -145342.7,
+              "headingDeg": 305.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKHD",
+      "name": "Hodkovice nad Mohelkou Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.6572,
+      "lon": 15.0778,
+      "x": -246033,
+      "z": -178914,
+      "elevationM": 451.1,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "grass",
+          "lengthM": 980,
+          "widthM": 100,
+          "elevationM": 451.1,
+          "ends": [
+            {
+              "ident": "01",
+              "x": -246108.2,
+              "z": -178444.6,
+              "headingDeg": 9.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": -245948.5,
+              "z": -179411.5,
+              "headingDeg": 189.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKHK",
+      "name": "Hradec Králové Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.253201,
+      "lon": 15.8452,
+      "x": -190044,
+      "z": -133940,
+      "elevationM": 239.9,
+      "runways": [
+        {
+          "id": "15L/33R",
+          "surface": "paved",
+          "lengthM": 2422,
+          "widthM": 60,
+          "elevationM": 239.9,
+          "ends": [
+            {
+              "ident": "15L",
+              "x": -190576.6,
+              "z": -135031.2,
+              "headingDeg": 154.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "33R",
+              "x": -189526,
+              "z": -132849.4,
+              "headingDeg": 334.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "15R/33L",
+          "surface": "grass",
+          "lengthM": 804,
+          "widthM": 25,
+          "elevationM": 239.9,
+          "ends": [
+            {
+              "ident": "15R",
+              "x": -190430.7,
+              "z": -134519.1,
+              "headingDeg": 154.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33L",
+              "x": -190080.5,
+              "z": -133795.5,
+              "headingDeg": 334.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKHN",
+      "name": "Hranice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.5461,
+      "lon": 17.704399,
+      "x": -54398,
+      "z": -55226,
+      "elevationM": 242.9,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 751,
+          "widthM": 150,
+          "elevationM": 242.9,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -54702.2,
+              "z": -55002.5,
+              "headingDeg": 55.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -54086.4,
+              "z": -55431.9,
+              "headingDeg": 235.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKJA",
+      "name": "Jaroměř Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.331402,
+      "lon": 15.9539,
+      "x": -182113,
+      "z": -142646,
+      "elevationM": 271,
+      "runways": [
+        {
+          "id": "14L/32R",
+          "surface": "grass",
+          "lengthM": 948,
+          "widthM": 48,
+          "elevationM": 271,
+          "ends": [
+            {
+              "ident": "14L",
+              "x": -182386.9,
+              "z": -143036.2,
+              "headingDeg": 143.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32R",
+              "x": -181820,
+              "z": -142276.5,
+              "headingDeg": 323.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "14R/32L",
+          "surface": "grass",
+          "lengthM": 946,
+          "widthM": 40,
+          "elevationM": 271,
+          "ends": [
+            {
+              "ident": "14R",
+              "x": -182425.7,
+              "z": -143007.8,
+              "headingDeg": 143.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32L",
+              "x": -181858.4,
+              "z": -142250.3,
+              "headingDeg": 323.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKJC",
+      "name": "Jičín Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.43,
+      "lon": 15.3331,
+      "x": -227406,
+      "z": -153622,
+      "elevationM": 263,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1017,
+          "widthM": 100,
+          "elevationM": 263,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -227836.9,
+              "z": -153918.5,
+              "headingDeg": 124.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -226999,
+              "z": -153342.2,
+              "headingDeg": 304.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKJI",
+      "name": "Jihlava Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.419399,
+      "lon": 15.6353,
+      "x": -205358,
+      "z": -41121,
+      "elevationM": 554.6,
+      "runways": [
+        {
+          "id": "10/28",
+          "surface": "grass",
+          "lengthM": 932,
+          "widthM": 160,
+          "elevationM": 554.6,
+          "ends": [
+            {
+              "ident": "10",
+              "x": -205804.2,
+              "z": -41251.9,
+              "headingDeg": 103.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28",
+              "x": -204897.3,
+              "z": -41034.9,
+              "headingDeg": 283.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKA",
+      "name": "Křižanov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.368301,
+      "lon": 16.1161,
+      "x": -170279,
+      "z": -35433,
+      "elevationM": 555,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 694,
+          "widthM": 100,
+          "elevationM": 555,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -170528.3,
+              "z": -35686.9,
+              "headingDeg": 133.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -170025.4,
+              "z": -35209.1,
+              "headingDeg": 313.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKM",
+      "name": "Kroměříž Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.285599,
+      "lon": 17.4158,
+      "x": -75454,
+      "z": -26227,
+      "elevationM": 188.1,
+      "runways": [
+        {
+          "id": "02/20",
+          "surface": "grass",
+          "lengthM": 773,
+          "widthM": 30,
+          "elevationM": 188.1,
+          "ends": [
+            {
+              "ident": "02",
+              "x": -75637,
+              "z": -25892.3,
+              "headingDeg": 22.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "20",
+              "x": -75336.4,
+              "z": -26603.9,
+              "headingDeg": 202.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKO",
+      "name": "Kolín Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.0019,
+      "lon": 15.1733,
+      "x": -239065,
+      "z": -105966,
+      "elevationM": 275.5,
+      "runways": [
+        {
+          "id": "03L/21R",
+          "surface": "grass",
+          "lengthM": 901,
+          "widthM": 110,
+          "elevationM": 275.5,
+          "ends": [
+            {
+              "ident": "03L",
+              "x": -239288.8,
+              "z": -105568.5,
+              "headingDeg": 27.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21R",
+              "x": -238866.9,
+              "z": -106364.3,
+              "headingDeg": 207.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "03R/21L",
+          "surface": "grass",
+          "lengthM": 899,
+          "widthM": 35,
+          "elevationM": 275.5,
+          "ends": [
+            {
+              "ident": "03R",
+              "x": -239226.7,
+              "z": -105532.6,
+              "headingDeg": 28.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21L",
+              "x": -238802.1,
+              "z": -106325.5,
+              "headingDeg": 208.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKR",
+      "name": "Krnov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.074407,
+      "lon": 17.695219,
+      "x": -55068,
+      "z": -114037,
+      "elevationM": 374.9,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 768,
+          "widthM": 125,
+          "elevationM": 374.9,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -55411.6,
+              "z": -114203.7,
+              "headingDeg": 115.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -54717.5,
+              "z": -113875.9,
+              "headingDeg": 295.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKU",
+      "name": "Kunovice Airport",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.0294,
+      "lon": 17.439699,
+      "x": -73711,
+      "z": 2293,
+      "elevationM": 175.7,
+      "runways": [
+        {
+          "id": "02C/20C",
+          "surface": "paved",
+          "lengthM": 1995,
+          "widthM": 30,
+          "elevationM": 175.7,
+          "ends": [
+            {
+              "ident": "02C",
+              "x": -74126.5,
+              "z": 3194.7,
+              "headingDeg": 25.3,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "20C",
+              "x": -73272.9,
+              "z": 1391.7,
+              "headingDeg": 205.3,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "02L/20R",
+          "surface": "grass",
+          "lengthM": 1316,
+          "widthM": 80,
+          "elevationM": 175.7,
+          "ends": [
+            {
+              "ident": "02L",
+              "x": -74068.1,
+              "z": 2837.4,
+              "headingDeg": 25.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "20R",
+              "x": -73505.5,
+              "z": 1648.2,
+              "headingDeg": 205.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "02R/20L",
+          "surface": "grass",
+          "lengthM": 1317,
+          "widthM": 60,
+          "elevationM": 175.7,
+          "ends": [
+            {
+              "ident": "02R",
+              "x": -73899.4,
+              "z": 2951,
+              "headingDeg": 25.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "20L",
+              "x": -73337.3,
+              "z": 1759.5,
+              "headingDeg": 205.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKKY",
+      "name": "Kyjov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.98,
+      "lon": 17.124701,
+      "x": -96693,
+      "z": 7792,
+      "elevationM": 210,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 1009,
+          "widthM": 122,
+          "elevationM": 210,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -96963,
+              "z": 7354.7,
+              "headingDeg": 148,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -96428.2,
+              "z": 8210.7,
+              "headingDeg": 328,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKLB",
+      "name": "Liberec Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.767053,
+      "lon": 15.023071,
+      "x": -250026,
+      "z": -191142,
+      "elevationM": 405.1,
+      "runways": [
+        {
+          "id": "15L/33R",
+          "surface": "grass",
+          "lengthM": 899,
+          "widthM": 23,
+          "elevationM": 405.1,
+          "ends": [
+            {
+              "ident": "15L",
+              "x": -250216.3,
+              "z": -191550.3,
+              "headingDeg": 154.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33R",
+              "x": -249829.3,
+              "z": -190738.4,
+              "headingDeg": 334.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKMH",
+      "name": "Mnichovo Hradiště Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.540199,
+      "lon": 15.0066,
+      "x": -251228,
+      "z": -165889,
+      "elevationM": 243.8,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 1026,
+          "widthM": 30,
+          "elevationM": 243.8,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -251878.2,
+              "z": -165683.9,
+              "headingDeg": 67.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -250932.3,
+              "z": -166081.8,
+              "headingDeg": 247.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 2025,
+          "widthM": 30,
+          "elevationM": 243.8,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -252388.2,
+              "z": -165390.9,
+              "headingDeg": 67.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -250522.4,
+              "z": -166176.9,
+              "headingDeg": 247.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKMI",
+      "name": "Mikulovice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.301701,
+      "lon": 17.297501,
+      "x": -84085,
+      "z": -139339,
+      "elevationM": 420.9,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 932,
+          "widthM": 23,
+          "elevationM": 420.9,
+          "ends": [
+            {
+              "ident": "05",
+              "x": -84488.2,
+              "z": -139068,
+              "headingDeg": 53.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": -83736.4,
+              "z": -139619.5,
+              "headingDeg": 233.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKMK",
+      "name": "Moravská Třebová Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.798302,
+      "lon": 16.687799,
+      "x": -128569,
+      "z": -83301,
+      "elevationM": 402.9,
+      "runways": [
+        {
+          "id": "08L/26R",
+          "surface": "paved",
+          "lengthM": 723,
+          "widthM": 23,
+          "elevationM": 402.9,
+          "ends": [
+            {
+              "ident": "08L",
+              "x": -128931.8,
+              "z": -83274.7,
+              "headingDeg": 80,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26R",
+              "x": -128219.7,
+              "z": -83399.7,
+              "headingDeg": 260,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08R/26L",
+          "surface": "grass",
+          "lengthM": 722,
+          "widthM": 60,
+          "elevationM": 402.9,
+          "ends": [
+            {
+              "ident": "08R",
+              "x": -128920.3,
+              "z": -83217.3,
+              "headingDeg": 80.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26L",
+              "x": -128208.8,
+              "z": -83340.1,
+              "headingDeg": 260.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKNM",
+      "name": "Nové Město nad Metují Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.364201,
+      "lon": 16.1136,
+      "x": -170462,
+      "z": -146297,
+      "elevationM": 301,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 954,
+          "widthM": 30,
+          "elevationM": 301,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -171118.3,
+              "z": -146174.1,
+              "headingDeg": 80.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -170177.2,
+              "z": -146329.9,
+              "headingDeg": 260.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18/36",
+          "surface": "grass",
+          "lengthM": 891,
+          "widthM": 30,
+          "elevationM": 301,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -170461.8,
+              "z": -146730.8,
+              "headingDeg": 180.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -170476.3,
+              "z": -145840.3,
+              "headingDeg": 0.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKOL",
+      "name": "Olomouc Airport",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.587712,
+      "lon": 17.209275,
+      "x": -90522,
+      "z": -59858,
+      "elevationM": 264.9,
+      "runways": [
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 764,
+          "widthM": 30,
+          "elevationM": 264.9,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": -90856,
+              "z": -59878.8,
+              "headingDeg": 96.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": -90097.3,
+              "z": -59790.1,
+              "headingDeg": 276.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "09R/27L",
+          "surface": "grass",
+          "lengthM": 764,
+          "widthM": 30,
+          "elevationM": 264.9,
+          "ends": [
+            {
+              "ident": "09R",
+              "x": -90856,
+              "z": -59845.7,
+              "headingDeg": 96.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27L",
+              "x": -90097.3,
+              "z": -59756.6,
+              "headingDeg": 276.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKOT",
+      "name": "Zlín Otrokovice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.198299,
+      "lon": 17.517799,
+      "x": -68013,
+      "z": -16509,
+      "elevationM": 182.9,
+      "runways": [
+        {
+          "id": "17L/35R",
+          "surface": "paved",
+          "lengthM": 649,
+          "widthM": 25,
+          "elevationM": 182.9,
+          "ends": [
+            {
+              "ident": "17L",
+              "x": -68076.4,
+              "z": -16850,
+              "headingDeg": 171.3,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "35R",
+              "x": -67977.9,
+              "z": -16208.2,
+              "headingDeg": 351.3,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPA",
+      "name": "Polička Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.739399,
+      "lon": 16.2589,
+      "x": -159861,
+      "z": -76744,
+      "elevationM": 586,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 1051,
+          "widthM": 35,
+          "elevationM": 586,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -160170.3,
+              "z": -77166.2,
+              "headingDeg": 153.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -159705.9,
+              "z": -76223.1,
+              "headingDeg": 333.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPD",
+      "name": "Pardubice Airport",
+      "type": "large_airport",
+      "faction": "coalition",
+      "lat": 50.015049,
+      "lon": 15.73981,
+      "x": -197733,
+      "z": -107429,
+      "elevationM": 223.6,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2549,
+          "widthM": 75,
+          "elevationM": 223.6,
+          "ends": [
+            {
+              "ident": "09",
+              "x": -199090.9,
+              "z": -107312.5,
+              "headingDeg": 92.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": -196544.7,
+              "z": -107190.2,
+              "headingDeg": 272.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPI",
+      "name": "Přibyslav Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.580799,
+      "lon": 15.7628,
+      "x": -196056,
+      "z": -59089,
+      "elevationM": 530,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 771,
+          "widthM": 30,
+          "elevationM": 530,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -196435.4,
+              "z": -58996.5,
+              "headingDeg": 79,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -195678.6,
+              "z": -59143.1,
+              "headingDeg": 259,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPJ",
+      "name": "Prostějov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.4478,
+      "lon": 17.1339,
+      "x": -96022,
+      "z": -44283,
+      "elevationM": 214,
+      "runways": [
+        {
+          "id": "12/30",
+          "surface": "grass",
+          "lengthM": 1184,
+          "widthM": 60,
+          "elevationM": 214,
+          "ends": [
+            {
+              "ident": "12",
+              "x": -96481.2,
+              "z": -44583.7,
+              "headingDeg": 123.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30",
+              "x": -95489,
+              "z": -43937.8,
+              "headingDeg": 303.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPN",
+      "name": "Podhořany Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.939201,
+      "lon": 15.5497,
+      "x": -211603,
+      "z": -98986,
+      "elevationM": 376.1,
+      "runways": [
+        {
+          "id": "07/25",
+          "surface": "grass",
+          "lengthM": 739,
+          "widthM": 100,
+          "elevationM": 376.1,
+          "ends": [
+            {
+              "ident": "07",
+              "x": -212164.2,
+              "z": -98856.8,
+              "headingDeg": 73.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "25",
+              "x": -211455.5,
+              "z": -99065.8,
+              "headingDeg": 253.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 634,
+          "widthM": 92,
+          "elevationM": 376.1,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -211674.9,
+              "z": -99102.3,
+              "headingDeg": 132.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -211205.3,
+              "z": -98676.3,
+              "headingDeg": 312.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKPO",
+      "name": "Přerov Air Base",
+      "type": "medium_airport",
+      "faction": "coalition",
+      "lat": 49.4258,
+      "lon": 17.404699,
+      "x": -76264,
+      "z": -41834,
+      "elevationM": 203.6,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 2487,
+          "widthM": 60,
+          "elevationM": 203.6,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -77387.8,
+              "z": -41344,
+              "headingDeg": 66.2,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -75111.5,
+              "z": -42346.2,
+              "headingDeg": 246.2,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKSB",
+      "name": "Stichovice Pluml Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.48739,
+      "lon": 17.05261,
+      "x": -101952,
+      "z": -48690,
+      "elevationM": 255.1,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 872,
+          "widthM": 30,
+          "elevationM": 255.1,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -102292.9,
+              "z": -48977.1,
+              "headingDeg": 130.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -101627.1,
+              "z": -48414.5,
+              "headingDeg": 310.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKSK",
+      "name": "Skuteč Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.827801,
+      "lon": 16.0058,
+      "x": -178327,
+      "z": -86585,
+      "elevationM": 476.9,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 882,
+          "widthM": 200,
+          "elevationM": 476.9,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -178763,
+              "z": -86979.2,
+              "headingDeg": 125.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -178042.5,
+              "z": -86470.8,
+              "headingDeg": 305.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKSU",
+      "name": "Šumperk Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.960602,
+      "lon": 17.017799,
+      "x": -104492,
+      "z": -101368,
+      "elevationM": 335,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "grass",
+          "lengthM": 706,
+          "widthM": 90,
+          "elevationM": 335,
+          "ends": [
+            {
+              "ident": "06",
+              "x": -104844.9,
+              "z": -101067.1,
+              "headingDeg": 57.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": -104248,
+              "z": -101445,
+              "headingDeg": 237.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "18/36",
+          "surface": "grass",
+          "lengthM": 680,
+          "widthM": 22,
+          "elevationM": 335,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -104500,
+              "z": -101677.4,
+              "headingDeg": 182.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -104528.6,
+              "z": -100997.5,
+              "headingDeg": 2.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKUO",
+      "name": "Ústí Nad Orlicí Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.9786,
+      "lon": 16.426399,
+      "x": -147640,
+      "z": -103372,
+      "elevationM": 407.5,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "grass",
+          "lengthM": 895,
+          "widthM": 100,
+          "elevationM": 407.5,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -147898.6,
+              "z": -103735.7,
+              "headingDeg": 145,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -147385.1,
+              "z": -103003.1,
+              "headingDeg": 325,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKVM",
+      "name": "Vysoké Mýto Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.928102,
+      "lon": 16.185029,
+      "x": -165250,
+      "z": -97750,
+      "elevationM": 302.1,
+      "runways": [
+        {
+          "id": "12L/30R",
+          "surface": "paved",
+          "lengthM": 607,
+          "widthM": 22,
+          "elevationM": 302.1,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": -165656.2,
+              "z": -98072.9,
+              "headingDeg": 121.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30R",
+              "x": -165138.7,
+              "z": -97756.3,
+              "headingDeg": 301.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "12R/30L",
+          "surface": "grass",
+          "lengthM": 1214,
+          "widthM": 40,
+          "elevationM": 302.1,
+          "ends": [
+            {
+              "ident": "12R",
+              "x": -165673.7,
+              "z": -98046,
+              "headingDeg": 121.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30L",
+              "x": -164639.4,
+              "z": -97410.6,
+              "headingDeg": 301.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "14/32",
+          "surface": "grass",
+          "lengthM": 977,
+          "widthM": 80,
+          "elevationM": 302.1,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -165502.4,
+              "z": -97915.7,
+              "headingDeg": 136.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -164824.7,
+              "z": -97211.6,
+              "headingDeg": 316.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKVP",
+      "name": "Velké Poříčí Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.4678,
+      "lon": 16.205601,
+      "x": -163749,
+      "z": -157829,
+      "elevationM": 402.9,
+      "runways": [
+        {
+          "id": "09L/27R",
+          "surface": "grass",
+          "lengthM": 776,
+          "widthM": 30,
+          "elevationM": 402.9,
+          "ends": [
+            {
+              "ident": "09L",
+              "x": -164142.3,
+              "z": -157815.9,
+              "headingDeg": 86.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "27R",
+              "x": -163368,
+              "z": -157864.3,
+              "headingDeg": 266.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKVR",
+      "name": "Vrchlabí Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.624199,
+      "lon": 15.6464,
+      "x": -204548,
+      "z": -175240,
+      "elevationM": 491,
+      "runways": [
+        {
+          "id": "11L/29R",
+          "surface": "grass",
+          "lengthM": 860,
+          "widthM": 40,
+          "elevationM": 491,
+          "ends": [
+            {
+              "ident": "11L",
+              "x": -204946.8,
+              "z": -175420.7,
+              "headingDeg": 108.4,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29R",
+              "x": -204130.4,
+              "z": -175148.7,
+              "headingDeg": 288.4,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "11R/29L",
+          "surface": "grass",
+          "lengthM": 862,
+          "widthM": 30,
+          "elevationM": 491,
+          "ends": [
+            {
+              "ident": "11R",
+              "x": -204969.1,
+              "z": -175370.5,
+              "headingDeg": 108.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "29L",
+              "x": -204154.1,
+              "z": -175091,
+              "headingDeg": 288.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKVY",
+      "name": "Letiště Vyškov",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.300301,
+      "lon": 17.025299,
+      "x": -103945,
+      "z": -27864,
+      "elevationM": 281,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "grass",
+          "lengthM": 1297,
+          "widthM": 60,
+          "elevationM": 281,
+          "ends": [
+            {
+              "ident": "01",
+              "x": -104164.7,
+              "z": -27270.6,
+              "headingDeg": 20,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": -103720.8,
+              "z": -28489.8,
+              "headingDeg": 200,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKZA",
+      "name": "Zábřeh Dolní Benešov Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.928258,
+      "lon": 18.075557,
+      "x": -27319,
+      "z": -97768,
+      "elevationM": 241.1,
+      "runways": [
+        {
+          "id": "10R/28L",
+          "surface": "grass",
+          "lengthM": 929,
+          "widthM": 90,
+          "elevationM": 241.1,
+          "ends": [
+            {
+              "ident": "10R",
+              "x": -27797.8,
+              "z": -97811.1,
+              "headingDeg": 98.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "28L",
+              "x": -26879,
+              "z": -97671.7,
+              "headingDeg": 278.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKZB",
+      "name": "Zbraslavice Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 49.814201,
+      "lon": 15.2017,
+      "x": -236993,
+      "z": -85071,
+      "elevationM": 494.1,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 779,
+          "widthM": 150,
+          "elevationM": 494.1,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -237169.2,
+              "z": -85418.3,
+              "headingDeg": 154.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -236837.8,
+              "z": -84713,
+              "headingDeg": 334.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKZM",
+      "name": "Žamberk Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 50.0839,
+      "lon": 16.443899,
+      "x": -146363,
+      "z": -115094,
+      "elevationM": 430.1,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 745,
+          "widthM": 100,
+          "elevationM": 430.1,
+          "ends": [
+            {
+              "ident": "13",
+              "x": -146676.9,
+              "z": -115302.3,
+              "headingDeg": 124.6,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": -146063.6,
+              "z": -114878.9,
+              "headingDeg": 304.6,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LKZN",
+      "name": "Znojmo Airfield",
+      "type": "small_airport",
+      "faction": "coalition",
+      "lat": 48.817744,
+      "lon": 16.065831,
+      "x": -173947,
+      "z": 25855,
+      "elevationM": 252.1,
+      "runways": [
+        {
+          "id": "08/26",
+          "surface": "grass",
+          "lengthM": 841,
+          "widthM": 22,
+          "elevationM": 252.1,
+          "ends": [
+            {
+              "ident": "08",
+              "x": -174368.1,
+              "z": 25915.7,
+              "headingDeg": 81.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26",
+              "x": -173537.6,
+              "z": 25785.8,
+              "headingDeg": 261.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LSKV",
+      "name": "Kvetoslavov Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.04507,
+      "lon": 17.34963,
+      "x": -80282,
+      "z": 111869,
+      "elevationM": 125,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "grass",
+          "lengthM": 627,
+          "widthM": 30,
+          "elevationM": 125,
+          "ends": [
+            {
+              "ident": "03",
+              "x": -80449.6,
+              "z": 112129.9,
+              "headingDeg": 31.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": -80118.6,
+              "z": 111597.2,
+              "headingDeg": 211.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZHL",
+      "name": "Holič Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.8103,
+      "lon": 17.1338,
+      "x": -96029,
+      "z": 26683,
+      "elevationM": 158.5,
+      "runways": [
+        {
+          "id": "04/22",
+          "surface": "grass",
+          "lengthM": 1300,
+          "widthM": 131,
+          "elevationM": 158.5,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -96493.7,
+              "z": 27132.1,
+              "headingDeg": 46.2,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -95554.8,
+              "z": 26232.6,
+              "headingDeg": 226.2,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZKZ",
+      "name": "Košice International Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 48.663101,
+      "lon": 21.2411,
+      "x": 203636,
+      "z": 43070,
+      "elevationM": 227.4,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 3106,
+          "widthM": 45,
+          "elevationM": 227.4,
+          "ends": [
+            {
+              "ident": "01",
+              "x": 203293.4,
+              "z": 44594.9,
+              "headingDeg": 12.9,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": 203986.4,
+              "z": 41566.7,
+              "headingDeg": 192.9,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZLU",
+      "name": "Lučenec Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.339401,
+      "lon": 19.7358,
+      "x": 93811,
+      "z": 79104,
+      "elevationM": 209.9,
+      "runways": [
+        {
+          "id": "13/31",
+          "surface": "grass",
+          "lengthM": 796,
+          "widthM": 30,
+          "elevationM": 209.9,
+          "ends": [
+            {
+              "ident": "13",
+              "x": 93493.2,
+              "z": 78751.6,
+              "headingDeg": 132.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "31",
+              "x": 94078.6,
+              "z": 79291.2,
+              "headingDeg": 312.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZOC",
+      "name": "Očová Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.595333,
+      "lon": 19.265806,
+      "x": 59521,
+      "z": 50614,
+      "elevationM": 364,
+      "runways": [
+        {
+          "id": "08L/26R",
+          "surface": "grass",
+          "lengthM": 765,
+          "widthM": 40,
+          "elevationM": 364,
+          "ends": [
+            {
+              "ident": "08L",
+              "x": 59145.9,
+              "z": 50666.1,
+              "headingDeg": 79.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26R",
+              "x": 59898.6,
+              "z": 50530.7,
+              "headingDeg": 259.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "08R/26L",
+          "surface": "grass",
+          "lengthM": 772,
+          "widthM": 30,
+          "elevationM": 364,
+          "ends": [
+            {
+              "ident": "08R",
+              "x": 59152.1,
+              "z": 50700.4,
+              "headingDeg": 79.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "26L",
+              "x": 59911.4,
+              "z": 50560,
+              "headingDeg": 259.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZPP",
+      "name": "Piešťany Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 48.62519836425781,
+      "lon": 17.828399658203125,
+      "x": -45351,
+      "z": 47289,
+      "elevationM": 164,
+      "runways": [
+        {
+          "id": "01/19",
+          "surface": "paved",
+          "lengthM": 2005,
+          "widthM": 30,
+          "elevationM": 164,
+          "ends": [
+            {
+              "ident": "01",
+              "x": -45584.9,
+              "z": 48257.1,
+              "headingDeg": 13.7,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "19",
+              "x": -45110.7,
+              "z": 46309.2,
+              "headingDeg": 193.7,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZPW",
+      "name": "Prešov Air Base",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.02970123291,
+      "lon": 21.315599441528,
+      "x": 209072,
+      "z": 2260,
+      "elevationM": 314.6,
+      "runways": [
+        {
+          "id": "05/23",
+          "surface": "grass",
+          "lengthM": 881,
+          "widthM": 22,
+          "elevationM": 314.6,
+          "ends": [
+            {
+              "ident": "05",
+              "x": 208257.8,
+              "z": 2906.7,
+              "headingDeg": 55.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "23",
+              "x": 208987.4,
+              "z": 2412,
+              "headingDeg": 235.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZRY",
+      "name": "Ražňany Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 49.078056,
+      "lon": 21.099722,
+      "x": 193321,
+      "z": -3123,
+      "elevationM": 320,
+      "runways": [
+        {
+          "id": "16L/34R",
+          "surface": "grass",
+          "lengthM": 1040,
+          "widthM": 70,
+          "elevationM": 320,
+          "ends": [
+            {
+              "ident": "16L",
+              "x": 193151.8,
+              "z": -3638.8,
+              "headingDeg": 157.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "34R",
+              "x": 193546.1,
+              "z": -2676.4,
+              "headingDeg": 337.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "16R/34L",
+          "surface": "grass",
+          "lengthM": 1040,
+          "widthM": 30,
+          "elevationM": 320,
+          "ends": [
+            {
+              "ident": "16R",
+              "x": 193105.2,
+              "z": -3619.3,
+              "headingDeg": 157.8,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "34L",
+              "x": 193498.4,
+              "z": -2657,
+              "headingDeg": 337.8,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZSE",
+      "name": "Senica Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.657927,
+      "lon": 17.329459,
+      "x": -81754,
+      "z": 43646,
+      "elevationM": 185.9,
+      "runways": [
+        {
+          "id": "12L/30R",
+          "surface": "grass",
+          "lengthM": 1070,
+          "widthM": 30,
+          "elevationM": 185.9,
+          "ends": [
+            {
+              "ident": "12L",
+              "x": -82224.4,
+              "z": 43411.3,
+              "headingDeg": 115.5,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "30R",
+              "x": -81259.1,
+              "z": 43872.5,
+              "headingDeg": 295.5,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZSY",
+      "name": "Šurany Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.075971,
+      "lon": 18.114002,
+      "x": -24514,
+      "z": 108429,
+      "elevationM": 120.1,
+      "runways": [
+        {
+          "id": "15/33",
+          "surface": "grass",
+          "lengthM": 638,
+          "widthM": 30,
+          "elevationM": 120.1,
+          "ends": [
+            {
+              "ident": "15",
+              "x": -24677.7,
+              "z": 108160.1,
+              "headingDeg": 149.1,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "33",
+              "x": -24349.9,
+              "z": 108707.8,
+              "headingDeg": 329.1,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZTN",
+      "name": "Trenčín Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.865171,
+      "lon": 18.000147,
+      "x": -32821,
+      "z": 20575,
+      "elevationM": 202.8,
+      "runways": [
+        {
+          "id": "03/21",
+          "surface": "grass",
+          "lengthM": 981,
+          "widthM": 66,
+          "elevationM": 202.8,
+          "ends": [
+            {
+              "ident": "03",
+              "x": -32532.4,
+              "z": 20394,
+              "headingDeg": 32.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "21",
+              "x": -31999.9,
+              "z": 19570.2,
+              "headingDeg": 212.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        },
+        {
+          "id": "04/22",
+          "surface": "paved",
+          "lengthM": 1995,
+          "widthM": 30,
+          "elevationM": 202.8,
+          "ends": [
+            {
+              "ident": "04",
+              "x": -34083.6,
+              "z": 21417.4,
+              "headingDeg": 42.6,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "22",
+              "x": -32732.9,
+              "z": 19949,
+              "headingDeg": 222.6,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZTR",
+      "name": "Trnava Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.451959,
+      "lon": 17.531818,
+      "x": -66990,
+      "z": 66574,
+      "elevationM": 199.9,
+      "runways": [
+        {
+          "id": "14/32",
+          "surface": "grass",
+          "lengthM": 1194,
+          "widthM": 103,
+          "elevationM": 199.9,
+          "ends": [
+            {
+              "ident": "14",
+              "x": -67493.6,
+              "z": 66002.3,
+              "headingDeg": 139.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "32",
+              "x": -66724.9,
+              "z": 66915.5,
+              "headingDeg": 319.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZTT",
+      "name": "Poprad-Tatry Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 49.070994,
+      "lon": 20.241394,
+      "x": 130699,
+      "z": -2337,
+      "elevationM": 706.2,
+      "runways": [
+        {
+          "id": "09/27",
+          "surface": "paved",
+          "lengthM": 2582,
+          "widthM": 45,
+          "elevationM": 706.2,
+          "ends": [
+            {
+              "ident": "09",
+              "x": 129393,
+              "z": -2716.4,
+              "headingDeg": 94,
+              "papi": true,
+              "ils": null
+            },
+            {
+              "ident": "27",
+              "x": 131968.5,
+              "z": -2538.1,
+              "headingDeg": 274,
+              "papi": true,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "LZZI",
+      "name": "Žilina-Dolný Hričov Airport",
+      "type": "medium_airport",
+      "faction": "enemy",
+      "lat": 49.233292,
+      "lon": 18.613386,
+      "x": 11921,
+      "z": -20404,
+      "elevationM": 310.4,
+      "runways": [
+        {
+          "id": "06/24",
+          "surface": "paved",
+          "lengthM": 1151,
+          "widthM": 30,
+          "elevationM": 310.4,
+          "ends": [
+            {
+              "ident": "06",
+              "x": 11414,
+              "z": -20174.6,
+              "headingDeg": 64.7,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "24",
+              "x": 12454.1,
+              "z": -20666.6,
+              "headingDeg": 244.7,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "icao": "SK-0003",
+      "name": "Dunajská Streda-Malé Blahovo Airfield",
+      "type": "small_airport",
+      "faction": "enemy",
+      "lat": 48.020261,
+      "lon": 17.612572,
+      "x": -61098,
+      "z": 114631,
+      "elevationM": 114.9,
+      "runways": [
+        {
+          "id": "18/36",
+          "surface": "grass",
+          "lengthM": 725,
+          "widthM": 30,
+          "elevationM": 114.9,
+          "ends": [
+            {
+              "ident": "18",
+              "x": -61124.1,
+              "z": 114271.9,
+              "headingDeg": 171.9,
+              "papi": false,
+              "ils": null
+            },
+            {
+              "ident": "36",
+              "x": -61022,
+              "z": 114989.9,
+              "headingDeg": 351.9,
+              "papi": false,
+              "ils": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

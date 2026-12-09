@@ -1,0 +1,18 @@
+{
+  "theaterId": "nato-east-front",
+  "region": "NATO East Front — CZ & PL Defense vs RU/SK/HU (510×470 km)",
+  "biome": "temperate",
+  "timeZone": "Europe/Prague",
+  "defaultAirport": "LKMT",
+  "originLat": 49.05,
+  "originLon": 18.45,
+  "halfSizeX": 255000,
+  "halfSizeZ": 235000,
+  "gridX": 511,
+  "gridZ": 471,
+  "stepX": 1000,
+  "stepZ": 1000,
+  "elevationScale": 0.1,
+  "minElevM": 0,
+  "maxElevM": 2416
+}

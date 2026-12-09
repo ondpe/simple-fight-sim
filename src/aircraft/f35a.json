@@ -1,0 +1,151 @@
+{
+  "id": "f35a",
+  "name": "Lockheed Martin F-35A Lightning II",
+  "description": "Stealth stíhač 5. generace (P&W F135, 191 kN AB, snížený radarový odraz −55 % proti SAM, extrémní AoA, interní pumovnice)",
+  "massKg": 19500,
+  "inertia": [92000, 162000, 34000],
+  "eyeOffset": [0.0, 0.86, -4.3],
+  "wingspanM": 10.7,
+  "chordM": 4.15,
+  "fuselageDragArea": [11.8, 18.5, 0.54],
+  "flapDetentsDeg": [0, 15, 30],
+  "flapClMax": 0.48,
+  "flapCdMax": 0.06,
+  "flapPitchMoment": -3200,
+  "retractableGear": true,
+  "gearDragArea": 0.82,
+  "differentialBrakes": true,
+  "maxBrakeForceN": 86000,
+  "engine": {
+    "type": "jet",
+    "maxPowerW": 15500000,
+    "idleRpm": 32,
+    "maxRpm": 108,
+    "propEfficiency": 0.92,
+    "maxStaticThrustN": 191000,
+    "torqueFactor": 0.0
+  },
+  "surfaces": {
+    "leftWing": {
+      "area": 21.35,
+      "aspectRatio": 2.68,
+      "oswald": 0.78,
+      "cl0": 0.05,
+      "clAlpha": 3.9,
+      "clMax": 1.48,
+      "stallDeg": 27.5,
+      "cd0": 0.01,
+      "pos": [-2.75, 0.0, 0.45],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.35,
+      "controlCl": 0.58
+    },
+    "rightWing": {
+      "area": 21.35,
+      "aspectRatio": 2.68,
+      "oswald": 0.78,
+      "cl0": 0.05,
+      "clAlpha": 3.9,
+      "clMax": 1.48,
+      "stallDeg": 27.5,
+      "cd0": 0.01,
+      "pos": [2.75, 0.0, 0.45],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.35,
+      "controlCl": 0.58
+    },
+    "hTail": {
+      "area": 8.6,
+      "aspectRatio": 2.5,
+      "oswald": 0.77,
+      "cl0": -0.02,
+      "clAlpha": 3.6,
+      "clMax": 1.28,
+      "stallDeg": 24.0,
+      "cd0": 0.009,
+      "pos": [0, 0.08, 6.6],
+      "normal": [0, 1, 0],
+      "incidenceDeg": -0.4,
+      "controlCl": 1.25
+    },
+    "vTail": {
+      "area": 9.8,
+      "aspectRatio": 1.8,
+      "oswald": 0.76,
+      "cl0": 0.0,
+      "clAlpha": 3.3,
+      "clMax": 1.08,
+      "stallDeg": 22.0,
+      "cd0": 0.009,
+      "pos": [0, 1.8, 6.5],
+      "normal": [1, 0, 0],
+      "incidenceDeg": 0.0,
+      "controlCl": 0.82
+    }
+  },
+  "gear": [
+    {
+      "name": "nose",
+      "pos": [0, -1.95, -5.0],
+      "travelM": 0.4,
+      "springK": 620000,
+      "damperC": 82000,
+      "rollFriction": 0.016,
+      "latFriction": 1.4,
+      "maxSteerDeg": 34
+    },
+    {
+      "name": "left",
+      "pos": [-1.8, -1.92, 1.05],
+      "travelM": 0.42,
+      "springK": 1020000,
+      "damperC": 135000,
+      "rollFriction": 0.016,
+      "latFriction": 1.55
+    },
+    {
+      "name": "right",
+      "pos": [1.8, -1.92, 1.05],
+      "travelM": 0.42,
+      "springK": 1020000,
+      "damperC": 135000,
+      "rollFriction": 0.016,
+      "latFriction": 1.55
+    }
+  ],
+  "speedsKt": {
+    "vs0": 98,
+    "vs1": 112,
+    "vfe": 240,
+    "vno": 660,
+    "vne": 780,
+    "cruise": 470,
+    "approach": 138,
+    "maxDial": 820
+  },
+  "autopilot": {
+    "hasIlsApproach": true,
+    "hasAutothrottle": true,
+    "maxBankDeg": 38,
+    "maxClimbFpm": 11500,
+    "maxDescentFpm": 8000
+  },
+  "speedBrakes": {
+    "hasArmedMode": false,
+    "dragCd": 0.25,
+    "liftDumpCl": -0.05,
+    "flightDeployFraction": 1.0,
+    "pitchMoment": 1600
+  },
+  "fighter": {
+    "hasAfterburner": true,
+    "milThrustFraction": 0.65,
+    "maxFuelKg": 8278,
+    "milFuelBurnKgS": 1.15,
+    "abFuelBurnKgS": 3.85,
+    "maxGLoad": 11.5,
+    "minGLoad": -4.5,
+    "maxTouchdownMps": 7.8,
+    "stealthRcsFactor": 0.45
+  }
+}
