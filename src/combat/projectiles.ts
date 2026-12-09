@@ -13,6 +13,7 @@ interface ActiveOrdnance {
   maxLifeSec: number;
   targetPos: THREE.Vector3 | null;
   targetId: string | null;
+  airTargetId: string | null;
   smokeAccum: number;
 }
 
@@ -127,6 +128,7 @@ export class CombatWorldSystem {
     acQuat: THREE.Quaternion,
     lockedTarget: MilitaryTargetData | null,
     terrain: TerrainQuery,
+    lockedAirTarget: { id: string; pos: THREE.Vector3 } | null = null,
   ): boolean {
     _fwd.set(0, 0, -1).applyQuaternion(acQuat);
     _right.set(1, 0, 0).applyQuaternion(acQuat);
@@ -157,7 +159,11 @@ export class CombatWorldSystem {
 
     let targetPos: THREE.Vector3 | null = null;
     let targetId: string | null = null;
-    if (lockedTarget && !this.destroyedIds.has(lockedTarget.id) && spec.guidance !== 'ccip') {
+    let airTargetId: string | null = null;
+    if (spec.domain === 'AA' && lockedAirTarget) {
+      targetPos = lockedAirTarget.pos.clone();
+      airTargetId = lockedAirTarget.id;
+    } else if (lockedTarget && !this.destroyedIds.has(lockedTarget.id) && spec.guidance !== 'ccip') {
       const ty = lockedTarget.category === 'naval_vessel' ? 4 : terrain.sample(lockedTarget.x, lockedTarget.z).heightM + 5;
       targetPos = new THREE.Vector3(lockedTarget.x, ty, lockedTarget.z);
       targetId = lockedTarget.id;
@@ -172,6 +178,7 @@ export class CombatWorldSystem {
       maxLifeSec: isBomb ? 28 : 42,
       targetPos,
       targetId,
+      airTargetId,
       smokeAccum: 0,
     });
 
@@ -259,7 +266,7 @@ export class CombatWorldSystem {
     this.postMessage(kind === 'flare' ? 'FLARES DEPLOYED' : 'CHAFF DEPLOYED', 1.8);
   }
 
-  private spawnExplosion(pos: THREE.Vector3, scale = 1.0): void {
+  spawnExplosion(pos: THREE.Vector3, scale = 1.0): void {
     const g = new THREE.Group();
     g.position.copy(pos);
     const fireball = new THREE.Mesh(geoFireball, matFire.clone());
@@ -305,7 +312,12 @@ export class CombatWorldSystem {
     }
   }
 
-  update(dt: number, terrain: TerrainQuery): void {
+  update(
+    dt: number,
+    terrain: TerrainQuery,
+    airTargets: { id: string; pos: THREE.Vector3; label: string; points: number }[] = [],
+    onAirTargetHit?: (id: string) => void,
+  ): void {
     if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
 
     // 1. Update missiles & bombs
@@ -313,6 +325,17 @@ export class CombatWorldSystem {
       const o = this.ordnance[i];
       o.ageSec += dt;
       const isBomb = o.spec.burnTimeSec === 0;
+
+      // Refresh live position of moving air target
+      if (o.airTargetId) {
+        const liveAir = airTargets.find((a) => a.id === o.airTargetId);
+        if (liveAir) {
+          o.targetPos = liveAir.pos;
+        } else {
+          o.targetPos = null;
+          o.airTargetId = null;
+        }
+      }
 
       if (isBomb) {
         o.vel.y -= G * dt;
@@ -363,11 +386,28 @@ export class CombatWorldSystem {
       _lookTarget.copy(o.pos).add(o.vel);
       o.mesh.lookAt(_lookTarget);
 
+      // Check A/A proximity fuze against live enemy fighters
+      let airKill = false;
+      if (o.spec.domain === 'AA') {
+        for (const a of airTargets) {
+          if (o.pos.distanceTo(a.pos) < Math.max(45, o.spec.blastRadiusM * 1.8)) {
+            this.spawnExplosion(a.pos, 1.8);
+            this.score += a.points;
+            onAirTargetHit?.(a.id);
+            this.postMessage(`SPLASH ONE! ${a.label.toUpperCase()} SHOT DOWN (+${a.points} PTS)`, 4.5);
+            airKill = true;
+            break;
+          }
+        }
+      }
+
       const groundH = terrain.sample(o.pos.x, o.pos.z).heightM;
       const hitTargetProximity =
-        o.targetPos !== null && o.pos.distanceTo(o.targetPos) < Math.max(25, o.spec.blastRadiusM * 0.45);
-      if (o.pos.y <= groundH + 1.2 || hitTargetProximity || o.ageSec >= o.maxLifeSec) {
-        if (o.pos.y <= groundH + 1.2 || hitTargetProximity) {
+        !o.airTargetId &&
+        o.targetPos !== null &&
+        o.pos.distanceTo(o.targetPos) < Math.max(25, o.spec.blastRadiusM * 0.45);
+      if (airKill || o.pos.y <= groundH + 1.2 || hitTargetProximity || o.ageSec >= o.maxLifeSec) {
+        if (!airKill && (o.pos.y <= groundH + 1.2 || hitTargetProximity)) {
           this.detonateAt(
             new THREE.Vector3(o.pos.x, Math.max(groundH + 2, o.pos.y), o.pos.z),
             o.spec.blastRadiusM,
@@ -380,16 +420,29 @@ export class CombatWorldSystem {
       }
     }
 
-    // 2. Update 20mm Vulcan tracers
+    // 2. Update 20mm Vulcan tracers (hits both air and ground targets!)
     for (let i = this.tracers.length - 1; i >= 0; i--) {
       const tr = this.tracers[i];
       tr.ageSec += dt;
       tr.vel.y -= G * dt;
       tr.pos.addScaledVector(tr.vel, dt);
       tr.mesh.position.copy(tr.pos);
+
+      let airHit = false;
+      for (const a of airTargets) {
+        if (tr.pos.distanceTo(a.pos) < 34) {
+          this.spawnExplosion(a.pos, 1.6);
+          this.score += a.points;
+          onAirTargetHit?.(a.id);
+          this.postMessage(`GUNS KILL! ${a.label.toUpperCase()} SHOT DOWN (+${a.points} PTS)`, 4.5);
+          airHit = true;
+          break;
+        }
+      }
+
       const groundH = terrain.sample(tr.pos.x, tr.pos.z).heightM;
-      if (tr.pos.y <= groundH + 0.5 || tr.ageSec > 2.6) {
-        if (tr.pos.y <= groundH + 0.5) {
+      if (airHit || tr.pos.y <= groundH + 0.5 || tr.ageSec > 2.6) {
+        if (!airHit && tr.pos.y <= groundH + 0.5) {
           this.detonateAt(new THREE.Vector3(tr.pos.x, groundH + 1, tr.pos.z), 24, terrain, 0.25);
         }
         this.group.remove(tr.mesh);

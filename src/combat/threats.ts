@@ -1,0 +1,527 @@
+import * as THREE from 'three';
+import { DEG_TO_RAD, RAD_TO_DEG } from '../physics/atmosphere';
+import type { TerrainQuery } from '../physics/terrainQuery';
+import type { MilitaryTargetData } from '../world/types';
+
+export interface EnemyAircraftSpec {
+  type: string;
+  natoName: string;
+  cruiseSpeedMps: number;
+  turnRateRadS: number;
+  missileName: string;
+  missileGuidance: 'radar' | 'ir';
+  missileRangeM: number;
+  missileSpeedMps: number;
+  points: number;
+}
+
+/** Enemy aircraft specs derived from f15se2-ex aircraftTypes[] */
+export const ENEMY_AIRCRAFT_SPECS: EnemyAircraftSpec[] = [
+  {
+    type: 'MiG-23',
+    natoName: 'Flogger',
+    cruiseSpeedMps: 235,
+    turnRateRadS: 0.42,
+    missileName: 'AA-7',
+    missileGuidance: 'radar',
+    missileRangeM: 16000,
+    missileSpeedMps: 680,
+    points: 1200,
+  },
+  {
+    type: 'MiG-29',
+    natoName: 'Fulcrum',
+    cruiseSpeedMps: 255,
+    turnRateRadS: 0.62,
+    missileName: 'AA-10',
+    missileGuidance: 'radar',
+    missileRangeM: 22000,
+    missileSpeedMps: 760,
+    points: 1800,
+  },
+  {
+    type: 'Su-27',
+    natoName: 'Flanker',
+    cruiseSpeedMps: 265,
+    turnRateRadS: 0.58,
+    missileName: 'AA-10',
+    missileGuidance: 'radar',
+    missileRangeM: 24000,
+    missileSpeedMps: 780,
+    points: 2000,
+  },
+  {
+    type: 'Mirage F-1',
+    natoName: 'Mirage',
+    cruiseSpeedMps: 240,
+    turnRateRadS: 0.48,
+    missileName: 'AA-8',
+    missileGuidance: 'ir',
+    missileRangeM: 11000,
+    missileSpeedMps: 640,
+    points: 1400,
+  },
+];
+
+export interface EnemyFighter {
+  id: string;
+  spec: EnemyAircraftSpec;
+  mesh: THREE.Group;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  headingRad: number;
+  pitchRad: number;
+  bankRad: number;
+  patrolCenter: THREE.Vector3;
+  patrolRadiusM: number;
+  patrolAltM: number;
+  patrolAngle: number;
+  fireCooldown: number;
+  alive: boolean;
+}
+
+export interface IncomingMissile {
+  id: string;
+  name: string;
+  guidance: 'radar' | 'ir';
+  launcherName: string;
+  mesh: THREE.Mesh;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  maxSpeedMps: number;
+  turnRateRadS: number;
+  ageSec: number;
+  burnSec: number;
+  maxLifeSec: number;
+  spoofed: boolean;
+  smokeAccum: number;
+}
+
+export interface ThreatEvents {
+  onPlayerHit: (damagePct: number, missileName: string, launcherName: string) => void;
+  onMissileLaunched: (missileName: string, launcherName: string) => void;
+  onMissileEvaded: (missileName: string) => void;
+  onEnemyFighterDestroyed: (fighter: EnemyFighter) => void;
+}
+
+const matBanditBody = new THREE.MeshLambertMaterial({ color: '#6b7280', flatShading: true });
+const matBanditWing = new THREE.MeshLambertMaterial({ color: '#4b5563', flatShading: true });
+const matBanditCanopy = new THREE.MeshLambertMaterial({ color: '#1e293b', flatShading: true });
+const matSamMissile = new THREE.MeshBasicMaterial({ color: '#ff5252' });
+const matSamTrail = new THREE.MeshBasicMaterial({ color: '#fca5a5', transparent: true, opacity: 0.55 });
+const geoSamMissile = new THREE.CylinderGeometry(0.28, 0.34, 4.8, 6);
+geoSamMissile.rotateX(Math.PI / 2);
+const geoSamPuff = new THREE.DodecahedronGeometry(1.3, 0);
+
+function buildFighterMesh(): THREE.Group {
+  const g = new THREE.Group();
+  // Fuselage (nose along -Z)
+  const fuse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 17), matBanditBody);
+  g.add(fuse);
+  // Swept delta wings
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.45, 5.2), matBanditWing);
+  wing.position.set(0, -0.1, 1.5);
+  g.add(wing);
+  // Tailplane
+  const hTail = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 2.4), matBanditWing);
+  hTail.position.set(0, 0.1, 7.2);
+  g.add(hTail);
+  // Vertical stabilizer
+  const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.8, 3.2), matBanditBody);
+  vTail.position.set(0, 2.1, 6.8);
+  g.add(vTail);
+  // Canopy
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 3.6), matBanditCanopy);
+  canopy.position.set(0, 1.2, -3.5);
+  g.add(canopy);
+  return g;
+}
+
+function samGuidance(samType: string): 'radar' | 'ir' {
+  if (samType === 'SA-13' || samType === 'SA-14' || samType === 'SA-N-5') return 'ir';
+  return 'radar';
+}
+
+function samSpeed(samType: string): number {
+  if (samType === 'SA-10' || samType === 'SA-12') return 920;
+  if (samType === 'SA-2' || samType === 'SA-5') return 780;
+  if (samType === 'SA-11' || samType === 'Hawk') return 720;
+  return 600;
+}
+
+const _toPlayer = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _lookAt = new THREE.Vector3();
+
+export class ThreatManager {
+  readonly group = new THREE.Group();
+  readonly fighters: EnemyFighter[] = [];
+  readonly incomingMissiles: IncomingMissile[] = [];
+
+  private readonly targets: MilitaryTargetData[];
+  private readonly destroyedIds: Set<string>;
+  private readonly events: ThreatEvents;
+  private readonly samLockTimers = new Map<string, number>();
+  private readonly samCooldowns = new Map<string, number>();
+  private readonly smokePuffs: { mesh: THREE.Mesh; age: number }[] = [];
+  private missileSeq = 1;
+
+  constructor(targets: MilitaryTargetData[], destroyedIds: Set<string>, events: ThreatEvents) {
+    this.targets = targets;
+    this.destroyedIds = destroyedIds;
+    this.events = events;
+    this.spawnInitialCap();
+  }
+
+  private spawnInitialCap(): void {
+    // Spawn 4 enemy CAP fighters patrolling key Northern Gulf / Kuwait / Basra sectors
+    const anchorTargets = this.targets.filter(
+      (t) =>
+        t.id === 'tgt_kuwait_sam_n' ||
+        t.id === 'tgt_al_faw_radar' ||
+        t.id === 'tgt_basra_has' ||
+        t.id === 'tgt_al_jaber_has',
+    );
+    const anchors = anchorTargets.length >= 4 ? anchorTargets.slice(0, 4) : this.targets.slice(0, 4);
+
+    for (let i = 0; i < anchors.length; i++) {
+      const a = anchors[i];
+      const spec = ENEMY_AIRCRAFT_SPECS[i % ENEMY_AIRCRAFT_SPECS.length];
+      const altM = 2800 + i * 750;
+      const patrolRadiusM = 14000 + i * 2500;
+      const angle = (i * Math.PI) / 2;
+      const mesh = buildFighterMesh();
+      const pos = new THREE.Vector3(a.x + Math.cos(angle) * patrolRadiusM, altM, a.z + Math.sin(angle) * patrolRadiusM);
+      mesh.position.copy(pos);
+      this.group.add(mesh);
+
+      this.fighters.push({
+        id: `bandit_${i + 1}`,
+        spec,
+        mesh,
+        pos,
+        vel: new THREE.Vector3(0, 0, -spec.cruiseSpeedMps),
+        headingRad: angle,
+        pitchRad: 0,
+        bankRad: 0,
+        patrolCenter: new THREE.Vector3(a.x, altM, a.z),
+        patrolRadiusM,
+        patrolAltM: altM,
+        patrolAngle: angle,
+        fireCooldown: 12 + i * 3,
+        alive: true,
+      });
+    }
+  }
+
+  getActiveFighters(): EnemyFighter[] {
+    return this.fighters.filter((f) => f.alive);
+  }
+
+  getFighterById(id: string): EnemyFighter | null {
+    return this.fighters.find((f) => f.id === id && f.alive) ?? null;
+  }
+
+  destroyFighter(id: string): EnemyFighter | null {
+    const f = this.getFighterById(id);
+    if (!f) return null;
+    f.alive = false;
+    f.mesh.visible = false;
+    this.events.onEnemyFighterDestroyed(f);
+    return f;
+  }
+
+  hasIncomingMissile(): boolean {
+    return this.incomingMissiles.some((m) => !m.spoofed);
+  }
+
+  private hasLineOfSight(
+    fromX: number,
+    fromY: number,
+    fromZ: number,
+    acPos: THREE.Vector3,
+    terrain: TerrainQuery,
+  ): boolean {
+    const steps = 8;
+    const startY = fromY + 14;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const px = fromX + (acPos.x - fromX) * t;
+      const pz = fromZ + (acPos.z - fromZ) * t;
+      const rayY = startY + (acPos.y - startY) * t;
+      if (terrain.sample(px, pz).heightM > rayY + 4) return false;
+    }
+    return true;
+  }
+
+  private launchEnemyMissile(
+    name: string,
+    guidance: 'radar' | 'ir',
+    launcherName: string,
+    origin: THREE.Vector3,
+    initialDir: THREE.Vector3,
+    maxSpeedMps: number,
+    turnRateRadS: number,
+  ): void {
+    // Cap concurrent enemy missiles to keep combat fun and readable (like F-15 SE2!)
+    if (this.incomingMissiles.length >= 4) return;
+    const mesh = new THREE.Mesh(geoSamMissile, matSamMissile);
+    mesh.position.copy(origin);
+    this.group.add(mesh);
+
+    const vel = initialDir.clone().normalize().multiplyScalar(Math.min(220, maxSpeedMps * 0.35));
+    this.incomingMissiles.push({
+      id: `em_${this.missileSeq++}`,
+      name,
+      guidance,
+      launcherName,
+      mesh,
+      pos: origin.clone(),
+      vel,
+      maxSpeedMps,
+      turnRateRadS,
+      ageSec: 0,
+      burnSec: 7.5,
+      maxLifeSec: 26,
+      spoofed: false,
+      smokeAccum: 0,
+    });
+    this.events.onMissileLaunched(name, launcherName);
+  }
+
+  update(
+    dt: number,
+    acPos: THREE.Vector3,
+    acVel: THREE.Vector3,
+    acOnGround: boolean,
+    ecmOn: boolean,
+    activeChaff: THREE.Vector3[],
+    activeFlares: THREE.Vector3[],
+    terrain: TerrainQuery,
+  ): void {
+    // 1. Update Ground SAM batteries (search -> lock -> launch)
+    if (!acOnGround) {
+      for (const s of this.targets) {
+        if (this.destroyedIds.has(s.id) || s.samRangeKm <= 0) continue;
+        const cd = (this.samCooldowns.get(s.id) ?? 0) - dt;
+        if (cd > 0) {
+          this.samCooldowns.set(s.id, cd);
+          continue;
+        }
+        const distM = Math.hypot(s.x - acPos.x, s.z - acPos.z);
+        if (distM > s.samRangeKm * 1000) {
+          this.samLockTimers.set(s.id, 0);
+          continue;
+        }
+        const sy = s.category === 'naval_vessel' ? 4 : terrain.sample(s.x, s.z).heightM;
+        if (!this.hasLineOfSight(s.x, sy, s.z, acPos, terrain)) {
+          this.samLockTimers.set(s.id, 0);
+          continue;
+        }
+        // Build lock (ECM slows radar lock acquisition significantly)
+        const guidance = samGuidance(s.samType);
+        const lockRate = guidance === 'radar' && ecmOn ? 0.52 : 1.0;
+        const lockT = (this.samLockTimers.get(s.id) ?? 0) + dt * lockRate;
+        if (lockT >= 4.8) {
+          this.samLockTimers.set(s.id, 0);
+          this.samCooldowns.set(s.id, 18);
+          const origin = new THREE.Vector3(s.x, sy + 12, s.z);
+          const aim = acPos.clone().sub(origin).normalize();
+          aim.y = Math.max(0.35, aim.y);
+          this.launchEnemyMissile(s.samType, guidance, s.name, origin, aim, samSpeed(s.samType), 1.35);
+        } else {
+          this.samLockTimers.set(s.id, lockT);
+        }
+      }
+    }
+
+    // 2. Update Enemy CAP / Interceptor Fighters
+    for (const f of this.fighters) {
+      if (!f.alive) continue;
+      f.fireCooldown = Math.max(0, f.fireCooldown - dt);
+
+      const distToPlayer = f.pos.distanceTo(acPos);
+      let desiredX: number;
+      let desiredY: number;
+      let desiredZ: number;
+
+      if (!acOnGround && distToPlayer < 48000) {
+        // Intercept player!
+        desiredX = acPos.x;
+        desiredY = Math.max(terrain.sample(f.pos.x, f.pos.z).heightM + 450, Math.min(9500, acPos.y + 150));
+        desiredZ = acPos.z;
+      } else {
+        // Orbit CAP station
+        f.patrolAngle += (f.spec.cruiseSpeedMps / Math.max(4000, f.patrolRadiusM)) * dt;
+        desiredX = f.patrolCenter.x + Math.cos(f.patrolAngle) * f.patrolRadiusM;
+        desiredY = f.patrolAltM;
+        desiredZ = f.patrolCenter.z + Math.sin(f.patrolAngle) * f.patrolRadiusM;
+      }
+
+      const dx = desiredX - f.pos.x;
+      const dz = desiredZ - f.pos.z;
+      const desiredHdg = Math.atan2(dx, -dz);
+      let diff = desiredHdg - f.headingRad;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const maxTurn = f.spec.turnRateRadS * dt;
+      const turnStep = Math.max(-maxTurn, Math.min(maxTurn, diff));
+      f.headingRad += turnStep;
+      f.bankRad += (Math.max(-1.05, Math.min(1.05, -diff * 1.4)) - f.bankRad) * Math.min(1, dt * 3);
+
+      const altErr = desiredY - f.pos.y;
+      const targetPitch = Math.max(-0.28, Math.min(0.28, altErr * 0.00045));
+      f.pitchRad += (targetPitch - f.pitchRad) * Math.min(1, dt * 2.5);
+
+      const cosP = Math.cos(f.pitchRad);
+      f.vel.set(
+        Math.sin(f.headingRad) * cosP * f.spec.cruiseSpeedMps,
+        Math.sin(f.pitchRad) * f.spec.cruiseSpeedMps,
+        -Math.cos(f.headingRad) * cosP * f.spec.cruiseSpeedMps,
+      );
+      f.pos.addScaledVector(f.vel, dt);
+      const groundHere = terrain.sample(f.pos.x, f.pos.z).heightM;
+      if (f.pos.y < groundHere + 250) f.pos.y = groundHere + 250;
+
+      f.mesh.position.copy(f.pos);
+      f.mesh.rotation.set(f.pitchRad, -f.headingRad, f.bankRad, 'YXZ');
+
+      // Fire A/A missile if player is in front cone and within range
+      if (!acOnGround && f.fireCooldown <= 0 && distToPlayer < f.spec.missileRangeM && distToPlayer > 1800) {
+        if (Math.abs(diff) < 28 * DEG_TO_RAD) {
+          f.fireCooldown = 16;
+          const aim = acPos.clone().sub(f.pos).normalize();
+          this.launchEnemyMissile(
+            f.spec.missileName,
+            f.spec.missileGuidance,
+            `${f.spec.type} ${f.spec.natoName}`,
+            f.pos.clone().addScaledVector(aim, 12),
+            aim,
+            f.spec.missileSpeedMps,
+            1.45,
+          );
+        }
+      }
+    }
+
+    // 3. Update Incoming Enemy Missiles + Countermeasure Spoofing
+    for (let i = this.incomingMissiles.length - 1; i >= 0; i--) {
+      const m = this.incomingMissiles[i];
+      m.ageSec += dt;
+
+      if (!m.spoofed) {
+        // Check Chaff / Flares proximity spoofing
+        const decoys = m.guidance === 'ir' ? activeFlares : activeChaff;
+        for (const dPos of decoys) {
+          if (m.pos.distanceTo(dPos) < 750) {
+            const spoofChance = m.guidance === 'radar' && ecmOn ? 0.92 : 0.72;
+            if (Math.random() < spoofChance) {
+              m.spoofed = true;
+              this.events.onMissileEvaded(m.name);
+              break;
+            }
+          }
+        }
+        // Check terrain masking for radar missiles
+        if (!m.spoofed && m.guidance === 'radar' && m.ageSec > 1.2) {
+          if (!this.hasLineOfSight(m.pos.x, m.pos.y, m.pos.z, acPos, terrain)) {
+            m.spoofed = true;
+            this.events.onMissileEvaded(m.name);
+          }
+        }
+      }
+
+      const spd = m.vel.length();
+      _dir.copy(m.vel).normalize();
+      if (!m.spoofed) {
+        // Lead-pursuit proportional navigation toward player
+        const dist = m.pos.distanceTo(acPos);
+        const leadT = Math.min(2.5, dist / Math.max(250, spd));
+        _toPlayer.copy(acPos).addScaledVector(acVel, leadT * 0.65).sub(m.pos).normalize();
+        const agility = m.ageSec < m.burnSec ? m.turnRateRadS : m.turnRateRadS * 0.55;
+        _dir.lerp(_toPlayer, Math.min(1, agility * dt)).normalize();
+      }
+
+      let nextSpd = spd;
+      if (m.ageSec < m.burnSec) {
+        nextSpd = Math.min(m.maxSpeedMps, spd + 280 * dt);
+        m.smokeAccum += dt;
+        if (m.smokeAccum >= 0.055 && this.smokePuffs.length < 180) {
+          m.smokeAccum = 0;
+          const puff = new THREE.Mesh(geoSamPuff, matSamTrail);
+          puff.position.copy(m.pos);
+          this.group.add(puff);
+          this.smokePuffs.push({ mesh: puff, age: 0 });
+        }
+      } else {
+        nextSpd = Math.max(140, spd - 32 * dt);
+      }
+
+      m.vel.copy(_dir).multiplyScalar(nextSpd);
+      m.pos.addScaledVector(m.vel, dt);
+      m.mesh.position.copy(m.pos);
+      _lookAt.copy(m.pos).add(m.vel);
+      m.mesh.lookAt(_lookAt);
+
+      const distToAc = m.pos.distanceTo(acPos);
+      const groundH = terrain.sample(m.pos.x, m.pos.z).heightM;
+      if (!m.spoofed && distToAc < 32) {
+        // Proximity fuze hit on player F-15E!
+        const dmg = 45 + Math.round(Math.random() * 20);
+        this.events.onPlayerHit(dmg, m.name, m.launcherName);
+        this.group.remove(m.mesh);
+        this.incomingMissiles.splice(i, 1);
+      } else if (m.pos.y <= groundH + 1 || m.ageSec >= m.maxLifeSec) {
+        if (!m.spoofed) this.events.onMissileEvaded(m.name);
+        this.group.remove(m.mesh);
+        this.incomingMissiles.splice(i, 1);
+      }
+    }
+
+    // 4. Update enemy missile smoke puffs
+    for (let i = this.smokePuffs.length - 1; i >= 0; i--) {
+      const p = this.smokePuffs[i];
+      p.age += dt;
+      p.mesh.scale.setScalar(1 + p.age * 3.5);
+      if (p.age > 1.5) {
+        this.group.remove(p.mesh);
+        this.smokePuffs.splice(i, 1);
+      }
+    }
+  }
+
+  /** Relative bearings of incoming missiles for TEWS RWR launch alerts */
+  getIncomingRwrAlerts(acPos: THREE.Vector3, headingDeg: number): { code: string; relBearingDeg: number; name: string }[] {
+    const out: { code: string; relBearingDeg: number; name: string }[] = [];
+    for (const m of this.incomingMissiles) {
+      if (m.spoofed) continue;
+      const dx = m.pos.x - acPos.x;
+      const dz = m.pos.z - acPos.z;
+      const brg = ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360;
+      let rel = brg - headingDeg;
+      while (rel > 180) rel -= 360;
+      while (rel < -180) rel += 360;
+      out.push({ code: 'M', relBearingDeg: rel, name: m.name });
+    }
+    return out;
+  }
+
+  reset(): void {
+    for (const m of this.incomingMissiles) this.group.remove(m.mesh);
+    for (const p of this.smokePuffs) this.group.remove(p.mesh);
+    this.incomingMissiles.length = 0;
+    this.smokePuffs.length = 0;
+    this.samLockTimers.clear();
+    this.samCooldowns.clear();
+    for (const f of this.fighters) {
+      f.alive = true;
+      f.mesh.visible = true;
+      f.fireCooldown = 12;
+      f.pos.set(
+        f.patrolCenter.x + Math.cos(f.patrolAngle) * f.patrolRadiusM,
+        f.patrolAltM,
+        f.patrolCenter.z + Math.sin(f.patrolAngle) * f.patrolRadiusM,
+      );
+    }
+  }
+}

@@ -379,7 +379,8 @@ export class FlightHud {
       this.modeText.textContent = combat.mode === 'AA' ? 'A/A' : combat.mode === 'AG' ? 'A/G' : 'NAV';
       this.weaponText.textContent = combat.selectedWeaponLabel;
       this.cmText.textContent = `M61 ${combat.gunRounds}  CHF ${combat.chaff}  FLR ${combat.flares}${combat.ecmOn ? '  ECM' : ''}`;
-      this.scoreText.textContent = `SCORE ${combat.score}`;
+      this.scoreText.textContent = `HP ${Math.round(combat.healthPct)}%  •  SCORE ${combat.score}`;
+      this.scoreText.setAttribute('fill', combat.healthPct <= 55 ? '#ff5c5c' : '#7cffb2');
       if (combat.statusMessage) {
         this.combatToastText.textContent = combat.statusMessage;
         this.combatToastText.setAttribute('visibility', 'visible');
@@ -388,12 +389,34 @@ export class FlightHud {
       }
       this.aaReticle.setAttribute('visibility', combat.mode === 'AA' ? 'visible' : 'hidden');
 
-      // Locked target TD Box + readout
-      const lt = combat.lockedTarget;
-      if (lt) {
+      // Locked target TD Box + readout (Bandit in A/A mode, Ground Target in A/G or NAV mode)
+      const airTgt = combat.mode === 'AA' ? combat.lockedAirTarget : null;
+      const lt = combat.mode !== 'AA' ? combat.lockedTarget : null;
+      if (airTgt) {
+        this.tgtReadoutLine1.textContent = `BANDIT ${airTgt.label.toUpperCase()}`;
+        this.tgtReadoutLine2.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM • FL${String(Math.round(airTgt.altFt / 100)).padStart(3, '0')} • ${Math.round(airTgt.speedKt)}KT`;
+        this.tdBoxRect.setAttribute('stroke', '#ff5c5c');
+        this.tdBoxArrow.setAttribute('fill', '#ff5c5c');
+        this.tdBoxLabel.setAttribute('fill', '#ff5c5c');
+        this.tdBoxGroup.setAttribute('visibility', 'visible');
+        this.tdBoxGroup.setAttribute('transform', `translate(${airTgt.hud.x.toFixed(1)} ${airTgt.hud.y.toFixed(1)})`);
+        if (airTgt.hud.inView) {
+          this.tdBoxRect.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('visibility', 'hidden');
+          this.tdBoxLabel.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM`;
+        } else {
+          this.tdBoxRect.setAttribute('visibility', 'hidden');
+          this.tdBoxArrow.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('transform', `rotate(${((airTgt.hud.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
+          this.tdBoxLabel.textContent = `${airTgt.slantRangeNm.toFixed(0)}NM`;
+        }
+      } else if (lt) {
         this.tgtReadoutLine1.textContent = `TGT ${lt.target.name.slice(0, 18).toUpperCase()}`;
         const ttgStr = lt.ttgSec !== null && lt.ttgSec < 999 ? ` • ${Math.round(lt.ttgSec)}s` : '';
         this.tgtReadoutLine2.textContent = `${lt.slantRangeNm.toFixed(1)} NM • ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°${ttgStr}`;
+        this.tdBoxRect.setAttribute('stroke', '#ffd166');
+        this.tdBoxArrow.setAttribute('fill', '#ffd166');
+        this.tdBoxLabel.setAttribute('fill', '#ffd166');
 
         this.tdBoxGroup.setAttribute('visibility', 'visible');
         this.tdBoxGroup.setAttribute('transform', `translate(${lt.hud.x.toFixed(1)} ${lt.hud.y.toFixed(1)})`);

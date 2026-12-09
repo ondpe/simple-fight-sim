@@ -4,6 +4,7 @@ import type { AircraftSpec } from './aircraft/types';
 import { EngineAudio } from './audio/engineSound';
 import { CombatAvionics } from './combat/avionics';
 import { CombatWorldSystem } from './combat/projectiles';
+import { ThreatManager } from './combat/threats';
 import { createDefaultLoadout, cycleLoadoutWeapon, getActiveWeaponSpec } from './combat/weapons';
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
@@ -454,7 +455,13 @@ async function bootstrap(): Promise<void> {
     onAtcConfirm: handleAtcConfirm,
     onSimRateCycle: cycleSimRate,
     onCombatModeCycle: () => avionics.cycleMode(),
-    onTargetCycle: (dir) => avionics.cycleTarget(dir),
+    onTargetCycle: (dir) => {
+      if (avionics.mode === 'AA') {
+        avionics.cycleAirTarget(threats.getActiveFighters(), dir);
+      } else {
+        avionics.cycleTarget(dir);
+      }
+    },
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
     onWeaponCycle: () => {
       if (avionics.mode === 'NAV') return;
@@ -474,7 +481,17 @@ async function bootstrap(): Promise<void> {
         return;
       }
       loadout.counts[spec.id] = rem - 1;
-      combatWorld.fireWeapon(spec, fdm.position, fdm.velocity, fdm.orientation, avionics.getLockedTarget(), terrain);
+      const lockedAirId = avionics.getLockedAirTargetId();
+      const lockedAir = lockedAirId ? threats.getFighterById(lockedAirId) : null;
+      combatWorld.fireWeapon(
+        spec,
+        fdm.position,
+        fdm.velocity,
+        fdm.orientation,
+        avionics.getLockedTarget(),
+        terrain,
+        lockedAir ? { id: lockedAir.id, pos: lockedAir.pos } : null,
+      );
     },
     onChaffDeploy: () => {
       if (paused || fdm.crashed || loadout.chaff <= 0) return;
@@ -496,6 +513,7 @@ async function bootstrap(): Promise<void> {
     isAutopilotEngaged: () => autopilot.state.engaged,
   });
   let loadout = createDefaultLoadout();
+  let playerHealthPct = 100;
   const avionics = new CombatAvionics(targets);
   const combatWorld = new CombatWorldSystem(targets, avionics.destroyedIds, {
     onTargetDestroyed: (t) => {
@@ -504,9 +522,35 @@ async function bootstrap(): Promise<void> {
     },
   });
   scene.add(combatWorld.group);
+  const threats = new ThreatManager(targets, avionics.destroyedIds, {
+    onMissileLaunched: (name, launcher) => {
+      combatWorld.postMessage(`⚠ ${name} LAUNCHED BY ${launcher.toUpperCase()}! DEPLOY CHAFF/FLARES!`, 4.0);
+    },
+    onMissileEvaded: (name) => {
+      combatWorld.postMessage(`${name} EVADED / DECOYED`, 2.2);
+    },
+    onEnemyFighterDestroyed: () => {},
+    onPlayerHit: (dmg, missileName, launcher) => {
+      playerHealthPct = Math.max(0, playerHealthPct - dmg);
+      combatWorld.spawnExplosion(fdm.position.clone(), 1.4);
+      if (playerHealthPct <= 0) {
+        fdm.triggerCombatDestruction(
+          `Sestřelen raketou ${missileName}`,
+          `Zásah z ${launcher} zničil letoun F-15E (skóre ${combatWorld.score} b.).`,
+        );
+      } else {
+        fdm.damageThrustScale = Math.max(0.62, playerHealthPct / 100);
+        combatWorld.postMessage(`⚠ HIT BY ${missileName}! AIRFRAME ${playerHealthPct}% • THRUST REDUCED`, 4.5);
+      }
+    },
+  });
+  scene.add(threats.group);
   const mfdConsole = new F15MfdConsole(airports, targets, {
     onModeCycle: () => avionics.cycleMode(),
-    onTargetCycle: (dir) => avionics.cycleTarget(dir),
+    onTargetCycle: (dir) => {
+      if (avionics.mode === 'AA') avionics.cycleAirTarget(threats.getActiveFighters(), dir);
+      else avionics.cycleTarget(dir);
+    },
     onTargetNearest: () => avionics.selectNearestTarget(fdm.position.x, fdm.position.z),
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
   });
@@ -913,16 +957,38 @@ async function bootstrap(): Promise<void> {
       telemetry.speedBrakePos,
       telemetry.speedBrakeGroundActive,
     );
+    const activeFighters = threats.getActiveFighters();
+    const airTargetRecords = activeFighters.map((f) => ({
+      id: f.id,
+      pos: f.pos,
+      label: `${f.spec.type} ${f.spec.natoName}`,
+      speedMps: f.spec.cruiseSpeedMps,
+      points: f.spec.points,
+    }));
+
     if (!paused && !fdm.crashed) {
       if (controls.isGunFiring() && loadout.gunRounds > 0 && !fdm.onGround) {
         if (combatWorld.tryFireGun(simDt, fdm.position, fdm.velocity, fdm.orientation)) {
           loadout.gunRounds = Math.max(0, loadout.gunRounds - 4);
         }
       }
-      combatWorld.update(simDt, terrain);
+      combatWorld.update(simDt, terrain, airTargetRecords, (id) => {
+        threats.destroyFighter(id);
+      });
+      threats.update(
+        simDt,
+        fdm.position,
+        fdm.velocity,
+        fdm.onGround,
+        loadout.ecmOn,
+        combatWorld.getActiveCountermeasures('chaff'),
+        combatWorld.getActiveCountermeasures('flare'),
+        terrain,
+      );
     }
 
     camera.updateMatrixWorld();
+    const incomingRwr = threats.getIncomingRwrAlerts(fdm.position, telemetry.headingDeg);
     const combatSnapshot = avionics.update(
       fdm.position,
       fdm.velocity,
@@ -932,6 +998,9 @@ async function bootstrap(): Promise<void> {
       loadout,
       combatWorld.score,
       combatWorld.getStatusMessage(),
+      airTargetRecords,
+      incomingRwr,
+      playerHealthPct,
     );
     hud.update(
       telemetry,
@@ -945,7 +1014,16 @@ async function bootstrap(): Promise<void> {
       autopilot.state.fmaText,
       combatSnapshot,
     );
-    mfdConsole.update(rawDt, fdm.position.x, fdm.position.z, telemetry, combatSnapshot, avionics.destroyedIds);
+    mfdConsole.update(
+      rawDt,
+      fdm.position.x,
+      fdm.position.z,
+      telemetry,
+      combatSnapshot,
+      avionics.destroyedIds,
+      activeFighters.map((f) => ({ id: f.id, x: f.pos.x, z: f.pos.z, label: f.spec.type })),
+      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z })),
+    );
     navMap.updateAircraft(fdm.position.x, fdm.position.z, telemetry.headingDeg);
     audio.update(
       telemetry.rpm,

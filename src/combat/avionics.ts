@@ -47,9 +47,21 @@ export interface CcipSolution {
   tofSec: number;
 }
 
+export interface LockedAirTargetInfo {
+  id: string;
+  label: string;
+  pos: THREE.Vector3;
+  altFt: number;
+  speedKt: number;
+  slantRangeNm: number;
+  bearingDeg: number;
+  hud: HudProjection;
+}
+
 export interface CombatAvionicsSnapshot {
   mode: MasterMode;
   lockedTarget: LockedTargetInfo | null;
+  lockedAirTarget: LockedAirTargetInfo | null;
   ccip: CcipSolution | null;
   rwrContacts: RwrContact[];
   highestRwr: 'none' | 'search' | 'lock' | 'launch';
@@ -60,6 +72,7 @@ export interface CombatAvionicsSnapshot {
   flares: number;
   ecmOn: boolean;
   score: number;
+  healthPct: number;
   statusMessage: string;
 }
 
@@ -254,6 +267,22 @@ export class CombatAvionics {
     return null;
   }
 
+  private lockedAirId: string | null = null;
+
+  cycleAirTarget(airTargets: { id: string }[], dir: 1 | -1 = 1): void {
+    if (airTargets.length === 0) {
+      this.lockedAirId = null;
+      return;
+    }
+    const idx = airTargets.findIndex((a) => a.id === this.lockedAirId);
+    const next = idx === -1 ? 0 : (idx + dir + airTargets.length) % airTargets.length;
+    this.lockedAirId = airTargets[next].id;
+  }
+
+  getLockedAirTargetId(): string | null {
+    return this.lockedAirId;
+  }
+
   update(
     acPos: THREE.Vector3,
     acVel: THREE.Vector3,
@@ -271,6 +300,9 @@ export class CombatAvionics {
     },
     score = 0,
     statusMessage = '',
+    airTargets: { id: string; label: string; pos: THREE.Vector3; speedMps: number }[] = [],
+    incomingRwrAlerts: { code: string; relBearingDeg: number; name: string }[] = [],
+    healthPct = 100,
   ): CombatAvionicsSnapshot {
     let lockedInfo: LockedTargetInfo | null = null;
     const t = this.getLockedTarget();
@@ -300,6 +332,36 @@ export class CombatAvionics {
         hud: projectWorldToHud(t.x, ty, t.z, camera),
         destroyed: this.destroyedIds.has(t.id),
       };
+    }
+
+    // Air-to-Air locked bandit info
+    let lockedAirTarget: LockedAirTargetInfo | null = null;
+    if (airTargets.length > 0) {
+      let air = airTargets.find((a) => a.id === this.lockedAirId);
+      if (!air) {
+        // Auto-lock nearest enemy fighter
+        air = airTargets.reduce((best, cur) =>
+          cur.pos.distanceTo(acPos) < best.pos.distanceTo(acPos) ? cur : best,
+        );
+        this.lockedAirId = air.id;
+      }
+      const dx = air.pos.x - acPos.x;
+      const dy = air.pos.y - acPos.y;
+      const dz = air.pos.z - acPos.z;
+      const slantRangeM = Math.hypot(dx, dy, dz);
+      const bearingDeg = ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360;
+      lockedAirTarget = {
+        id: air.id,
+        label: air.label,
+        pos: air.pos,
+        altFt: air.pos.y * 3.28084,
+        speedKt: air.speedMps * 1.94384,
+        slantRangeNm: slantRangeM * M_TO_NM,
+        bearingDeg,
+        hud: projectWorldToHud(air.pos.x, air.pos.y, air.pos.z, camera),
+      };
+    } else {
+      this.lockedAirId = null;
     }
 
     // RWR Threat evaluation with terrain-masking LOS
@@ -336,6 +398,21 @@ export class CombatAvionics {
       });
     }
 
+    // Merge active incoming enemy missiles into RWR with highest priority ('launch')
+    for (const al of incomingRwrAlerts) {
+      highestRwr = 'launch';
+      rwrContacts.push({
+        targetId: `msl_${al.name}`,
+        code: al.code,
+        samType: al.name,
+        name: al.name,
+        relBearingDeg: al.relBearingDeg,
+        distKm: 5,
+        maxRangeKm: 20,
+        state: 'launch',
+      });
+    }
+
     const ccip = this.computeCcip(acPos, acVel, terrain, camera);
     let selectedWeaponLabel = 'NAV ONLY';
     if (loadout && this.mode !== 'NAV') {
@@ -355,6 +432,7 @@ export class CombatAvionics {
     return {
       mode: this.mode,
       lockedTarget: lockedInfo,
+      lockedAirTarget,
       ccip,
       rwrContacts,
       highestRwr,
@@ -365,6 +443,7 @@ export class CombatAvionics {
       flares: loadout?.flares ?? 30,
       ecmOn: loadout?.ecmOn ?? false,
       score,
+      healthPct,
       statusMessage,
     };
   }

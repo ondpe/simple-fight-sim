@@ -53,14 +53,14 @@
   - Ničení 3D vojenských komplexů (`targetModels.ts`) s kráterem, hořícím jádrem, stoupajícím černým kouřem a přičítáním bodů + automatické odstranění zničené SAM zóny z taktické mapy.
 
 ## Fáze 4 — Nepřátelská PVO a stíhači (AI)
-- [ ] Pozemní PVO (`src/combat/samSites.ts`) podle `sams[]` z `f15se2-ex`:
-  - `SA-2`, `SA-5`, `SA-8B`, `SA-10`, `SA-11`, `SA-13`, `SA-14`, `Hawk`, `Rapier`, AAA.
-  - Stavy: vyhledávání -> sledování (RWR varování) -> odpálení (launch warning).
-  - Možnost zničení radaru HARM raketou (SEAD).
-- [ ] Nepřátelské letouny (`src/combat/enemyAi.ts`) podle `aircraftTypes[]` z `f15se2-ex`:
-  - `MiG-23`, `MiG-25`, `MiG-29`, `Su-27`, `Mirage F-1`, `MiG-17`, `Mi-24`.
-  - Start z nepřátelských základen (scramble) nebo CAP hlídka.
-  - Základní BVR/WVR manévrování, odpálení AA-2/AA-7/AA-8/AA-10, úhyb před raketou.
+- [x] Aktivní pozemní PVO (`src/combat/threats.ts`) podle `sams[]` z `f15se2-ex`:
+  - `SA-2`, `SA-8B`, `SA-10`, `SA-11`, `SA-13`, `Hawk`, `SA-N-4`, `SA-N-5`.
+  - Stavy: vyhledávání -> zamčení (zpomalené rušičkou ECM a rušené krytím za terénem) -> odpálení 3D SAM rakety s `⚠ MISSILE LAUNCH ⚠` varováním na HUDu a `M` blikajícím na TEWS RWR.
+  - Klamání přilétajících raket pomocí **Chaff (`X`)** proti radarovým a **Flares (`Q`)** proti IR raketám + **terrain masking** (LOS).
+- [x] Nepřátelští stíhači (`MiG-23 Flogger`, `MiG-29 Fulcrum`, `Su-27 Flanker`, `Mirage F-1`):
+  - CAP hlídky nad Kuvajtem a jižním Irákem, zachycení hráče pod 48 km, odpalování `AA-7` / `AA-8` / `AA-10`.
+  - Zamykání a sestřelování v módu `A/A` (`AIM-120`, `AIM-9M`, 20mm Vulcan) + zobrazení banditů a přilétajících raket na levém HSD radaru.
+- [x] Model poškození F-15E (`HP %`, snížení maximálního tahu motorů při prvním zásahu, sestřelení při vyčerpání HP).
 
 ## Fáze 5 — Generátor misí, kampaň a uživatelská smyčka F-15 SE2
 - [ ] Kompletní herní smyčka (`src/mission/`):

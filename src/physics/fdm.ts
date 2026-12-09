@@ -140,8 +140,25 @@ export class FlightDynamicsModel {
   /** Crash detection state */
   crashed = false;
   crashReport: CrashReport | null = null;
+  damageThrustScale = 1.0;
   private crashGraceSec = 0.8;
   private overspeedSec = 0;
+
+  triggerCombatDestruction(title: string, detail: string): void {
+    if (this.crashed) return;
+    this.crashed = true;
+    this.velocity.set(0, 0, 0);
+    this.angularVelocity.set(0, 0, 0);
+    this.crashReport = {
+      reason: 'impact',
+      title,
+      detail,
+      iasKt: 0,
+      vsiFpm: 0,
+      gLoad: Math.round(this.smoothGLoad * 10) / 10,
+      rollDeg: 0,
+    };
+  }
 
   constructor(spec: AircraftSpec) {
     this.spec = spec;
@@ -159,6 +176,7 @@ export class FlightDynamicsModel {
     this.afterburner = false;
     this.fuelKg = spec.fighter?.maxFuelKg ?? 1000;
     this.gEffect = 0;
+    this.damageThrustScale = 1.0;
   }
 
   /** Place aircraft at exact position, heading (deg true), airspeed (m/s), optional pitch (deg) */
@@ -189,6 +207,7 @@ export class FlightDynamicsModel {
     this.afterburner = false;
     this.fuelKg = this.spec.fighter?.maxFuelKg ?? 1000;
     this.gEffect = 0;
+    this.damageThrustScale = 1.0;
     this.smoothSlipBall = 0;
     this.smoothGLoad = 1;
     this.lastNonGravBodyAcc.set(0, G, 0);
@@ -392,7 +411,7 @@ export class FlightDynamicsModel {
         } else {
           fracThrust = 0.045 + 0.955 * Math.pow(n1Frac, 2.2);
         }
-        thrustN = spec.engine.maxStaticThrustN * fracThrust * jetDensityFactor * speedFactor;
+        thrustN = spec.engine.maxStaticThrustN * fracThrust * jetDensityFactor * speedFactor * this.damageThrustScale;
       } else {
         const densityPowerFactor = Math.max(0.15, (atm.densityRatio - 0.12) / 0.88);
         const rpmFrac = Math.max(

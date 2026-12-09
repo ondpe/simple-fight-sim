@@ -132,13 +132,15 @@ export class F15MfdConsole {
     tel: AircraftTelemetry,
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
+    fighters: { id: string; x: number; z: number; label: string }[] = [],
+    incomingMissiles: { x: number; z: number }[] = [],
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
     this.rangeLabel.textContent = `HSD ${combat.radarRangeNm}NM`;
     const modeLabel: Record<MasterMode, string> = { NAV: 'NAV', AA: 'A/A', AG: 'A/G' };
     this.modeBtn.textContent = modeLabel[combat.mode];
 
-    this.drawHsd(acX, acZ, tel.headingDeg, combat, destroyedIds);
+    this.drawHsd(acX, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles);
     this.drawRwr(combat);
     this.drawTgp(combat);
   }
@@ -149,6 +151,8 @@ export class F15MfdConsole {
     headingDeg: number,
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
+    fighters: { id: string; x: number; z: number; label: string }[],
+    incomingMissiles: { x: number; z: number }[],
   ): void {
     const ctx = this.hsdCtx;
     const w = this.hsdCanvas.width;
@@ -241,7 +245,7 @@ export class F15MfdConsole {
       ctx.lineTo(sx - 4, sy);
       ctx.closePath();
       ctx.fill();
-      if (isLocked) {
+      if (isLocked && combat.mode !== 'AA') {
         ctx.strokeRect(sx - 7, sy - 7, 14, 14);
         // Bearing cue line from ownship to locked target
         ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
@@ -250,6 +254,40 @@ export class F15MfdConsole {
         ctx.lineTo(sx, sy);
         ctx.stroke();
       }
+    }
+
+    // Draw live enemy fighters (red chevrons)
+    const lockedAirId = combat.lockedAirTarget?.id;
+    for (const f of fighters) {
+      const [sx, sy] = toScreen(f.x, f.z);
+      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      const isLocked = combat.mode === 'AA' && f.id === lockedAirId;
+      ctx.fillStyle = '#ff4d4d';
+      ctx.strokeStyle = '#ff4d4d';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 5);
+      ctx.lineTo(sx + 4.5, sy + 4);
+      ctx.lineTo(sx - 4.5, sy + 4);
+      ctx.closePath();
+      ctx.fill();
+      if (isLocked) {
+        ctx.strokeRect(sx - 7, sy - 7, 14, 14);
+        ctx.strokeStyle = 'rgba(255, 77, 77, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+      }
+    }
+
+    // Draw incoming enemy missiles (bright flashing red dots)
+    for (const m of incomingMissiles) {
+      const [sx, sy] = toScreen(m.x, m.z);
+      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      ctx.fillStyle = '#ff2222';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Ownship F-15 symbol
