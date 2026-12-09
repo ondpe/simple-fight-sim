@@ -84,6 +84,7 @@ export interface CombatAvionicsSnapshot {
   highestRwr: 'none' | 'search' | 'lock' | 'launch';
   radarRangeNm: number;
   selectedWeaponLabel: string;
+  selectedWeaponGuidance: 'ccip' | 'lgb' | 'eo' | 'arm' | 'radar' | 'ir' | null;
   gunRounds: number;
   chaff: number;
   flares: number;
@@ -510,11 +511,13 @@ export class CombatAvionics {
       });
     }
 
-    const ccip = this.computeCcip(acPos, acVel, terrain, camera);
     let selectedWeaponLabel = 'NAV ONLY';
+    let selectedWeaponGuidance: CombatAvionicsSnapshot['selectedWeaponGuidance'] = null;
     if (loadout && this.mode !== 'NAV') {
       const id = this.mode === 'AA' ? loadout.selectedAaId : loadout.selectedAgId;
       const count = loadout.counts[id] ?? 0;
+      const spec = WEAPON_CATALOG[id];
+      selectedWeaponGuidance = spec?.guidance ?? null;
       const nameMap: Record<string, string> = {
         aim9m: 'AIM-9M',
         aim120: 'AIM-120',
@@ -525,6 +528,8 @@ export class CombatAvionics {
       };
       selectedWeaponLabel = `${nameMap[id] ?? id.toUpperCase()} ×${count}`;
     }
+    const isBombSelected = selectedWeaponGuidance === 'ccip' || selectedWeaponGuidance === 'lgb';
+    const ccip = isBombSelected ? this.computeCcip(acPos, acVel, terrain, camera) : null;
 
     return {
       mode: this.mode,
@@ -538,6 +543,7 @@ export class CombatAvionics {
       highestRwr,
       radarRangeNm: this.radarRangeNm,
       selectedWeaponLabel,
+      selectedWeaponGuidance,
       gunRounds: loadout?.gunRounds ?? 940,
       chaff: loadout?.chaff ?? 30,
       flares: loadout?.flares ?? 30,

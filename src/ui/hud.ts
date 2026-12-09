@@ -56,7 +56,14 @@ export class FlightHud {
   private ccipLine!: SVGLineElement;
   private ccipRing!: SVGCircleElement;
   private ccipDot!: SVGCircleElement;
+  private ccipLabel!: SVGTextElement;
+  private agMissileGroup!: SVGGElement;
+  private agMissileSteering!: SVGLineElement;
+  private agMissileGate!: SVGGElement;
+  private agMissileRing!: SVGCircleElement;
+  private agMissileLabel!: SVGTextElement;
   private aaReticle!: SVGGElement;
+  private aaReticleRing!: SVGCircleElement;
   private rwrAlertText!: SVGTextElement;
   private combatToastText!: SVGTextElement;
   private cmText!: SVGTextElement;
@@ -322,18 +329,58 @@ export class FlightHud {
     this.ordnanceLayer = el('g', {});
     this.svg.appendChild(this.ordnanceLayer);
 
-    // CCIP Bomb Fall Line & Impact Piper (A/G mode)
+    // CCIP / LGB Bomb Fall Line & Ground Impact Piper (Mk-82 / GBU-12)
     this.ccipGroup = el('g', { visibility: 'hidden' });
     this.ccipLine = el('line', { x1: cx, y1: cy, x2: cx, y2: cy + 80, stroke: '#5dff9e', 'stroke-width': 1.5, 'stroke-dasharray': '5,4' });
     this.ccipRing = el('circle', { cx: cx, cy: cy + 80, r: 14, fill: 'none', stroke: '#5dff9e', 'stroke-width': 1.8 });
     this.ccipDot = el('circle', { cx: cx, cy: cy + 80, r: 2.5, fill: '#5dff9e' });
-    this.ccipGroup.append(this.ccipLine, this.ccipRing, this.ccipDot);
+    this.ccipLabel = el('text', { x: cx, y: cy + 106, fill: '#5dff9e', 'font-size': 10, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, 'CCIP');
+    this.ccipGroup.append(this.ccipLine, this.ccipRing, this.ccipDot, this.ccipLabel);
     this.svg.appendChild(this.ccipGroup);
 
-    // A/A Gun & Missile Reticle
+    // Stand-Off Long-Range A/G Missile HUD (AGM-65D Maverick EO crosshair / AGM-88A HARM seeker)
+    this.agMissileGroup = el('g', { visibility: 'hidden' });
+    this.agMissileSteering = el('line', {
+      x1: cx,
+      y1: cy,
+      x2: cx,
+      y2: cy,
+      stroke: 'rgba(93, 255, 158, 0.55)',
+      'stroke-width': 1.3,
+      'stroke-dasharray': '4,5',
+      visibility: 'hidden',
+    });
+    this.agMissileGate = el('g', { transform: `translate(${cx} ${cy})` });
+    // Maverick EO seeker crosshair with open center gate
+    this.agMissileGate.append(
+      el('line', { x1: -44, y1: 0, x2: -14, y2: 0, stroke: '#5dff9e', 'stroke-width': 1.6 }),
+      el('line', { x1: 14, y1: 0, x2: 44, y2: 0, stroke: '#5dff9e', 'stroke-width': 1.6 }),
+      el('line', { x1: 0, y1: -34, x2: 0, y2: -12, stroke: '#5dff9e', 'stroke-width': 1.6 }),
+      el('line', { x1: 0, y1: 12, x2: 0, y2: 34, stroke: '#5dff9e', 'stroke-width': 1.6 }),
+      el('rect', { x: -12, y: -10, width: 24, height: 20, fill: 'none', stroke: '#5dff9e', 'stroke-width': 1.4 }),
+    );
+    this.agMissileRing = el('circle', {
+      cx,
+      cy,
+      r: 50,
+      fill: 'none',
+      stroke: '#ffd166',
+      'stroke-width': 1.5,
+      'stroke-dasharray': '6,5',
+      visibility: 'hidden',
+    });
+    this.agMissileLabel = el(
+      'text',
+      { x: cx, y: cy + 52, fill: '#5dff9e', 'font-size': 10.5, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' },
+      'MAV EO',
+    );
+    this.agMissileGroup.append(this.agMissileSteering, this.agMissileGate, this.agMissileRing, this.agMissileLabel);
+    this.svg.appendChild(this.agMissileGroup);
+
+    // A/A Missile & Gun Reticle (wide BVR ASE circle for AIM-120, tight IR seeker circle for AIM-9M)
     this.aaReticle = el('g', { transform: `translate(${cx} ${cy})`, visibility: 'hidden' });
-    this.aaReticle.appendChild(el('circle', { cx: 0, cy: 0, r: 44, fill: 'none', stroke: 'rgba(93,255,158,0.65)', 'stroke-width': 1.5, 'stroke-dasharray': '8,6' }));
-    this.aaReticle.appendChild(el('circle', { cx: 0, cy: 0, r: 2.5, fill: '#5dff9e' }));
+    this.aaReticleRing = el('circle', { cx: 0, cy: 0, r: 48, fill: 'none', stroke: 'rgba(93,255,158,0.68)', 'stroke-width': 1.6, 'stroke-dasharray': '8,6' });
+    this.aaReticle.append(this.aaReticleRing, el('circle', { cx: 0, cy: 0, r: 2.5, fill: '#5dff9e' }));
     this.svg.appendChild(this.aaReticle);
 
     // RWR Threat Alert Banner + Combat Event Toast
@@ -558,8 +605,25 @@ export class FlightHud {
         );
       }
 
-      // CCIP Bomb Fall Line & Piper
-      if (combat.ccip && combat.ccip.valid) {
+      // Weapon-specific HUD symbology:
+      // - Bombs (Mk-82 CCIP / GBU-12 LGB): Ground impact line & piper
+      // - Stand-off A/G missiles (AGM-65D Maverick EO / AGM-88A HARM): Long-range seeker reticle + target steering line
+      // - A/A missiles (AIM-120 radar BVR wide circle vs AIM-9M IR tight seeker circle)
+      const wg = combat.selectedWeaponGuidance;
+      if (combat.mode === 'AA') {
+        this.aaReticle.setAttribute('visibility', 'visible');
+        if (wg === 'ir') {
+          this.aaReticleRing.setAttribute('r', '26');
+          this.aaReticleRing.setAttribute('stroke-dasharray', 'none');
+        } else {
+          this.aaReticleRing.setAttribute('r', '56');
+          this.aaReticleRing.setAttribute('stroke-dasharray', '8,6');
+        }
+      } else {
+        this.aaReticle.setAttribute('visibility', 'hidden');
+      }
+
+      if (combat.mode === 'AG' && (wg === 'ccip' || wg === 'lgb') && combat.ccip && combat.ccip.valid) {
         this.ccipGroup.setAttribute('visibility', 'visible');
         this.ccipLine.setAttribute('x1', fpvX.toFixed(1));
         this.ccipLine.setAttribute('y1', fpvY.toFixed(1));
@@ -569,8 +633,39 @@ export class FlightHud {
         this.ccipRing.setAttribute('cy', combat.ccip.hudY.toFixed(1));
         this.ccipDot.setAttribute('cx', combat.ccip.hudX.toFixed(1));
         this.ccipDot.setAttribute('cy', combat.ccip.hudY.toFixed(1));
+        this.ccipLabel.setAttribute('x', combat.ccip.hudX.toFixed(1));
+        this.ccipLabel.setAttribute('y', (combat.ccip.hudY + 26).toFixed(1));
+        this.ccipLabel.textContent = wg === 'lgb' ? 'LGB' : 'CCIP';
       } else {
         this.ccipGroup.setAttribute('visibility', 'hidden');
+      }
+
+      if (combat.mode === 'AG' && (wg === 'eo' || wg === 'arm')) {
+        this.agMissileGroup.setAttribute('visibility', 'visible');
+        const isHarm = wg === 'arm';
+        this.agMissileGate.setAttribute('visibility', isHarm ? 'hidden' : 'visible');
+        this.agMissileRing.setAttribute('visibility', isHarm ? 'visible' : 'hidden');
+        this.agMissileLabel.setAttribute('fill', isHarm ? '#ffd166' : '#5dff9e');
+        const lockedInRng = Boolean(lt && lt.inWeaponRange);
+        this.agMissileLabel.textContent = isHarm
+          ? lockedInRng
+            ? 'HARM LOCK'
+            : 'HARM SEAD'
+          : lockedInRng
+            ? 'MAV EO LOCK'
+            : 'MAV EO';
+        if (lt && lt.hud.inView) {
+          this.agMissileSteering.setAttribute('visibility', 'visible');
+          this.agMissileSteering.setAttribute('x1', String(cx));
+          this.agMissileSteering.setAttribute('y1', String(cy));
+          this.agMissileSteering.setAttribute('x2', lt.hud.x.toFixed(1));
+          this.agMissileSteering.setAttribute('y2', lt.hud.y.toFixed(1));
+          this.agMissileSteering.setAttribute('stroke', lockedInRng ? '#5dff9e' : 'rgba(93,255,158,0.42)');
+        } else {
+          this.agMissileSteering.setAttribute('visibility', 'hidden');
+        }
+      } else {
+        this.agMissileGroup.setAttribute('visibility', 'hidden');
       }
 
       // RWR Alert Banner
