@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import f15eJson from './aircraft/f15e.json';
+import f117aJson from './aircraft/f117a.json';
 import gripenCJson from './aircraft/gripenC.json';
 import f35aJson from './aircraft/f35a.json';
 import type { AircraftSpec } from './aircraft/types';
@@ -13,6 +14,7 @@ import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
 import {
   evaluateSortie,
+  filterAircraftForTheater,
   generateMission,
   LOADOUT_PRESETS,
   loadPilotProfile,
@@ -69,11 +71,13 @@ function resolveActiveTheater(): TheaterId {
 const ACTIVE_THEATER: TheaterId = resolveActiveTheater();
 const THEATER_BASE_URL = `./data/theaters/${ACTIVE_THEATER}`;
 
-const AIRCRAFT_LIST: AircraftSpec[] = [
+const ALL_AIRCRAFT: AircraftSpec[] = [
   f15eJson as AircraftSpec,
+  f117aJson as AircraftSpec,
   gripenCJson as AircraftSpec,
   f35aJson as AircraftSpec,
 ];
+const AIRCRAFT_LIST: AircraftSpec[] = filterAircraftForTheater(ALL_AIRCRAFT, ACTIVE_THEATER);
 
 /** Phase 1 (~700 KB total): terrain DEM + real airports + taxiways + precomputed military targets */
 async function loadCoreData(): Promise<{

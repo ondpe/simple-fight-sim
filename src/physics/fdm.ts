@@ -430,6 +430,10 @@ export class FlightDynamicsModel {
           this.fuelKg = Math.max(0, this.fuelKg - burnRate * jetDensityFactor * dt);
         } else {
           fracThrust = 0.045 + 0.955 * Math.pow(n1Frac, 2.2);
+          if (fighter) {
+            const burnRate = fighter.milFuelBurnKgS * (0.12 + 0.88 * Math.min(1, n1Frac));
+            this.fuelKg = Math.max(0, this.fuelKg - burnRate * jetDensityFactor * dt);
+          }
         }
         thrustN = spec.engine.maxStaticThrustN * fracThrust * jetDensityFactor * speedFactor * this.damageThrustScale;
       } else {

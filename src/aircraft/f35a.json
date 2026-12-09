@@ -1,6 +1,7 @@
 {
   "id": "f35a",
   "name": "Lockheed Martin F-35A Lightning II",
+  "introYear": 2016,
   "description": "Stealth stíhač 5. generace (P&W F135, 191 kN AB, snížený radarový odraz −55 % proti SAM, extrémní AoA, interní pumovnice)",
   "massKg": 19500,
   "inertia": [92000, 162000, 34000],

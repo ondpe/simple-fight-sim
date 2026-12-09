@@ -48,6 +48,8 @@ export type SpeedBrakeMode = 'retracted' | 'armed' | 'extended';
 export interface AircraftSpec {
   id: string;
   name: string;
+  /** Service introduction year (used to filter aircraft by theater era) */
+  introYear?: number;
   description: string;
   massKg: number;
   /** Principal moments of inertia [Ixx(pitch), Iyy(yaw), Izz(roll)] in body frame (kg*m^2) */

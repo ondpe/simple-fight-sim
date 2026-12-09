@@ -1,0 +1,152 @@
+{
+  "id": "f117a",
+  "name": "Lockheed F-117A Nighthawk",
+  "introYear": 1983,
+  "description": "Podzvukový stealth bombardér (2× GE F404 bez AB, 96 kN, extrémní stealth −70 % proti SAM radarům, laserem naváděné bomby GBU-12)",
+  "massKg": 19200,
+  "inertia": [108000, 178000, 44000],
+  "eyeOffset": [0.0, 0.72, -4.6],
+  "wingspanM": 13.2,
+  "chordM": 5.1,
+  "fuselageDragArea": [13.2, 20.5, 0.78],
+  "flapDetentsDeg": [0, 15, 30],
+  "flapClMax": 0.44,
+  "flapCdMax": 0.075,
+  "flapPitchMoment": -3600,
+  "retractableGear": true,
+  "gearDragArea": 0.92,
+  "differentialBrakes": true,
+  "maxBrakeForceN": 84000,
+  "engine": {
+    "type": "jet",
+    "maxPowerW": 10500000,
+    "idleRpm": 30,
+    "maxRpm": 100,
+    "propEfficiency": 0.88,
+    "maxStaticThrustN": 96000,
+    "torqueFactor": 0.0
+  },
+  "surfaces": {
+    "leftWing": {
+      "area": 36.5,
+      "aspectRatio": 2.38,
+      "oswald": 0.74,
+      "cl0": 0.04,
+      "clAlpha": 3.45,
+      "clMax": 1.32,
+      "stallDeg": 20.5,
+      "cd0": 0.014,
+      "pos": [-3.2, -0.05, 0.55],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.4,
+      "controlCl": 0.46
+    },
+    "rightWing": {
+      "area": 36.5,
+      "aspectRatio": 2.38,
+      "oswald": 0.74,
+      "cl0": 0.04,
+      "clAlpha": 3.45,
+      "clMax": 1.32,
+      "stallDeg": 20.5,
+      "cd0": 0.014,
+      "pos": [3.2, -0.05, 0.55],
+      "normal": [0, 1, 0],
+      "incidenceDeg": 0.4,
+      "controlCl": 0.46
+    },
+    "hTail": {
+      "area": 9.8,
+      "aspectRatio": 2.4,
+      "oswald": 0.75,
+      "cl0": -0.02,
+      "clAlpha": 3.4,
+      "clMax": 1.18,
+      "stallDeg": 20.0,
+      "cd0": 0.011,
+      "pos": [0, 0.25, 7.6],
+      "normal": [0, 1, 0],
+      "incidenceDeg": -0.5,
+      "controlCl": 0.98
+    },
+    "vTail": {
+      "area": 10.4,
+      "aspectRatio": 1.7,
+      "oswald": 0.74,
+      "cl0": 0.0,
+      "clAlpha": 3.1,
+      "clMax": 1.02,
+      "stallDeg": 19.0,
+      "cd0": 0.011,
+      "pos": [0, 1.75, 7.4],
+      "normal": [1, 0, 0],
+      "incidenceDeg": 0.0,
+      "controlCl": 0.72
+    }
+  },
+  "gear": [
+    {
+      "name": "nose",
+      "pos": [0, -1.98, -5.4],
+      "travelM": 0.38,
+      "springK": 620000,
+      "damperC": 84000,
+      "rollFriction": 0.016,
+      "latFriction": 1.35,
+      "maxSteerDeg": 30
+    },
+    {
+      "name": "left",
+      "pos": [-2.05, -1.95, 1.1],
+      "travelM": 0.4,
+      "springK": 1040000,
+      "damperC": 135000,
+      "rollFriction": 0.016,
+      "latFriction": 1.5
+    },
+    {
+      "name": "right",
+      "pos": [2.05, -1.95, 1.1],
+      "travelM": 0.4,
+      "springK": 1040000,
+      "damperC": 135000,
+      "rollFriction": 0.016,
+      "latFriction": 1.5
+    }
+  ],
+  "speedsKt": {
+    "vs0": 115,
+    "vs1": 128,
+    "vfe": 230,
+    "vno": 520,
+    "vne": 580,
+    "cruise": 440,
+    "approach": 155,
+    "maxDial": 650
+  },
+  "autopilot": {
+    "hasIlsApproach": true,
+    "hasAutothrottle": true,
+    "maxBankDeg": 30,
+    "maxClimbFpm": 6500,
+    "maxDescentFpm": 5500
+  },
+  "speedBrakes": {
+    "hasArmedMode": false,
+    "dragCd": 0.26,
+    "liftDumpCl": -0.05,
+    "flightDeployFraction": 1.0,
+    "pitchMoment": 1600
+  },
+  "fighter": {
+    "hasAfterburner": false,
+    "milThrustFraction": 1.0,
+    "maxFuelKg": 7200,
+    "milFuelBurnKgS": 0.82,
+    "abFuelBurnKgS": 0.82,
+    "maxGLoad": 8.5,
+    "minGLoad": -3.0,
+    "maxTouchdownMps": 7.2,
+    "stealthRcsFactor": 0.3
+  }
+}

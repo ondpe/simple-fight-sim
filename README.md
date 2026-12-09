@@ -6,10 +6,14 @@ Prohlížečový 3D bojový letecký simulátor kombinující:
 
 ## Letouny (6-DoF) a 8 bojišť
 
-- **3 hratelné stíhačky:** `F-15E Strike Eagle`, `Saab JAS-39C Gripen` (STOL, vysoká obratnost) a `Lockheed Martin F-35A Lightning II` (stealth RCS −55 % proti SAM radarům).
+- **4 hratelné bojové letouny** (vybíratelné pro všechna bojiště od roku zavedení daného letounu dále):
+  - `F-15E Strike Eagle` (1972) — víceúčelová stíhačka pro všechna bojiště.
+  - `Lockheed F-117A Nighthawk` (1983) — podzvukový stealth bombardér pro tajné údery (RCS −70 % proti SAM radarům, interní pumovnice `Stealth Nighthawk (LGB)`).
+  - `Saab JAS-39C Gripen` (1997) — STOL, vysoká obratnost.
+  - `Lockheed Martin F-35A Lightning II` (2016) — víceúčelová 5. generace, stealth RCS −55 %.
 - **8 předpočítaných bojišť** (přepínatelných v Briefingu, okolní svět streamován on-the-fly z AWS DEM + OpenFreeMap OSM):
-  - *Historická F-15 SE2:* **Perský záliv (1991)**, **Libye (1986)**, **Vietnam (1972)**, **Střední Evropa — Fulda Gap**.
-  - *Současná & hypotetická:* **Perský záliv / Írán (US Strike)**, **Obrana Ukrajiny (ruské rafinérie v týlu)**, **Obrana NATO (CZ/PL vs. RU/SK/HU)**, **Obrana Tchaj-wanu (jih & východ + CVN-76 vs. invaze ČLR)**.
+  - *Historická F-15 SE2:* **Vietnam (1972)**, **Libye (1986)**, **Střední Evropa — Fulda Gap (1988)**, **Perský záliv (1991)**.
+  - *Současná & hypotetická (2026):* **Perský záliv / Írán (US Strike)**, **Obrana Ukrajiny (ruské rafinérie v týlu)**, **Obrana NATO (CZ/PL vs. RU/SK/HU)**, **Obrana Tchaj-wanu (jih & východ + CVN-76 vs. invaze ČLR)**.
 
 ## Architektura v kostce
 

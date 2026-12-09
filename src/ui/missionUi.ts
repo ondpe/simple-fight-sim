@@ -80,9 +80,15 @@ export class MissionModalController {
     ).join('');
 
     const aircraftOpts = this.aircraftList
-      .map(
-        (ac) => `<option value="${ac.id}" ${ac.id === mission.aircraftId ? 'selected' : ''}>${ac.name}</option>`,
-      )
+      .map((ac) => {
+        const yr = ac.introYear ? ` (${ac.introYear}` : '';
+        const stealth =
+          ac.fighter?.stealthRcsFactor && ac.fighter.stealthRcsFactor < 0.9
+            ? ` • Stealth −${Math.round((1 - ac.fighter.stealthRcsFactor) * 100)} %`
+            : '';
+        const suffix = yr ? `${yr}${stealth})` : '';
+        return `<option value="${ac.id}" ${ac.id === mission.aircraftId ? 'selected' : ''}>${ac.name}${suffix}</option>`;
+      })
       .join('');
 
     const baseOpts = this.coalitionBases
@@ -195,6 +201,10 @@ export class MissionModalController {
     diffSel.onchange = regenerate;
     acSel.onchange = () => {
       this.currentMission.aircraftId = acSel.value;
+      if (acSel.value === 'f117a') {
+        loadSel.value = 'stealth';
+        this.currentMission.loadoutId = 'stealth';
+      }
     };
     loadSel.onchange = () => {
       this.currentMission.loadoutId = loadSel.value as LoadoutPresetId;

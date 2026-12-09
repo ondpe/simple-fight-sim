@@ -70,10 +70,11 @@
   4. **Briefing obrazovka** s výběrem výzbroje (`Balanced Strike`, `SEAD Wild Weasel`, `Deep Precision Strike`, `Air Superiority CAP`).
   5. **Automatická detekce bezpečného přistání (RTB)** na koaliční základně / letadlové lodi + tlačítko `★ MISE / DEBRIEF` a kompletní **Debriefing** s povýšením a medailemi.
 
-## Fáze 6 — Další bojiště, Gripen C, F-35A a vylepšení
-- [x] Přidány další dva letouny (celkem 3 stíhačky v Briefingu i horní liště):
-  - **Saab JAS-39C Gripen** (`src/aircraft/gripenC.json`) — Volvo RM12, 86.5 kN AB, STOL krátký vzlet/přistání, vysoká obratnost.
-  - **Lockheed Martin F-35A Lightning II** (`src/aircraft/f35a.json`) — P&W F135, 191 kN AB, **stealth RCS (`0.45×`)** zkracující detekční a zaměřovací dosah nepřátelských SAM radarů a stíhačů o 55 %.
+## Fáze 6 — Další bojiště, F-117A, Gripen C, F-35A a vylepšení
+- [x] Přidány další tři letouny (celkem 4 letouny v Briefingu i horní liště, **historicky filtrované podle roku zavedení `introYear <= rok bojiště`**):
+  - **Lockheed F-117A Nighthawk** (`src/aircraft/f117a.json`, 1983) — podzvukový stealth útočný letoun bez přídavného spalování (2× GE F404, 96 kN), **extrémní stealth RCS (`0.30×`, −70 % dosahu nepřátelských radarů)** a interní pumovnice `Stealth Nighthawk (LGB)`.
+  - **Saab JAS-39C Gripen** (`src/aircraft/gripenC.json`, 1997) — Volvo RM12, 86.5 kN AB, STOL krátký vzlet/přistání, vysoká obratnost.
+  - **Lockheed Martin F-35A Lightning II** (`src/aircraft/f35a.json`, 2016) — P&W F135, 191 kN AB, **stealth RCS (`0.45×`)** zkracující detekční a zaměřovací dosah nepřátelských SAM radarů a stíhačů o 55 %.
 - [x] Celkem **8 předpočítaných bojišť** přes `scripts/build-theater.mjs` přepínatelných v Briefingu:
   - **Perský záliv — Desert Storm (1991)** (`persian-gulf`, `OEDR` Dhahran + `USS Ranger CV-61`)
   - **Libye — Záliv Velká Syrta / El Dorado Canyon (1986)** (`libya`, `USS Saratoga CV-60` & `USS America CV-66` vs. Tripolis, Syrta SA-5, Ras Lanuf & korvety)

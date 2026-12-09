@@ -18,7 +18,7 @@ export const DIFFICULTIES: Record<DifficultyId, DifficultyConfig> = {
   ace: { id: 'ace', label: 'Ace (2.0×)', scoreMult: 2.0, description: 'Plná bojová intenzita Desert Storm' },
 };
 
-export type LoadoutPresetId = 'balanced' | 'sead' | 'precision' | 'cap';
+export type LoadoutPresetId = 'balanced' | 'sead' | 'precision' | 'stealth' | 'cap';
 
 export interface LoadoutPreset {
   id: LoadoutPresetId;
@@ -33,6 +33,18 @@ export const LOADOUT_PRESETS: LoadoutPreset[] = [
     label: 'Balanced Strike',
     summary: '6× Mk-82, 4× GBU-12, 4× AGM-65D, 2× HARM, 4× AIM-120, 4× AIM-9M',
     build: () => createDefaultLoadout(),
+  },
+  {
+    id: 'stealth',
+    label: 'Stealth Nighthawk (LGB)',
+    summary: '8× GBU-12 Paveway II, 2× AGM-88A HARM (interní pumovnice)',
+    build: () => {
+      const l = createDefaultLoadout();
+      l.counts = { aim120: 0, aim9m: 0, agm88: 2, agm65: 0, gbu12: 8, mk82: 0 };
+      l.gunRounds = 0;
+      l.selectedAgId = 'gbu12';
+      return l;
+    },
   },
   {
     id: 'sead',
@@ -93,6 +105,7 @@ export interface TheaterOption {
   id: TheaterId;
   label: string;
   era: string;
+  year: number;
   subtitle: string;
 }
 
@@ -101,51 +114,72 @@ export const THEATER_CATALOG: TheaterOption[] = [
     id: 'persian-gulf',
     label: 'Perský záliv — Desert Storm (1991)',
     era: '1991',
+    year: 1991,
     subtitle: 'Dhahran / USS Ranger CV-61 vs. Irák & Kuvajt',
   },
   {
     id: 'libya',
     label: 'Libye — Záliv Velká Syrta / El Dorado Canyon (1986)',
     era: '1986',
+    year: 1986,
     subtitle: 'USS Saratoga CV-60 & USS America CV-66 vs. Tripolis, Syrta SA-5 & Ras Lanuf',
   },
   {
     id: 'vietnam',
     label: 'Vietnam — Rolling Thunder / Linebacker (1972)',
     era: '1972',
+    year: 1972,
     subtitle: 'Yankee Station (CVA-64 / CVA-43) vs. Hanoj, Haiphong, Paul Doumer & Dragon’s Jaw',
   },
   {
     id: 'central-europe',
-    label: 'Střední Evropa — Fulda Gap (Studená válka)',
-    era: 'Studená válka',
+    label: 'Střední Evropa — Fulda Gap (1988)',
+    era: '1988',
+    year: 1988,
     subtitle: 'Ramstein AB & Německo vs. PVO a tankové sklady',
   },
   {
     id: 'iran-strike',
-    label: 'Perský záliv / Írán — US Strike (Současnost)',
+    label: 'Perský záliv / Írán — US Strike (2026)',
     era: 'Současnost',
+    year: 2026,
     subtitle: 'USS Abraham Lincoln CVN-72 & SAE vs. Hormuz / Bandar Abbás',
   },
   {
     id: 'ukraine-deep-strike',
-    label: 'Obrana Ukrajiny — Ruské rafinérie v týlu (Současnost)',
+    label: 'Obrana Ukrajiny — Ruské rafinérie v týlu (2026)',
     era: 'Současnost',
+    year: 2026,
     subtitle: 'Charkov / Dnipro / Čuhujiv vs. ruské rafinérie & S-400',
   },
   {
     id: 'nato-east-front',
-    label: 'Obrana NATO — CZ & PL vs. RU / SK / HU (F-35A)',
+    label: 'Obrana NATO — CZ & PL vs. RU / SK / HU (2026)',
     era: 'Hypotetická',
+    year: 2026,
     subtitle: 'Ostrava / Brno / Čáslav / Krakov vs. Sliač, Malacky, Slovnaft & S-400',
   },
   {
     id: 'taiwan-defense',
-    label: 'Obrana Tchaj-wanu — Jih & Východ vs. Invaze ČLR (F-35A)',
+    label: 'Obrana Tchaj-wanu — Jih & Východ vs. Invaze ČLR (2026)',
     era: 'Hypotetická',
+    year: 2026,
     subtitle: 'Hualien / Tainan / Kaohsiung / CVN-76 vs. obsazený sever & invazní flotila',
   },
 ];
+
+export function getTheaterYear(theaterId: TheaterId): number {
+  return THEATER_CATALOG.find((t) => t.id === theaterId)?.year ?? 2026;
+}
+
+export function filterAircraftForTheater<T extends { introYear?: number }>(
+  aircraft: T[],
+  theaterId: TheaterId,
+): T[] {
+  const thYear = getTheaterYear(theaterId);
+  const eligible = aircraft.filter((a) => (a.introYear ?? 1970) <= thYear);
+  return eligible.length > 0 ? eligible : aircraft.slice(0, 1);
+}
 
 export interface MissionBriefing {
   id: string;

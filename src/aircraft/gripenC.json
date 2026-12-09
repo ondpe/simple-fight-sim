@@ -1,6 +1,7 @@
 {
   "id": "gripenC",
   "name": "Saab JAS-39C Gripen",
+  "introYear": 1997,
   "description": "Lehký jednomotorový víceúčelový stíhač (Volvo RM12, 80.5 kN AB, Mach 2.0, extrémní obratnost, STOL vzlet/přistání z krátkých drah)",
   "massKg": 10200,
   "inertia": [44000, 78000, 17500],
