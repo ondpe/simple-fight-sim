@@ -121,6 +121,11 @@ export class CombatWorldSystem {
     return out;
   }
 
+  /** Returns active friendly missiles/bombs in flight for HUD green tracking squares */
+  getActiveOrdnancePositions(): { pos: THREE.Vector3; label: string }[] {
+    return this.ordnance.map((o) => ({ pos: o.pos, label: o.spec.shortName }));
+  }
+
   fireWeapon(
     spec: WeaponSpec,
     acPos: THREE.Vector3,

@@ -1198,6 +1198,8 @@ async function bootstrap(): Promise<void> {
       airTargetRecords,
       incomingRwr,
       playerHealthPct,
+      combatWorld.getActiveOrdnancePositions(),
+      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ pos: m.pos, name: m.name })),
     );
     if (!paused && !fdm.crashed) {
       combatAudio.updateRwrTone(rawDt, combatSnapshot.highestRwr);

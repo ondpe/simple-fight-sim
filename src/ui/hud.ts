@@ -48,8 +48,10 @@ export class FlightHud {
   private tgtReadoutLine2!: SVGTextElement;
   private tdBoxGroup!: SVGGElement;
   private tdBoxRect!: SVGRectElement;
+  private tdBoxHex!: SVGPolygonElement;
   private tdBoxArrow!: SVGPolygonElement;
   private tdBoxLabel!: SVGTextElement;
+  private ordnanceLayer!: SVGGElement;
   private ccipGroup!: SVGGElement;
   private ccipLine!: SVGLineElement;
   private ccipRing!: SVGCircleElement;
@@ -297,13 +299,28 @@ export class FlightHud {
     this.tgtReadoutLine2 = el('text', { x: 952, y: cy + 101, fill: '#8fffbc', 'font-size': 11.5, 'text-anchor': 'end', 'font-family': 'monospace' }, '');
     this.svg.append(this.fuelText, this.tgtReadoutLine1, this.tgtReadoutLine2);
 
-    // Target Designation Box (TD Box) + off-boresight arrow
+    // Subtle classic F-15 SE2 HUD combiner glass frame
+    this.svg.appendChild(
+      el('path', {
+        d: 'M 238 515 L 238 112 L 385 68 L 815 68 L 962 112 L 962 515',
+        fill: 'rgba(12, 30, 20, 0.06)',
+        stroke: 'rgba(210, 245, 225, 0.24)',
+        'stroke-width': 1.5,
+      }),
+    );
+
+    // Target Designation Box (F-15 SE2: white square -> white hexagon in weapon range -> red hexagon in cannon range)
     this.tdBoxGroup = el('g', { visibility: 'hidden' });
-    this.tdBoxRect = el('rect', { x: -16, y: -16, width: 32, height: 32, fill: 'none', stroke: '#ffd166', 'stroke-width': 2 });
-    this.tdBoxArrow = el('polygon', { points: '18,0 6,-7 6,7', fill: '#ffd166', visibility: 'hidden' });
-    this.tdBoxLabel = el('text', { x: 0, y: -22, fill: '#ffd166', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, '');
-    this.tdBoxGroup.append(this.tdBoxRect, this.tdBoxArrow, this.tdBoxLabel);
+    this.tdBoxRect = el('rect', { x: -16, y: -14, width: 32, height: 28, fill: 'none', stroke: '#ffffff', 'stroke-width': 2.1 });
+    this.tdBoxHex = el('polygon', { points: '0,-19 17,-10 17,10 0,19 -17,10 -17,-10', fill: 'none', stroke: '#ffffff', 'stroke-width': 2.2, visibility: 'hidden' });
+    this.tdBoxArrow = el('polygon', { points: '18,0 6,-7 6,7', fill: '#ffffff', visibility: 'hidden' });
+    this.tdBoxLabel = el('text', { x: 0, y: -23, fill: '#ffffff', 'font-size': 11, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-weight': '700' }, '');
+    this.tdBoxGroup.append(this.tdBoxRect, this.tdBoxHex, this.tdBoxArrow, this.tdBoxLabel);
     this.svg.appendChild(this.tdBoxGroup);
+
+    // In-flight ordnance HUD tracking squares (green = own weapons, yellow = enemy missiles)
+    this.ordnanceLayer = el('g', {});
+    this.svg.appendChild(this.ordnanceLayer);
 
     // CCIP Bomb Fall Line & Impact Piper (A/G mode)
     this.ccipGroup = el('g', { visibility: 'hidden' });
@@ -457,51 +474,73 @@ export class FlightHud {
       }
       this.aaReticle.setAttribute('visibility', combat.mode === 'AA' ? 'visible' : 'hidden');
 
-      // Locked target TD Box + readout (Bandit in A/A mode, Ground Target in A/G or NAV mode)
+      // Locked target TD Box / Hexagon (F-15 SE2: white square -> white hexagon in weapon range -> red hexagon in cannon range)
       const airTgt = combat.mode === 'AA' ? combat.lockedAirTarget : null;
       const lt = combat.mode !== 'AA' ? combat.lockedTarget : null;
+      const applyTargetSymbol = (
+        hudPos: { x: number; y: number; inView: boolean; edgeAngleRad: number },
+        rangeNm: number,
+        inWeaponRange: boolean,
+        inCannonRange: boolean,
+      ) => {
+        const useHex = inCannonRange || inWeaponRange;
+        const color = inCannonRange ? '#ff3b3b' : '#ffffff';
+        this.tdBoxGroup.setAttribute('visibility', 'visible');
+        this.tdBoxGroup.setAttribute('transform', `translate(${hudPos.x.toFixed(1)} ${hudPos.y.toFixed(1)})`);
+        this.tdBoxRect.setAttribute('stroke', color);
+        this.tdBoxHex.setAttribute('stroke', color);
+        this.tdBoxArrow.setAttribute('fill', color);
+        this.tdBoxLabel.setAttribute('fill', color);
+        if (hudPos.inView) {
+          this.tdBoxRect.setAttribute('visibility', useHex ? 'hidden' : 'visible');
+          this.tdBoxHex.setAttribute('visibility', useHex ? 'visible' : 'hidden');
+          this.tdBoxArrow.setAttribute('visibility', 'hidden');
+          const tag = inCannonRange ? 'GUNS' : inWeaponRange ? 'IN RNG' : '';
+          this.tdBoxLabel.textContent = tag ? `${rangeNm.toFixed(1)} NM • ${tag}` : `${rangeNm.toFixed(1)} NM`;
+        } else {
+          this.tdBoxRect.setAttribute('visibility', 'hidden');
+          this.tdBoxHex.setAttribute('visibility', 'hidden');
+          this.tdBoxArrow.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('transform', `rotate(${((hudPos.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
+          this.tdBoxLabel.textContent = `${rangeNm.toFixed(0)}NM`;
+        }
+      };
+
       if (airTgt) {
         this.tgtReadoutLine1.textContent = `BANDIT ${airTgt.label.toUpperCase()}`;
         this.tgtReadoutLine2.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM • FL${String(Math.round(airTgt.altFt / 100)).padStart(3, '0')} • ${Math.round(airTgt.speedKt)}KT`;
-        this.tdBoxRect.setAttribute('stroke', '#ff5c5c');
-        this.tdBoxArrow.setAttribute('fill', '#ff5c5c');
-        this.tdBoxLabel.setAttribute('fill', '#ff5c5c');
-        this.tdBoxGroup.setAttribute('visibility', 'visible');
-        this.tdBoxGroup.setAttribute('transform', `translate(${airTgt.hud.x.toFixed(1)} ${airTgt.hud.y.toFixed(1)})`);
-        if (airTgt.hud.inView) {
-          this.tdBoxRect.setAttribute('visibility', 'visible');
-          this.tdBoxArrow.setAttribute('visibility', 'hidden');
-          this.tdBoxLabel.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM`;
-        } else {
-          this.tdBoxRect.setAttribute('visibility', 'hidden');
-          this.tdBoxArrow.setAttribute('visibility', 'visible');
-          this.tdBoxArrow.setAttribute('transform', `rotate(${((airTgt.hud.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
-          this.tdBoxLabel.textContent = `${airTgt.slantRangeNm.toFixed(0)}NM`;
-        }
+        applyTargetSymbol(airTgt.hud, airTgt.slantRangeNm, airTgt.inWeaponRange, airTgt.inCannonRange);
       } else if (lt) {
         this.tgtReadoutLine1.textContent = `TGT ${lt.target.name.slice(0, 18).toUpperCase()}`;
         const ttgStr = lt.ttgSec !== null && lt.ttgSec < 999 ? ` • ${Math.round(lt.ttgSec)}s` : '';
         this.tgtReadoutLine2.textContent = `${lt.slantRangeNm.toFixed(1)} NM • ${String(Math.round(lt.bearingDeg) % 360).padStart(3, '0')}°${ttgStr}`;
-        this.tdBoxRect.setAttribute('stroke', '#ffd166');
-        this.tdBoxArrow.setAttribute('fill', '#ffd166');
-        this.tdBoxLabel.setAttribute('fill', '#ffd166');
-
-        this.tdBoxGroup.setAttribute('visibility', 'visible');
-        this.tdBoxGroup.setAttribute('transform', `translate(${lt.hud.x.toFixed(1)} ${lt.hud.y.toFixed(1)})`);
-        if (lt.hud.inView) {
-          this.tdBoxRect.setAttribute('visibility', 'visible');
-          this.tdBoxArrow.setAttribute('visibility', 'hidden');
-          this.tdBoxLabel.textContent = `${lt.slantRangeNm.toFixed(1)} NM`;
-        } else {
-          this.tdBoxRect.setAttribute('visibility', 'hidden');
-          this.tdBoxArrow.setAttribute('visibility', 'visible');
-          this.tdBoxArrow.setAttribute('transform', `rotate(${((lt.hud.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
-          this.tdBoxLabel.textContent = `${lt.slantRangeNm.toFixed(0)}NM`;
-        }
+        applyTargetSymbol(lt.hud, lt.slantRangeNm, lt.inWeaponRange, lt.inCannonRange);
       } else {
         this.tgtReadoutLine1.textContent = '';
         this.tgtReadoutLine2.textContent = '';
         this.tdBoxGroup.setAttribute('visibility', 'hidden');
+      }
+
+      // Render green squares around own fired weapons and yellow squares around incoming enemy missiles
+      while (this.ordnanceLayer.firstChild) {
+        this.ordnanceLayer.removeChild(this.ordnanceLayer.firstChild);
+      }
+      for (const box of combat.hudOrdnance) {
+        const isFriendly = box.kind === 'friendly';
+        const sz = isFriendly ? 16 : 20;
+        const half = sz * 0.5;
+        const col = isFriendly ? '#39ff6a' : '#ffe033';
+        this.ordnanceLayer.appendChild(
+          el('rect', {
+            x: (box.x - half).toFixed(1),
+            y: (box.y - half).toFixed(1),
+            width: sz,
+            height: sz,
+            fill: 'none',
+            stroke: col,
+            'stroke-width': isFriendly ? 1.8 : 2.1,
+          }),
+        );
       }
 
       // CCIP Bomb Fall Line & Piper

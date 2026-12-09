@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G, M_TO_NM, RAD_TO_DEG } from '../physics/atmosphere';
 import type { TerrainQuery } from '../physics/terrainQuery';
 import type { MilitaryTargetData } from '../world/types';
+import { WEAPON_CATALOG } from './weapons';
 
 export type MasterMode = 'NAV' | 'AA' | 'AG';
 
@@ -15,6 +16,13 @@ export interface HudProjection {
   edgeAngleRad: number;
 }
 
+export interface HudOrdnanceBox {
+  x: number;
+  y: number;
+  kind: 'friendly' | 'enemy';
+  label: string;
+}
+
 export interface LockedTargetInfo {
   target: MilitaryTargetData;
   slantRangeM: number;
@@ -24,6 +32,8 @@ export interface LockedTargetInfo {
   ttgSec: number | null;
   hud: HudProjection;
   destroyed: boolean;
+  inWeaponRange: boolean;
+  inCannonRange: boolean;
 }
 
 export interface RwrContact {
@@ -53,15 +63,19 @@ export interface LockedAirTargetInfo {
   pos: THREE.Vector3;
   altFt: number;
   speedKt: number;
+  slantRangeM: number;
   slantRangeNm: number;
   bearingDeg: number;
   hud: HudProjection;
+  inWeaponRange: boolean;
+  inCannonRange: boolean;
 }
 
 export interface CombatAvionicsSnapshot {
   mode: MasterMode;
   lockedTarget: LockedTargetInfo | null;
   lockedAirTarget: LockedAirTargetInfo | null;
+  hudOrdnance: HudOrdnanceBox[];
   ccip: CcipSolution | null;
   rwrContacts: RwrContact[];
   highestRwr: 'none' | 'search' | 'lock' | 'launch';
@@ -308,7 +322,15 @@ export class CombatAvionics {
     airTargets: { id: string; label: string; pos: THREE.Vector3; speedMps: number }[] = [],
     incomingRwrAlerts: { code: string; relBearingDeg: number; name: string }[] = [],
     healthPct = 100,
+    friendlyOrdnance: { pos: THREE.Vector3; label: string }[] = [],
+    enemyMissiles: { pos: THREE.Vector3; name: string }[] = [],
   ): CombatAvionicsSnapshot {
+    const CANNON_RANGE_M = 2500;
+    const activeAgSpec = loadout ? WEAPON_CATALOG[loadout.selectedAgId] : undefined;
+    const activeAgAmmo = loadout ? (loadout.counts[loadout.selectedAgId] ?? 0) : 0;
+    const activeAaSpec = loadout ? WEAPON_CATALOG[loadout.selectedAaId] : undefined;
+    const activeAaAmmo = loadout ? (loadout.counts[loadout.selectedAaId] ?? 0) : 0;
+
     let lockedInfo: LockedTargetInfo | null = null;
     const t = this.getLockedTarget();
     if (t) {
@@ -326,6 +348,9 @@ export class CombatAvionics {
       const horizDist = Math.hypot(dx, dz);
       const closing = gs > 5 ? (acVel.x * dx + acVel.z * dz) / Math.max(1, horizDist) : 0;
       const ttgSec = closing > 10 ? horizDist / closing : null;
+      const agMaxRange = activeAgSpec ? activeAgSpec.maxRangeM : 12000;
+      const inWeaponRange = !this.destroyedIds.has(t.id) && activeAgAmmo > 0 && slantRangeM <= agMaxRange;
+      const inCannonRange = !this.destroyedIds.has(t.id) && slantRangeM <= CANNON_RANGE_M;
 
       lockedInfo = {
         target: t,
@@ -336,6 +361,8 @@ export class CombatAvionics {
         ttgSec,
         hud: projectWorldToHud(t.x, ty, t.z, camera),
         destroyed: this.destroyedIds.has(t.id),
+        inWeaponRange,
+        inCannonRange,
       };
     }
 
@@ -355,18 +382,39 @@ export class CombatAvionics {
       const dz = air.pos.z - acPos.z;
       const slantRangeM = Math.hypot(dx, dy, dz);
       const bearingDeg = ((Math.atan2(dx, -dz) * RAD_TO_DEG) + 360) % 360;
+      const aaMaxRange = activeAaSpec ? activeAaSpec.maxRangeM : 20000;
+      const inWeaponRange = activeAaAmmo > 0 && slantRangeM <= aaMaxRange;
+      const inCannonRange = slantRangeM <= CANNON_RANGE_M;
       lockedAirTarget = {
         id: air.id,
         label: air.label,
         pos: air.pos,
         altFt: air.pos.y * 3.28084,
         speedKt: air.speedMps * 1.94384,
+        slantRangeM,
         slantRangeNm: slantRangeM * M_TO_NM,
         bearingDeg,
         hud: projectWorldToHud(air.pos.x, air.pos.y, air.pos.z, camera),
+        inWeaponRange,
+        inCannonRange,
       };
     } else {
       this.lockedAirId = null;
+    }
+
+    // Project in-flight friendly ordnance (green squares) and enemy missiles (yellow squares) onto HUD
+    const hudOrdnance: HudOrdnanceBox[] = [];
+    for (const o of friendlyOrdnance) {
+      const p = projectWorldToHud(o.pos.x, o.pos.y, o.pos.z, camera);
+      if (p.inView) {
+        hudOrdnance.push({ x: p.x, y: p.y, kind: 'friendly', label: o.label });
+      }
+    }
+    for (const m of enemyMissiles) {
+      const p = projectWorldToHud(m.pos.x, m.pos.y, m.pos.z, camera);
+      if (p.inView) {
+        hudOrdnance.push({ x: p.x, y: p.y, kind: 'enemy', label: m.name });
+      }
     }
 
     // RWR Threat evaluation with terrain-masking LOS
@@ -438,6 +486,7 @@ export class CombatAvionics {
       mode: this.mode,
       lockedTarget: lockedInfo,
       lockedAirTarget,
+      hudOrdnance,
       ccip,
       rwrContacts,
       highestRwr,
