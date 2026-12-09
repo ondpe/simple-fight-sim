@@ -262,8 +262,8 @@ export class FlightControls {
         return;
       }
 
-      // F: extend flaps +1 notch, R: retract flaps -1 notch
-      if (code === 'KeyF') {
+      // F: extend flaps +1 notch (Shift+F is Fullscreen), R: retract flaps -1 notch
+      if (code === 'KeyF' && !e.shiftKey) {
         this.state.flapNotch = Math.min(this.maxFlapNotch, this.state.flapNotch + 1);
       } else if (code === 'KeyR') {
         this.state.flapNotch = Math.max(0, this.state.flapNotch - 1);

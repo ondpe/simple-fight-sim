@@ -50,6 +50,7 @@ const ICO_VOL_OFF = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="11
 const ICO_RESET = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
 const ICO_HELP = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 const ICO_CLOSE = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+const ICO_FULLSCREEN = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
 
 function normalizeSearch(s: string): string {
   return s
@@ -112,6 +113,7 @@ export function buildTopBar(
       <button id="btn-mobile" class="bar-btn icon-btn" title="Mobile / Gyro">${ICO_MOBILE}</button>
       <button id="btn-hud" class="bar-btn icon-btn active" title="HUD [H]">${ICO_HUD}</button>
       <button id="btn-audio" class="bar-btn icon-btn" title="Audio">${ICO_VOL_OFF}</button>
+      <button id="btn-fullscreen" class="bar-btn icon-btn" title="Fullscreen [Shift+F]">${ICO_FULLSCREEN}</button>
       <button id="btn-reset" class="bar-btn icon-btn" title="Reset [Backspace]">${ICO_RESET}</button>
       <button id="btn-help" class="bar-btn icon-btn" title="Keyboard Shortcuts [?] / [F1]">${ICO_HELP}</button>
     </div>
@@ -167,6 +169,7 @@ export function buildTopBar(
       <div class="help-section-title">Navigation &amp; Sim</div>
       <div class="help-grid">
         <div><b>N / H</b></div><div>Tactical Map / HUD Toggle</div>
+        <div><b>Shift+F</b></div><div>Toggle Fullscreen</div>
         <div><b>Z / Tab</b></div><div>Autopilot / Sim Rate (1×–4×)</div>
         <div><b>P / Backspace</b></div><div>Pause / Reset Position</div>
         <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close Modal</div>
@@ -627,6 +630,22 @@ export function buildTopBar(
     btnAudio.blur();
   });
 
+  const btnFullscreen = container.querySelector('#btn-fullscreen') as HTMLButtonElement;
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+  btnFullscreen.addEventListener('click', () => {
+    btnFullscreen.blur();
+    toggleFullscreen();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    btnFullscreen.classList.toggle('active', Boolean(document.fullscreenElement));
+  });
+
   const btnReset = container.querySelector('#btn-reset') as HTMLButtonElement;
   btnReset.addEventListener('click', () => {
     btnReset.blur();
@@ -648,6 +667,11 @@ export function buildTopBar(
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
       if (e.code !== 'Escape') return;
+    }
+    if (e.shiftKey && e.code === 'KeyF') {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
     }
     if (e.key === '?' || e.code === 'F1') {
       e.preventDefault();

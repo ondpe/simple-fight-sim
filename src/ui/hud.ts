@@ -31,8 +31,6 @@ export class FlightHud {
   private pitchGroup!: SVGGElement;
   private bankPointer!: SVGPolygonElement;
   private fpvGroup!: SVGGElement;
-  private stickDot!: SVGCircleElement;
-  private stickBox!: SVGGElement;
   private iasBoxText!: SVGTextElement;
   private altBoxText!: SVGTextElement;
   private aglBoxText!: SVGTextElement;
@@ -65,11 +63,10 @@ export class FlightHud {
   private scoreText!: SVGTextElement;
   private gLocOverlay!: SVGRectElement;
 
-  // ILS overlay elements
+  // ILS overlay elements (shown only in NAV mode)
   private ilsGroup!: SVGGElement;
   private ilsLabel!: SVGTextElement;
   private ilsSub!: SVGTextElement;
-  private destLabel!: SVGTextElement;
   private apFmaLabel!: SVGTextElement;
   private windArrow!: SVGGElement;
   private windText!: SVGTextElement;
@@ -233,20 +230,11 @@ export class FlightHud {
     this.objCueGroup.append(this.objCueCaret, this.objCueText);
     this.svg.appendChild(this.objCueGroup);
 
-    // Virtual Joystick indicator (bottom-left of HUD center)
-    this.stickBox = el('g', { transform: 'translate(295 495)' });
-    this.stickBox.appendChild(el('rect', { x: -30, y: -30, width: 60, height: 60, rx: 6, fill: 'rgba(6,14,10,0.32)', stroke: 'rgba(93,255,158,0.4)', 'stroke-width': 1 }));
-    this.stickBox.appendChild(el('line', { x1: -30, y1: 0, x2: 30, y2: 0, stroke: 'rgba(93,255,158,0.25)', 'stroke-width': 1 }));
-    this.stickBox.appendChild(el('line', { x1: 0, y1: -30, x2: 0, y2: 30, stroke: 'rgba(93,255,158,0.25)', 'stroke-width': 1 }));
-    this.stickDot = el('circle', { cx: 0, cy: 0, r: 4.2, fill: '#5dff9e' });
-    this.stickBox.appendChild(this.stickDot);
-    this.svg.appendChild(this.stickBox);
-
-    // ILS Localizer + Glideslope HUD guidance
+    // ILS Localizer + Glideslope HUD guidance (shown only in NAV mode, cleanly above MFD console)
     this.ilsGroup = el('g', { visibility: 'hidden' });
 
-    // Localizer horizontal bar below pitch ladder
-    const locY = 562;
+    // Localizer horizontal bar above MFD console
+    const locY = 462;
     this.ilsGroup.appendChild(el('line', { x1: cx - 120, y1: locY, x2: cx + 120, y2: locY, stroke: 'rgba(93,255,158,0.55)', 'stroke-width': 1.5 }));
     this.ilsGroup.appendChild(el('line', { x1: cx, y1: locY - 10, x2: cx, y2: locY + 10, stroke: '#5dff9e', 'stroke-width': 2 }));
     for (const d of [-100, -50, 50, 100]) {
@@ -267,16 +255,12 @@ export class FlightHud {
     this.gsScaleGroup.appendChild(this.gsDiamond);
     this.ilsGroup.appendChild(this.gsScaleGroup);
 
-    // ILS Station text box
-    this.ilsLabel = el('text', { x: 870, y: 120, fill: '#ff7ae9', 'font-size': 14, 'font-family': 'monospace', 'font-weight': '700' }, '');
-    this.ilsSub = el('text', { x: 870, y: 138, fill: '#5dff9e', 'font-size': 12, 'font-family': 'monospace' }, '');
+    // ILS Station text box (right-aligned so it never clips off screen)
+    this.ilsLabel = el('text', { x: 952, y: 120, fill: '#ff7ae9', 'font-size': 13, 'text-anchor': 'end', 'font-family': 'monospace', 'font-weight': '700' }, '');
+    this.ilsSub = el('text', { x: 952, y: 138, fill: '#5dff9e', 'font-size': 11.5, 'text-anchor': 'end', 'font-family': 'monospace' }, '');
     this.ilsGroup.append(this.ilsLabel, this.ilsSub);
 
     this.svg.appendChild(this.ilsGroup);
-
-    // Optional destination bearing/distance readout
-    this.destLabel = el('text', { x: 870, y: 158, fill: '#e879f9', 'font-size': 12, 'font-family': 'monospace', 'font-weight': '600' }, '');
-    this.svg.appendChild(this.destLabel);
 
     // Autopilot Flight Mode Annunciator (FMA) centered above HDG box
     this.apFmaLabel = el(
@@ -351,11 +335,11 @@ export class FlightHud {
 
   update(
     t: AircraftTelemetry,
-    stickRoll: number,
-    stickPitch: number,
-    pointerLocked: boolean,
+    _stickRoll: number,
+    _stickPitch: number,
+    _pointerLocked: boolean,
     ils: IlsReading | null,
-    destSummary: string | null = null,
+    _destSummary: string | null = null,
     windFromDeg = 0,
     windSpeedKt = 0,
     apFmaText = '',
@@ -378,15 +362,10 @@ export class FlightHud {
     const fpvY = cy - Math.max(-180, Math.min(180, (t.fpvPitchRad * 180 / Math.PI) * this.pxPerDeg));
     this.fpvGroup.setAttribute('transform', `translate(${fpvX.toFixed(1)} ${fpvY.toFixed(1)})`);
 
-    this.stickDot.setAttribute('cx', (stickRoll * 26).toFixed(1));
-    this.stickDot.setAttribute('cy', (stickPitch * 26).toFixed(1));
-    this.stickDot.setAttribute('fill', pointerLocked ? '#5dff9e' : '#f59e0b');
-
     this.iasBoxText.textContent = `${Math.round(t.iasKt)}`;
     this.altBoxText.textContent = `${Math.round(t.altitudeFt)}`;
     this.aglBoxText.textContent = `AGL ${Math.round(t.aglFt)}`;
     this.hdgBoxText.textContent = `${String(Math.round(t.headingDeg) % 360).padStart(3, '0')}°`;
-    this.destLabel.textContent = destSummary ?? '';
     this.apFmaLabel.textContent = apFmaText;
 
     // Mission objective steering triangle (PRI -> SEC -> Nearest Friendly Base)
@@ -568,7 +547,8 @@ export class FlightHud {
       this.windText.textContent = `${String(Math.round(windFromDeg) % 360).padStart(3, '0')}°/${Math.round(windSpeedKt)}kt`;
     }
 
-    if (!ils) {
+    const showIls = Boolean(ils && (!combat || combat.mode === 'NAV'));
+    if (!showIls || !ils) {
       this.ilsGroup.setAttribute('visibility', 'hidden');
     } else {
       this.ilsGroup.setAttribute('visibility', 'visible');
@@ -577,7 +557,7 @@ export class FlightHud {
       if (ils.locValid) {
         this.ilsSub.textContent = `${String(Math.round(st.courseDeg)).padStart(3, '0')}° • ${ils.dmeNm.toFixed(1)} NM`;
         this.locDiamond.setAttribute('visibility', 'visible');
-        this.locDiamond.setAttribute('transform', `translate(${(cx + ils.locNorm * 100).toFixed(1)} 562)`);
+        this.locDiamond.setAttribute('transform', `translate(${(cx + ils.locNorm * 100).toFixed(1)} 462)`);
       } else {
         this.ilsSub.textContent = `NO LOC • ${ils.dmeNm.toFixed(1)} NM`;
         this.locDiamond.setAttribute('visibility', 'hidden');
