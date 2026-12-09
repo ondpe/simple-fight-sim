@@ -93,7 +93,7 @@ export class F15MfdConsole {
     const prevBtn = document.createElement('button');
     prevBtn.className = 'mfd-btn';
     prevBtn.textContent = '◀';
-    prevBtn.title = 'Previous target (Shift+T)';
+    prevBtn.title = 'Previous target';
     prevBtn.onclick = () => callbacks.onTargetCycle(-1);
 
     const tgpTitle = document.createElement('span');
