@@ -380,31 +380,9 @@ export class FlightDynamicsModel {
       _vTorque.x += this.speedBrakePos * sb.pitchMoment * (qDyn / 900);
     }
 
-    // Horizontal tail (elevator + clean critically-damped FBW pitch-rate controller for fighters):
-    // Eliminates push-over PIO / oscillations and fighting between elevator & aerodynamic stability.
+    // Horizontal tail: fighters use neutral elevator here while digital FBW pitch-rate
+    // controller drives angularVelocity.x after aerodynamic integration and damping.
     if (isFighterFbw && !this.onGround) {
-      const spdNow = Math.max(1, this.velocity.length());
-      const iasNowKt = tasToIas(spdNow, atm.density) * MPS_TO_KT;
-      const auth = Math.min(1, Math.max(0.15, (iasNowKt - 60) / 140)) * this.damageControlScale;
-      let targetQ = 0;
-      if (Math.abs(inputs.pitch) < 0.04) {
-        // Smooth automatic level-flight hold when stick is centered
-        _up.set(0, 1, 0).applyQuaternion(this.orientation);
-        if (iasNowKt > 125 && _up.y > 0.35) {
-          const gammaRad = Math.asin(Math.max(-1, Math.min(1, this.velocity.y / spdNow)));
-          targetQ = Math.max(-0.22, Math.min(0.22, -gammaRad * 1.05));
-        }
-      } else if (inputs.pitch > 0) {
-        // Crisp positive-G pull-up
-        targetQ = inputs.pitch * 0.85 * auth;
-      } else {
-        // Smooth, gentle push-over with zero oscillation
-        targetQ = inputs.pitch * 0.36 * auth;
-      }
-      const qErr = targetQ - this.angularVelocity.x;
-      const pitchStiffness = spec.inertia[0] * 5.8;
-      _vTorque.x += qErr * pitchStiffness;
-      // Neutralize elevator deflection so hTail provides pure smooth stability without fighting FBW
       this.accumulateSurface(spec.surfaces.hTail, vAirBody, atm.density, 0, 0, 0, 0);
     } else {
       const elevCmd = Math.max(-1.6, Math.min(1.6, inputs.pitch + inputs.trim * 0.45));
@@ -638,18 +616,34 @@ export class FlightDynamicsModel {
     this.angularVelocity.y = Math.max(-5, Math.min(5, wy + alphaY * dt));
     this.angularVelocity.z = Math.max(-6, Math.min(6, wz + alphaZ * dt));
 
-    // Unconditionally stable implicit 3-axis FBW SAS / Yaw Damper for fighters:
-    // light damping while actively maneuvering (snappy 7-9G turns), strong arrest when centered (zero flutter/Dutch roll).
+    // Unconditionally stable implicit FBW SAS / Yaw Damper + Digital Pitch-Rate Controller for fighters:
+    // light roll damping while actively maneuvering (snappy 7-9G turns), strong yaw/roll arrest when centered,
+    // and digital pitch-rate command applied after aero integration so high-speed hTail torque cannot overpower pitch.
     if (isFighterFbw && !this.onGround) {
       const qNorm = Math.min(2.4, qDyn / 14000);
-      const pitchActive = Math.min(1, Math.abs(inputs.pitch) * 1.8);
       const rollActive = Math.min(1, Math.abs(inputs.roll) * 1.8);
-      const dampPitch = (3.1 + 1.25 * qNorm) * (1 - 0.58 * pitchActive);
       const dampYaw = 4.2 + 2.6 * qNorm;
       const dampRoll = (4.0 + 1.6 * qNorm) * (1 - 0.52 * rollActive);
-      this.angularVelocity.x *= Math.exp(-dampPitch * dt);
       this.angularVelocity.y *= Math.exp(-dampYaw * dt);
       this.angularVelocity.z *= Math.exp(-dampRoll * dt);
+
+      const spdNow = Math.max(1, this.velocity.length());
+      const iasNowKt = tasToIas(spdNow, atm.density) * MPS_TO_KT;
+      const auth = Math.min(1, Math.max(0.15, (iasNowKt - 60) / 140)) * this.damageControlScale;
+      let fbwTargetQ = 0;
+      if (Math.abs(inputs.pitch) < 0.04) {
+        // Smooth automatic level-flight hold when stick is centered
+        _up.set(0, 1, 0).applyQuaternion(this.orientation);
+        if (iasNowKt > 125 && _up.y > 0.35) {
+          const gammaRad = Math.asin(Math.max(-1, Math.min(1, this.velocity.y / spdNow)));
+          fbwTargetQ = Math.max(-0.22, Math.min(0.22, -gammaRad * 1.05));
+        }
+      } else {
+        const maxQ = inputs.pitch > 0 ? 0.95 : 0.48;
+        fbwTargetQ = inputs.pitch * maxQ * auth;
+      }
+      const pitchBlend = 1 - Math.exp(-9.0 * dt);
+      this.angularVelocity.x = wx + (fbwTargetQ - wx) * pitchBlend;
     }
 
     // Integrate quaternion: q(t+dt) = q(t) * exp(0.5 * omega * dt)

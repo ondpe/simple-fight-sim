@@ -1241,12 +1241,19 @@ async function bootstrap(): Promise<void> {
 
     syncApUi();
     instruments.update(telemetry, controls.state);
-    mobileCtrl.syncUi(
-      telemetry.flapDeg,
-      telemetry.gearPos,
-      telemetry.speedBrakePos,
-      telemetry.speedBrakeGroundActive,
-    );
+    const mobileWpnSpec = avionics.mode === 'NAV' ? null : getActiveWeaponSpec(loadout, avionics.mode);
+    mobileCtrl.syncUi({
+      gearPos: telemetry.gearPos,
+      speedBrakePos: telemetry.speedBrakePos,
+      onGround: telemetry.onGround,
+      combatMode: avionics.mode,
+      weaponLabel: mobileWpnSpec ? mobileWpnSpec.shortName : 'WPN',
+      weaponCount: mobileWpnSpec ? (loadout.counts[mobileWpnSpec.id] ?? 0) : 0,
+      gunRounds: loadout.gunRounds,
+      flares: loadout.flares,
+      chaff: loadout.chaff,
+      ecmOn: loadout.ecmOn,
+    });
     const activeFighters = threats.getActiveFighters();
     const airTargetRecords = activeFighters.map((f) => ({
       id: f.id,

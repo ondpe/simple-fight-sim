@@ -12,8 +12,20 @@ export function detectTouchDevice(): boolean {
 const ICO_PAUSE = `<svg class="ui-ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
 const ICO_PLAY = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
 const ICO_CALIB = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`;
-const ICO_BRAKE = `<svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`;
 const ICO_ROTATE = `<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/><path d="M21 12a9 9 0 0 1-9 9"/></svg>`;
+
+export interface MobileCombatUiState {
+  gearPos: number;
+  speedBrakePos: number;
+  onGround: boolean;
+  combatMode: 'NAV' | 'AG' | 'AA';
+  weaponLabel: string;
+  weaponCount: number;
+  gunRounds: number;
+  flares: number;
+  chaff: number;
+  ecmOn: boolean;
+}
 
 export interface MobileControllerCallbacks {
   onEnableAudio?: () => void;
@@ -22,11 +34,11 @@ export interface MobileControllerCallbacks {
 }
 
 /**
- * Landscape Mobile PWA Cockpit & Gyroscope Controller:
+ * Landscape Mobile PWA Combat Cockpit & Gyroscope Controller:
  * - Reads `DeviceMotionEvent.accelerationIncludingGravity` mapped into landscape screen coordinates
  *   (gimbal-lock free at all holding angles, auto-detects iOS vs Android gravity sign).
- * - Left thumb zone: pause toggle + vertical throttle slider + elevator trim.
- * - Right thumb zone: gyro calibrate, flaps +/-, retractable gear, parking brake, hold-to-brake.
+ * - Left thumb zone: pause toggle, vertical throttle slider, and countermeasures (FLR, CHF, ECM).
+ * - Right thumb zone: gyro calibrate, MODE, TGT, OBJ, WPN, GUN (hold), FIRE, GEAR, BRK.
  * - Handles iOS sensor permission, Wake Lock API, fullscreen/orientation lock, and portrait warning.
  */
 export class MobileFlightController {
@@ -43,13 +55,17 @@ export class MobileFlightController {
   private readonly throttleFill: HTMLElement;
   private readonly throttleKnob: HTMLElement;
   private readonly throttleVal: HTMLElement;
+  private readonly btnFlr: HTMLButtonElement;
+  private readonly btnChf: HTMLButtonElement;
+  private readonly btnEcm: HTMLButtonElement;
   private readonly btnCalib: HTMLButtonElement;
-  private readonly btnFlapUp: HTMLButtonElement;
-  private readonly btnFlapDn: HTMLButtonElement;
-  private readonly flapVal: HTMLElement;
+  private readonly btnMode: HTMLButtonElement;
+  private readonly btnTgt: HTMLButtonElement;
+  private readonly btnObj: HTMLButtonElement;
+  private readonly btnWpn: HTMLButtonElement;
+  private readonly btnGun: HTMLButtonElement;
+  private readonly btnFire: HTMLButtonElement;
   private readonly btnGear: HTMLButtonElement;
-  private readonly btnSpeedBrake: HTMLButtonElement;
-  private readonly btnPark: HTMLButtonElement;
   private readonly btnBrake: HTMLButtonElement;
   private readonly startStatusEl: HTMLElement;
 
@@ -73,6 +89,7 @@ export class MobileFlightController {
 
   private throttlePointerId: number | null = null;
   private brakePointerId: number | null = null;
+  private gunPointerId: number | null = null;
   private wakeLock: { release: () => Promise<void> } | null = null;
   private lastUiSync = '';
 
@@ -93,29 +110,35 @@ export class MobileFlightController {
       </button>
 
       <div class="mob-side mob-left">
-        <button id="mob-pause" class="mob-btn mob-pause" title="Pauza / Pokračovat">${ICO_PAUSE}</button>
+        <button id="mob-pause" class="mob-btn mob-compact" title="Pauza / Pokračovat">${ICO_PAUSE}</button>
         <div id="mob-thr-track" class="mob-thr-track" title="Tah motoru">
           <div id="mob-thr-fill" class="mob-thr-fill"></div>
           <div id="mob-thr-knob" class="mob-thr-knob"></div>
           <span id="mob-thr-val" class="mob-thr-val">0%</span>
         </div>
-        <div class="mob-trim-row">
-          <button id="mob-trim-up" class="mob-btn mob-mini" title="Trim nahoru">▲</button>
-          <button id="mob-trim-dn" class="mob-btn mob-mini" title="Trim dolů">▼</button>
-        </div>
+        <button id="mob-flr" class="mob-btn mob-cm" title="Flares (IR protiopatření)">FLR</button>
+        <button id="mob-chf" class="mob-btn mob-cm" title="Chaff (radarová protiopatření)">CHF</button>
+        <button id="mob-ecm" class="mob-btn mob-cm" title="ECM rušička">ECM</button>
       </div>
 
       <div class="mob-side mob-right">
-        <button id="mob-calib" class="mob-btn mob-calib" title="Kalibrovat neutrál gyroskopu">${ICO_CALIB}</button>
-        <div class="mob-flap-box">
-          <button id="mob-flap-dn" class="mob-btn mob-mini" title="Klapky −">−</button>
-          <span id="mob-flap-val" class="mob-flap-val">0°</span>
-          <button id="mob-flap-up" class="mob-btn mob-mini" title="Klapky +">+</button>
+        <div class="mob-row-2">
+          <button id="mob-calib" class="mob-btn mob-compact" title="Kalibrovat neutrál gyroskopu">${ICO_CALIB}</button>
+          <button id="mob-mode" class="mob-btn mob-compact" title="Režim NAV / A/G / A/A">NAV</button>
         </div>
-        <button id="mob-gear" class="mob-btn mob-gear hidden" title="Podvozek">◎ DN</button>
-        <button id="mob-spdb" class="mob-btn mob-spdb hidden" title="Speed brakes / spoilery (RET / ARM / EXT)">⇕ RET</button>
-        <button id="mob-park" class="mob-btn mob-park" title="Parkovací brzda">🅿</button>
-        <button id="mob-brake" class="mob-btn mob-brake" title="Podržet pro brzdění">${ICO_BRAKE}<span>BRZDA</span></button>
+        <div class="mob-row-2">
+          <button id="mob-tgt" class="mob-btn mob-compact" title="Další cíl">TGT</button>
+          <button id="mob-obj" class="mob-btn mob-compact" title="Primární / sekundární cíl mise">OBJ</button>
+        </div>
+        <button id="mob-wpn" class="mob-btn mob-compact" title="Přepnout zbraň">WPN</button>
+        <div class="mob-row-2">
+          <button id="mob-gun" class="mob-btn mob-fire-btn" title="Podržet pro palbu kanónem M61">GUN</button>
+          <button id="mob-fire" class="mob-btn mob-fire-btn danger" title="Odpálit vybranou zbraň">FIRE</button>
+        </div>
+        <div class="mob-row-2">
+          <button id="mob-gear" class="mob-btn mob-compact" title="Podvozek">GEAR</button>
+          <button id="mob-brake" class="mob-btn mob-compact" title="Brzda (na zemi podržet / ve vzduchu airbrake)">BRK</button>
+        </div>
       </div>
     `;
     document.body.appendChild(this.rootEl);
@@ -125,10 +148,10 @@ export class MobileFlightController {
     this.startOverlay.className = 'mobile-start-overlay hidden';
     this.startOverlay.innerHTML = `
       <div class="mobile-start-card">
-        <div class="mobile-start-title">Mobilní kokpit (Gyroskop)</div>
+        <div class="mobile-start-title">Mobilní bojový kokpit (Gyroskop)</div>
         <div class="mobile-start-sub">
           Nakláněj telefon v <b>landscape</b> režimu pro řízení.<br/>
-          Vlevo plyn & pauza, vpravo klapky a brzdy • Menu u horní hrany.
+          Vlevo plyn, pauza & FLR/CHF/ECM • Vpravo zbraně, podvozek & brzda • Menu u horní hrany.
         </div>
         <div class="mobile-start-actions">
           <button id="mob-start-go" class="bar-btn mob-go-btn">✈ Letět (aktivovat gyroskop)</button>
@@ -157,13 +180,17 @@ export class MobileFlightController {
     this.throttleFill = this.rootEl.querySelector('#mob-thr-fill') as HTMLElement;
     this.throttleKnob = this.rootEl.querySelector('#mob-thr-knob') as HTMLElement;
     this.throttleVal = this.rootEl.querySelector('#mob-thr-val') as HTMLElement;
+    this.btnFlr = this.rootEl.querySelector('#mob-flr') as HTMLButtonElement;
+    this.btnChf = this.rootEl.querySelector('#mob-chf') as HTMLButtonElement;
+    this.btnEcm = this.rootEl.querySelector('#mob-ecm') as HTMLButtonElement;
     this.btnCalib = this.rootEl.querySelector('#mob-calib') as HTMLButtonElement;
-    this.btnFlapUp = this.rootEl.querySelector('#mob-flap-up') as HTMLButtonElement;
-    this.btnFlapDn = this.rootEl.querySelector('#mob-flap-dn') as HTMLButtonElement;
-    this.flapVal = this.rootEl.querySelector('#mob-flap-val') as HTMLElement;
+    this.btnMode = this.rootEl.querySelector('#mob-mode') as HTMLButtonElement;
+    this.btnTgt = this.rootEl.querySelector('#mob-tgt') as HTMLButtonElement;
+    this.btnObj = this.rootEl.querySelector('#mob-obj') as HTMLButtonElement;
+    this.btnWpn = this.rootEl.querySelector('#mob-wpn') as HTMLButtonElement;
+    this.btnGun = this.rootEl.querySelector('#mob-gun') as HTMLButtonElement;
+    this.btnFire = this.rootEl.querySelector('#mob-fire') as HTMLButtonElement;
     this.btnGear = this.rootEl.querySelector('#mob-gear') as HTMLButtonElement;
-    this.btnSpeedBrake = this.rootEl.querySelector('#mob-spdb') as HTMLButtonElement;
-    this.btnPark = this.rootEl.querySelector('#mob-park') as HTMLButtonElement;
     this.btnBrake = this.rootEl.querySelector('#mob-brake') as HTMLButtonElement;
     this.startStatusEl = this.startOverlay.querySelector('#mob-start-status') as HTMLElement;
 
@@ -276,12 +303,12 @@ export class MobileFlightController {
       if (showPromptIfNeeded && !this.gyroListening) {
         this.startOverlay.classList.remove('hidden');
       }
-      this.syncUi(0, 1);
+      this.lastUiSync = '';
     } else {
       this.startOverlay.classList.add('hidden');
       this.controls.gyroActive = false;
       this.controls.touchBrake = false;
-      this.controls.touchTrimDir = 0;
+      this.controls.touchGun = false;
       this.releaseWakeLock();
     }
     this.callbacks.onModeChange?.(on);
@@ -454,6 +481,7 @@ export class MobileFlightController {
       const pad = 10;
       const t = 1 - (clientY - (rect.top + pad)) / Math.max(1, rect.height - pad * 2);
       this.controls.state.throttle = Math.max(0, Math.min(1, t));
+      if (this.controls.state.throttle > 0.15) this.controls.state.parkingBrake = false;
     };
 
     this.throttleTrack.addEventListener('pointerdown', (e) => {
@@ -475,23 +503,23 @@ export class MobileFlightController {
     this.throttleTrack.addEventListener('pointerup', endThrottle);
     this.throttleTrack.addEventListener('pointercancel', endThrottle);
 
-    // Elevator trim hold buttons
-    const bindTrimHold = (el: HTMLButtonElement, dir: number) => {
+    // Helper for quick tap buttons with brief visual feedback
+    const bindTap = (el: HTMLButtonElement, fn: () => void) => {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        el.setPointerCapture(e.pointerId);
-        this.controls.touchTrimDir = dir;
-        el.classList.add('active');
+        el.classList.add('pressed');
+        fn();
       });
-      const stop = () => {
-        if (this.controls.touchTrimDir === dir) this.controls.touchTrimDir = 0;
-        el.classList.remove('active');
-      };
-      el.addEventListener('pointerup', stop);
-      el.addEventListener('pointercancel', stop);
+      const clear = () => el.classList.remove('pressed');
+      el.addEventListener('pointerup', clear);
+      el.addEventListener('pointercancel', clear);
+      el.addEventListener('pointerleave', clear);
     };
-    bindTrimHold(this.rootEl.querySelector('#mob-trim-up') as HTMLButtonElement, 1);
-    bindTrimHold(this.rootEl.querySelector('#mob-trim-dn') as HTMLButtonElement, -1);
+
+    // Left countermeasures: FLR, CHF, ECM
+    bindTap(this.btnFlr, () => this.controls.triggerFlare());
+    bindTap(this.btnChf, () => this.controls.triggerChaff());
+    bindTap(this.btnEcm, () => this.controls.triggerEcm());
 
     // Calibrate gyro neutral
     this.btnCalib.addEventListener('pointerdown', (e) => {
@@ -504,38 +532,39 @@ export class MobileFlightController {
       }
     });
 
-    // Flaps + / -
-    this.btnFlapUp.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.controls.state.flapNotch = Math.min(this.controls.maxFlapNotch, this.controls.state.flapNotch + 1);
-    });
-    this.btnFlapDn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.controls.state.flapNotch = Math.max(0, this.controls.state.flapNotch - 1);
-    });
+    // Right combat controls: MODE, TGT, OBJ, WPN, FIRE, GEAR
+    bindTap(this.btnMode, () => this.controls.triggerCombatMode());
+    bindTap(this.btnTgt, () => this.controls.triggerTargetCycle(1));
+    bindTap(this.btnObj, () => this.controls.triggerSelectObjective());
+    bindTap(this.btnWpn, () => this.controls.triggerWeaponCycle());
+    bindTap(this.btnFire, () => this.controls.triggerWeaponFire());
+    bindTap(this.btnGear, () => this.controls.toggleGear());
 
-    // Retractable gear toggle
-    this.btnGear.addEventListener('pointerdown', (e) => {
+    // GUN hold-to-fire (multitouch-safe via pointer capture)
+    this.btnGun.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (this.controls.retractableGear) {
-        this.controls.state.gearDown = !this.controls.state.gearDown;
-      }
+      this.gunPointerId = e.pointerId;
+      this.btnGun.setPointerCapture(e.pointerId);
+      this.controls.touchGun = true;
+      this.btnGun.classList.add('active');
     });
+    const endGun = (e: PointerEvent) => {
+      if (e.pointerId !== this.gunPointerId) return;
+      this.gunPointerId = null;
+      this.controls.touchGun = false;
+      this.btnGun.classList.remove('active');
+    };
+    this.btnGun.addEventListener('pointerup', endGun);
+    this.btnGun.addEventListener('pointercancel', endGun);
 
-    this.btnSpeedBrake.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.controls.cycleSpeedBrakes();
-    });
-
-    // Parking brake toggle
-    this.btnPark.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      this.controls.state.parkingBrake = !this.controls.state.parkingBrake;
-    });
-
-    // Hold-to-brake pad (multitouch-safe)
+    // BRK: hold-to-brake on ground (multitouch-safe) / toggle airbrake in flight
     this.btnBrake.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (!this.controls.isOnGround() && this.controls.hasSpeedBrakes) {
+        this.controls.state.speedBrakeMode =
+          this.controls.state.speedBrakeMode === 'extended' ? 'retracted' : 'extended';
+        return;
+      }
       this.brakePointerId = e.pointerId;
       this.btnBrake.setPointerCapture(e.pointerId);
       this.controls.touchBrake = true;
@@ -579,29 +608,20 @@ export class MobileFlightController {
     }
   }
 
-  /** Sync visual state of mobile side controls (diffed so DOM stays cheap at 60 FPS) */
-  syncUi(flapDeg: number, gearPos: number, speedBrakePos = 0, speedBrakeGroundActive = false): void {
+  /** Sync visual state of mobile combat controls (diffed so DOM stays cheap at 60 FPS) */
+  syncUi(ui: MobileCombatUiState): void {
     if (!this.enabled) return;
     const thrPct = Math.round(this.controls.state.throttle * 100);
     const pFlag = this.paused ? 1 : 0;
-    const park = this.controls.state.parkingBrake ? 1 : 0;
-    const flapR = Math.round(flapDeg);
     const gearVis = this.controls.retractableGear ? 1 : 0;
-    const gearTxt = gearPos > 0.9 ? 'DN' : gearPos < 0.1 ? 'UP' : '…';
+    const gearTxt = ui.gearPos > 0.9 ? 'DN' : ui.gearPos < 0.1 ? 'UP' : '…';
+    const modeTxt = ui.combatMode === 'AG' ? 'A/G' : ui.combatMode === 'AA' ? 'A/A' : 'NAV';
+    const wpnTxt = ui.combatMode === 'NAV' ? 'WPN' : `${ui.weaponLabel} ${ui.weaponCount}`;
+    const airbrakeOn = !ui.onGround && ui.speedBrakePos > 0.15 ? 1 : 0;
+    const ecmFlag = ui.ecmOn ? 1 : 0;
+    const gunEmpty = ui.gunRounds <= 0 ? 1 : 0;
 
-    const sbVis = this.controls.hasSpeedBrakes ? 1 : 0;
-    const sbMode = this.controls.state.speedBrakeMode;
-    const sbPct = Math.round(speedBrakePos * 100);
-    const sbState =
-      speedBrakeGroundActive && sbPct > 20
-        ? 'GND'
-        : sbMode === 'extended'
-          ? 'EXT'
-          : sbMode === 'armed'
-            ? 'ARM'
-            : 'RET';
-
-    const key = `${thrPct}_${pFlag}_${park}_${flapR}_${gearVis}_${gearTxt}_${sbVis}_${sbState}`;
+    const key = `${thrPct}_${pFlag}_${gearVis}_${gearTxt}_${modeTxt}_${wpnTxt}_${airbrakeOn}_${ecmFlag}_${ui.flares}_${ui.chaff}_${gunEmpty}_${ui.onGround ? 1 : 0}`;
     if (key === this.lastUiSync) return;
     this.lastUiSync = key;
 
@@ -609,22 +629,30 @@ export class MobileFlightController {
     this.throttleKnob.style.bottom = `calc(${thrPct}% - 10px)`;
     this.throttleVal.textContent = `${thrPct}%`;
 
-    this.flapVal.textContent = `${flapR}°`;
-    this.flapVal.classList.toggle('active', flapR > 0);
+    this.btnFlr.textContent = `FLR ${ui.flares}`;
+    this.btnFlr.classList.toggle('dim', ui.flares <= 0);
+    this.btnChf.textContent = `CHF ${ui.chaff}`;
+    this.btnChf.classList.toggle('dim', ui.chaff <= 0);
+    this.btnEcm.textContent = ui.ecmOn ? 'ECM ON' : 'ECM';
+    this.btnEcm.classList.toggle('active', ui.ecmOn);
 
-    this.btnPark.classList.toggle('warn', park === 1);
+    this.btnMode.textContent = modeTxt;
+    this.btnMode.classList.toggle('warn', ui.combatMode === 'AG');
+    this.btnMode.classList.toggle('active', ui.combatMode === 'AA');
+
+    this.btnWpn.textContent = wpnTxt;
+    this.btnWpn.classList.toggle('dim', ui.combatMode === 'NAV' || ui.weaponCount <= 0);
+
+    this.btnGun.classList.toggle('dim', gunEmpty === 1);
+    this.btnFire.classList.toggle('dim', ui.combatMode === 'NAV' || ui.weaponCount <= 0 || ui.onGround);
 
     this.btnGear.classList.toggle('hidden', gearVis === 0);
     if (gearVis === 1) {
-      this.btnGear.textContent = `◎ ${gearTxt}`;
+      this.btnGear.textContent = `G:${gearTxt}`;
       this.btnGear.classList.toggle('ok', gearTxt === 'DN');
     }
 
-    this.btnSpeedBrake.classList.toggle('hidden', sbVis === 0);
-    if (sbVis === 1) {
-      this.btnSpeedBrake.textContent = `⇕ ${sbState}`;
-      this.btnSpeedBrake.classList.toggle('active', sbState === 'ARM');
-      this.btnSpeedBrake.classList.toggle('warn', sbState === 'EXT' || sbState === 'GND');
-    }
+    this.btnBrake.textContent = airbrakeOn ? 'SPD' : 'BRK';
+    this.btnBrake.classList.toggle('warn', airbrakeOn === 1);
   }
 }

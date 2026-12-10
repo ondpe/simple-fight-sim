@@ -1022,12 +1022,19 @@ body.mobile-mode.mobile-bar-open .mob-side {
 
 .mob-left {
   left: max(10px, env(safe-area-inset-left));
-  width: 62px;
+  width: 68px;
 }
 
 .mob-right {
   right: max(10px, env(safe-area-inset-right));
-  width: 72px;
+  width: 112px;
+}
+
+.mob-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  width: 100%;
 }
 
 .mob-btn {
@@ -1038,16 +1045,27 @@ body.mobile-mode.mobile-bar-open .mob-side {
   justify-content: center;
   gap: 4px;
   width: 100%;
-  min-height: 36px;
+  min-height: 34px;
+  padding: 0 4px;
   background: rgba(11, 17, 26, 0.74);
   border: 1.5px solid rgba(148, 163, 184, 0.36);
   border-radius: 10px;
   color: #e2e8f0;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   font-family: monospace;
   backdrop-filter: blur(5px);
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.mob-btn.pressed {
+  transform: scale(0.95);
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.mob-btn.dim {
+  opacity: 0.45;
 }
 
 .mob-btn.active {
@@ -1073,13 +1091,28 @@ body.mobile-mode.mobile-bar-open .mob-side {
   color: #fecaca;
 }
 
+.mob-compact {
+  min-height: 32px;
+}
+
+.mob-cm {
+  min-height: 28px;
+  font-size: 10px;
+}
+
+.mob-fire-btn {
+  min-height: 46px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
 .mob-thr-track {
   pointer-events: auto;
   touch-action: none;
   position: relative;
   flex: 1;
-  min-height: 120px;
-  width: 48px;
+  min-height: 92px;
+  width: 50px;
   border-radius: 14px;
   background: rgba(11, 17, 26, 0.72);
   border: 1.5px solid rgba(148, 163, 184, 0.36);
@@ -1122,54 +1155,6 @@ body.mobile-mode.mobile-bar-open .mob-side {
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   pointer-events: none;
-}
-
-.mob-trim-row {
-  display: flex;
-  gap: 4px;
-  width: 100%;
-}
-
-.mob-mini {
-  min-height: 30px;
-  font-size: 12px;
-  padding: 0;
-}
-
-.mob-flap-box {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  background: rgba(11, 17, 26, 0.56);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 10px;
-  padding: 4px;
-}
-
-.mob-flap-val {
-  font-family: monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: #9fb2c7;
-}
-
-.mob-flap-val.active {
-  color: #7dd3fc;
-}
-
-.mob-brake {
-  flex-direction: column;
-  min-height: 58px;
-  gap: 3px;
-  border-color: rgba(248, 113, 113, 0.5);
-}
-
-.mob-brake.active {
-  background: rgba(239, 68, 68, 0.45);
-  border-color: #f87171;
-  color: #ffffff;
 }
 
 .mobile-start-overlay {

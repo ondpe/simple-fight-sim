@@ -60,7 +60,7 @@ export class FlightControls {
   gyroPitch = 0;
   gyroRoll = 0;
   touchBrake = false;
-  touchTrimDir = 0;
+  touchGun = false;
 
   private readonly keys = new Set<string>();
   private readonly targetEl: HTMLElement;
@@ -75,7 +75,53 @@ export class FlightControls {
   }
 
   isGunFiring(): boolean {
-    return this.keys.has('KeyK');
+    return this.keys.has('KeyK') || this.touchGun;
+  }
+
+  isOnGround(): boolean {
+    return Boolean(this.callbacks.isOnGround?.());
+  }
+
+  toggleGear(): void {
+    if (!this.retractableGear) return;
+    if (this.state.gearDown && this.callbacks.isOnGround?.()) {
+      this.callbacks.onGearToggle?.(true, true);
+    } else {
+      this.state.gearDown = !this.state.gearDown;
+      this.callbacks.onGearToggle?.(this.state.gearDown, false);
+    }
+  }
+
+  triggerFlare(): void {
+    this.callbacks.onFlareDeploy?.();
+  }
+
+  triggerChaff(): void {
+    this.callbacks.onChaffDeploy?.();
+  }
+
+  triggerEcm(): void {
+    this.callbacks.onEcmToggle?.();
+  }
+
+  triggerCombatMode(): void {
+    this.callbacks.onCombatModeCycle?.();
+  }
+
+  triggerTargetCycle(dir: 1 | -1 = 1): void {
+    this.callbacks.onTargetCycle?.(dir);
+  }
+
+  triggerSelectObjective(): void {
+    this.callbacks.onSelectMissionObjective?.();
+  }
+
+  triggerWeaponCycle(): void {
+    this.callbacks.onWeaponCycle?.();
+  }
+
+  triggerWeaponFire(): void {
+    this.callbacks.onWeaponFire?.();
   }
 
   private canFreeLook(): boolean {
@@ -261,12 +307,7 @@ export class FlightControls {
       } else if (code === 'KeyX' || code === 'BracketRight') {
         this.callbacks.onRadarRangeCycle?.(1);
       } else if (code === 'KeyG' && this.retractableGear) {
-        if (this.state.gearDown && this.callbacks.isOnGround?.()) {
-          this.callbacks.onGearToggle?.(true, true);
-        } else {
-          this.state.gearDown = !this.state.gearDown;
-          this.callbacks.onGearToggle?.(this.state.gearDown, false);
-        }
+        this.toggleGear();
       } else if (code === 'KeyB') {
         // Simple airbrake toggle in air / wheel brake toggle on ground
         if (this.callbacks.isOnGround?.()) {
@@ -336,7 +377,7 @@ export class FlightControls {
     const rollKey = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
 
     if (pitchKey !== 0) {
-      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 1.15));
+      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 1.8));
     } else if (this.gyroActive) {
       this.stickPitch = this.gyroPitch;
     }
@@ -370,9 +411,10 @@ export class FlightControls {
     // Elevator trim is automatic (FBW level-flight hold)
     this.state.trim = 0;
 
-    // Brakes: Comma/Period on desktop OR mobile hold-to-brake pad
-    const bl = this.touchBrake || this.keys.has('Comma') ? 1 : 0;
-    const br = this.touchBrake || this.keys.has('Period') ? 1 : 0;
+    // Brakes: Comma/Period or holding Space on ground (desktop) OR mobile hold-to-brake pad
+    const spaceBrake = onGround && this.keys.has('Space');
+    const bl = this.touchBrake || spaceBrake || this.keys.has('Comma') ? 1 : 0;
+    const br = this.touchBrake || spaceBrake || this.keys.has('Period') ? 1 : 0;
     this.state.brakeLeft += (bl - this.state.brakeLeft) * Math.min(1, dt * 14);
     this.state.brakeRight += (br - this.state.brakeRight) * Math.min(1, dt * 14);
   }
