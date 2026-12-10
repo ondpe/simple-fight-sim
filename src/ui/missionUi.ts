@@ -29,6 +29,7 @@ export interface MissionUiCallbacks {
 export class MissionModalController {
   private readonly overlay: HTMLDivElement;
   private readonly pillBtn: HTMLButtonElement;
+  private readonly airports: AirportData[];
   private readonly callbacks: MissionUiCallbacks;
   private readonly coalitionBases: AirportData[];
   private readonly aircraftList: AircraftSpec[];
@@ -45,6 +46,7 @@ export class MissionModalController {
     this.profile = profile;
     this.currentMission = initialMission;
     this.aircraftList = aircraftList;
+    this.airports = airports;
     this.callbacks = callbacks;
     const coal = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
     this.coalitionBases = coal.length > 0 ? coal : airports.slice(0, 6);
@@ -276,6 +278,20 @@ export class MissionModalController {
         ${powHtml}
         ${awardsHtml}
 
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin:10px 0 12px;">
+          <div style="background:rgba(4,12,18,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:6px;position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font:600 10px monospace;color:#94a3b8;letter-spacing:0.06em;">
+              <span>SORTIE REPLAY MAP</span>
+              <button id="d-replay-btn" type="button" style="background:rgba(34,211,238,0.16);border:1px solid rgba(34,211,238,0.45);color:#67e8f9;font:700 10px monospace;padding:2px 8px;border-radius:4px;cursor:pointer;">↻ REPLAY</button>
+            </div>
+            <canvas id="debrief-map" width="380" height="200" style="width:100%;height:auto;display:block;border-radius:4px;background:#040d14;"></canvas>
+          </div>
+          <div style="background:rgba(4,12,18,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:8px;display:flex;flex-direction:column;">
+            <div style="font:600 10px monospace;color:#94a3b8;letter-spacing:0.06em;margin-bottom:6px;">MISSION LOG (${summary.events.length} EVENTS)</div>
+            <div id="debrief-events" style="flex:1;max-height:192px;overflow-y:auto;font:11px/1.45 monospace;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+        </div>
+
         <div class="debrief-rows">
           <div class="d-row"><span>Primary (${summary.mission.primary.name})</span><strong class="${summary.primaryDestroyed ? 'ok' : 'miss'}">${summary.primaryDestroyed ? 'DESTROYED' : 'FAILED'}</strong></div>
           <div class="d-row"><span>Secondary (${summary.mission.secondary.name})</span><strong class="${summary.secondaryDestroyed ? 'ok' : 'miss'}">${summary.secondaryDestroyed ? 'DESTROYED' : 'MISSED'}</strong></div>
@@ -292,9 +308,177 @@ export class MissionModalController {
       </div>
     `;
 
+    // Animate F-15 SE2 step-by-step Sortie Replay Map & Event Log
+    const mapCanvas = this.overlay.querySelector('#debrief-map') as HTMLCanvasElement | null;
+    const evListEl = this.overlay.querySelector('#debrief-events') as HTMLDivElement | null;
+    const replayBtn = this.overlay.querySelector('#d-replay-btn') as HTMLButtonElement | null;
+    let replayRaf = 0;
+
+    const startReplay = () => {
+      cancelAnimationFrame(replayRaf);
+      if (!mapCanvas || !evListEl) return;
+      const ctx = mapCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const track = summary.flightTrack;
+      const events = summary.events;
+      const homeAp = this.airports.find((a) => a.icao === summary.mission.homeBaseIcao);
+      const rtbAp = this.airports.find((a) => a.icao === summary.mission.rtbBaseIcao);
+
+      // Compute bounding box covering track + PRI + SEC + Home + RTB
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      const addPt = (x: number, z: number) => {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      };
+      for (const [x, z] of track) addPt(x, z);
+      for (const ev of events) addPt(ev.x, ev.z);
+      addPt(summary.mission.primary.x, summary.mission.primary.z);
+      addPt(summary.mission.secondary.x, summary.mission.secondary.z);
+      if (homeAp) addPt(homeAp.x, homeAp.z);
+      if (rtbAp) addPt(rtbAp.x, rtbAp.z);
+      if (!Number.isFinite(minX)) { minX = -50000; maxX = 50000; minZ = -50000; maxZ = 50000; }
+
+      const padX = Math.max(15000, (maxX - minX) * 0.16);
+      const padZ = Math.max(15000, (maxZ - minZ) * 0.16);
+      minX -= padX; maxX += padX; minZ -= padZ; maxZ += padZ;
+
+      const w = mapCanvas.width;
+      const h = mapCanvas.height;
+      const spanX = Math.max(1, maxX - minX);
+      const spanZ = Math.max(1, maxZ - minZ);
+      const scale = Math.min((w - 24) / spanX, (h - 24) / spanZ);
+      const offX = (w - spanX * scale) * 0.5;
+      const offY = (h - spanZ * scale) * 0.5;
+      const toXY = (x: number, z: number): [number, number] => [offX + (x - minX) * scale, offY + (z - minZ) * scale];
+
+      const maxT = Math.max(1, events.length > 0 ? events[events.length - 1].tSec : 1);
+      const fmtT = (sec: number) => {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `T+${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+      const evColor = (kind: string) => {
+        if (kind === 'kill_ground' || kind === 'kill_air') return '#4ade80';
+        if (kind === 'hit' || kind === 'crash') return '#f87171';
+        if (kind === 'eject') return '#facc15';
+        if (kind === 'rtb' || kind === 'takeoff') return '#38bdf8';
+        return '#cbd5e1';
+      };
+
+      const startMs = performance.now();
+      const durationMs = 4200;
+      let lastShownEvCount = -1;
+
+      const tick = (now: number) => {
+        const prog = Math.min(1, (now - startMs) / durationMs);
+        ctx.fillStyle = '#040d14';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle tactical grid
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 40; gy < h; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Draw airports
+        ctx.font = '8px monospace';
+        for (const ap of this.airports) {
+          const [ax, ay] = toXY(ap.x, ap.z);
+          if (ax < -6 || ax > w + 6 || ay < -6 || ay > h + 6) continue;
+          ctx.fillStyle = ap.faction === 'enemy' ? 'rgba(248,113,113,0.45)' : 'rgba(34,211,238,0.75)';
+          ctx.fillRect(ax - 2.5, ay - 2.5, 5, 5);
+          if (ap.icao === summary.mission.homeBaseIcao || ap.icao === summary.mission.rtbBaseIcao) {
+            ctx.fillText(ap.icao, ax + 5, ay + 3);
+          }
+        }
+
+        // Draw PRI & SEC targets
+        const drawObj = (x: number, z: number, label: string, col: string, dead: boolean) => {
+          const [ox, oy] = toXY(x, z);
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(ox - 4, oy - 4, 8, 8);
+          if (dead) {
+            ctx.beginPath();
+            ctx.moveTo(ox - 5, oy - 5); ctx.lineTo(ox + 5, oy + 5);
+            ctx.moveTo(ox + 5, oy - 5); ctx.lineTo(ox - 5, oy + 5);
+            ctx.stroke();
+          }
+          ctx.font = 'bold 9px monospace';
+          ctx.fillText(label, ox + 7, oy + 3);
+        };
+        drawObj(summary.mission.primary.x, summary.mission.primary.z, 'PRI', '#ffd166', summary.primaryDestroyed);
+        drawObj(summary.mission.secondary.x, summary.mission.secondary.z, 'SEC', '#38bdf8', summary.secondaryDestroyed);
+
+        // Draw animated flight track
+        if (track.length >= 2) {
+          const maxIdx = Math.max(1, Math.floor(prog * (track.length - 1)));
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const [x0, y0] = toXY(track[0][0], track[0][1]);
+          ctx.moveTo(x0, y0);
+          for (let i = 1; i <= maxIdx; i++) {
+            const [xi, yi] = toXY(track[i][0], track[i][1]);
+            ctx.lineTo(xi, yi);
+          }
+          ctx.stroke();
+          // Aircraft head dot
+          const [hx, hy] = toXY(track[maxIdx][0], track[maxIdx][1]);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw reached events on map & update event log list
+        const curT = prog * maxT;
+        const shownEvents = events.filter((ev) => ev.tSec <= curT + 0.01 || prog >= 1);
+        for (const ev of shownEvents) {
+          const [ex, ey] = toXY(ev.x, ev.z);
+          ctx.fillStyle = evColor(ev.kind);
+          ctx.beginPath();
+          ctx.arc(ex, ey, ev.kind === 'weapon' ? 2.2 : 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (shownEvents.length !== lastShownEvCount) {
+          lastShownEvCount = shownEvents.length;
+          if (shownEvents.length === 0) {
+            evListEl.innerHTML = '<div style="color:#64748b;">No combat events logged.</div>';
+          } else {
+            evListEl.innerHTML = shownEvents
+              .map(
+                (ev) =>
+                  `<div style="display:flex;gap:6px;align-items:baseline;"><span style="color:#64748b;flex-shrink:0;">${fmtT(ev.tSec)}</span><span style="color:${evColor(ev.kind)};">${ev.label}</span></div>`,
+              )
+              .join('');
+            evListEl.scrollTop = evListEl.scrollHeight;
+          }
+        }
+
+        if (prog < 1) {
+          replayRaf = requestAnimationFrame(tick);
+        }
+      };
+      replayRaf = requestAnimationFrame(tick);
+    };
+
+    if (replayBtn) replayBtn.onclick = startReplay;
+    startReplay();
+
     const resumeBtn = this.overlay.querySelector('#d-resume') as HTMLButtonElement | null;
-    if (resumeBtn) resumeBtn.onclick = () => this.hide();
+    if (resumeBtn) resumeBtn.onclick = () => { cancelAnimationFrame(replayRaf); this.hide(); };
     (this.overlay.querySelector('#d-next') as HTMLButtonElement).onclick = () => {
+      cancelAnimationFrame(replayRaf);
       if (summary.careerEnded && this.callbacks.onNewCareer) {
         this.profile = this.callbacks.onNewCareer();
       }

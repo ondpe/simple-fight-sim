@@ -207,6 +207,24 @@ export interface MissionBriefing {
   rtbDistFromSecNm: number;
 }
 
+export type SortieEventKind =
+  | 'takeoff'
+  | 'weapon'
+  | 'kill_ground'
+  | 'kill_air'
+  | 'hit'
+  | 'rtb'
+  | 'eject'
+  | 'crash';
+
+export interface SortieEvent {
+  tSec: number;
+  x: number;
+  z: number;
+  kind: SortieEventKind;
+  label: string;
+}
+
 export interface DebriefSummary {
   mission: MissionBriefing;
   primaryDestroyed: boolean;
@@ -226,6 +244,8 @@ export interface DebriefSummary {
   captured: boolean;
   capturesAfter: number;
   careerEnded: boolean;
+  flightTrack: [number, number][];
+  events: SortieEvent[];
 }
 
 const STORAGE_KEY = 'simple-fight-sim-pilot-v1';
@@ -385,6 +405,8 @@ export function evaluateSortie(
   crashed: boolean,
   ejected = false,
   captured = false,
+  flightTrack: [number, number][] = [],
+  events: SortieEvent[] = [],
 ): DebriefSummary {
   const mult = DIFFICULTIES[mission.difficulty].scoreMult;
   const primaryDestroyed = destroyedIds.has(mission.primary.id);
@@ -442,5 +464,7 @@ export function evaluateSortie(
     captured,
     capturesAfter,
     careerEnded,
+    flightTrack,
+    events,
   };
 }

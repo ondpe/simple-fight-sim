@@ -22,6 +22,8 @@ import {
   savePilotProfile,
   THEATER_CATALOG,
   type MissionBriefing,
+  type SortieEvent,
+  type SortieEventKind,
   type TheaterId,
 } from './mission/missionManager';
 import { CommandRadioSystem } from './combat/commandRadio';
@@ -529,6 +531,12 @@ async function bootstrap(): Promise<void> {
   const combatAudio = new CombatAudio();
   let loadout = createDefaultLoadout();
   let playerHealthPct = 100;
+  let sortieTimeSec = 0;
+  let takeoffLogged = false;
+  const sortieEvents: SortieEvent[] = [];
+  const logSortieEvent = (kind: SortieEventKind, label: string, x = fdm.position.x, z = fdm.position.z) => {
+    sortieEvents.push({ tSec: sortieTimeSec, x, z, kind, label });
+  };
   const avionics = new CombatAvionics(targets);
   const combatWorld = new CombatWorldSystem(targets, avionics.destroyedIds, {
     onTargetDestroyed: (t) => {
@@ -536,6 +544,9 @@ async function bootstrap(): Promise<void> {
       combatAudio.playKillChime();
       targetComplexes.markTargetDestroyed(t.id);
       navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
+      const tag =
+        activeMission?.primary.id === t.id ? '[PRI] ' : activeMission?.secondary.id === t.id ? '[SEC] ' : '';
+      logSortieEvent('kill_ground', `${tag}Destroyed ${t.name}`, t.x, t.z);
       const homeAp = airports.find((a) => a.icao === activeMission?.homeBaseIcao);
       commandRadio.notifyTargetDestroyed(
         t,
@@ -563,6 +574,7 @@ async function bootstrap(): Promise<void> {
     onEnemyFighterDestroyed: (fighter) => {
       combatAudio.playExplosion(true);
       combatAudio.playKillChime();
+      logSortieEvent('kill_air', `Shot down ${fighter.spec.type} ${fighter.spec.natoName}`, fighter.pos.x, fighter.pos.z);
       commandRadio.notifyAirKill(`${fighter.spec.type} ${fighter.spec.natoName}`);
       commandRadioPanel?.sync();
     },
@@ -574,6 +586,7 @@ async function bootstrap(): Promise<void> {
       // without instantly killing the aircraft — pilot can glide to a base or eject with [Esc]!
       fdm.damageThrustScale = playerHealthPct / 100;
       fdm.damageControlScale = Math.max(0.35, 0.35 + 0.65 * (playerHealthPct / 100));
+      logSortieEvent('hit', `Hit by ${missileName} (${playerHealthPct}%)`);
       commandRadio.notifyBattleDamage(missileName, playerHealthPct);
       commandRadioPanel?.sync();
     },
@@ -824,9 +837,6 @@ async function bootstrap(): Promise<void> {
     </div>
   `;
   document.body.appendChild(crashModal);
-  const crashTitleEl = crashModal.querySelector('#crash-title') as HTMLElement;
-  const crashDetailEl = crashModal.querySelector('#crash-detail') as HTMLElement;
-  const crashStatsEl = crashModal.querySelector('#crash-stats') as HTMLElement;
 
   let crashShown = false;
   let crashShakeSec = 0;
@@ -889,6 +899,9 @@ async function bootstrap(): Promise<void> {
     weather.setLevel(randWx);
     weather.setTimeHours(randTime);
     avionics.clearUserTargets();
+    sortieTimeSec = 0;
+    takeoffLogged = false;
+    sortieEvents.length = 0;
     navMap.setCombatTargets(targets, avionics.destroyedIds, mission.primary.id, mission.secondary.id, []);
 
     // Switch fighter aircraft if changed in Briefing (F-15E Strike Eagle vs JAS-39C Gripen)
@@ -975,6 +988,7 @@ async function bootstrap(): Promise<void> {
     paused = true;
     audio.setPaused(true);
     if (document.pointerLockElement) document.exitPointerLock?.();
+    if (safeRtb) logSortieEvent('rtb', 'Safe RTB Landing');
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -984,6 +998,10 @@ async function bootstrap(): Promise<void> {
       sortieAirKills,
       safeRtb,
       fdm.crashed,
+      false,
+      false,
+      navMap.getTrail(),
+      [...sortieEvents],
     );
     missionUi.showDebrief(summary, pilotProfile);
   };
@@ -1000,6 +1018,7 @@ async function bootstrap(): Promise<void> {
         Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 18000,
     );
     const captured = !nearFriendly;
+    logSortieEvent('eject', captured ? 'Ejected (POW -> CSAR Rescue)' : 'Ejected (Friendly SAR)');
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -1011,6 +1030,8 @@ async function bootstrap(): Promise<void> {
       false,
       true,
       captured,
+      navMap.getTrail(),
+      [...sortieEvents],
     );
     missionUi.showDebrief(summary, pilotProfile);
   };
@@ -1109,6 +1130,11 @@ async function bootstrap(): Promise<void> {
     const simDt = paused ? 0 : frameDt * simRate;
 
     if (!paused) {
+      sortieTimeSec += simDt;
+      if (!takeoffLogged && !fdm.onGround && aglM > 15) {
+        takeoffLogged = true;
+        logSortieEvent('takeoff', `Takeoff (${activeMission.homeBaseIcao})`);
+      }
       controls.update(frameDt, fdm.onGround);
       accumulator += simDt;
       let subSteps = 0;
@@ -1130,23 +1156,15 @@ async function bootstrap(): Promise<void> {
       if (subSteps >= 28) accumulator = 0;
     }
 
-    // Trigger crash modal, audio thud & brief camera shake once on impact
+    // Trigger F-15 SE2 Debrief Replay Map, audio thud & brief camera shake once on impact
     if (fdm.crashed && !crashShown && fdm.crashReport) {
       crashShown = true;
       crashShakeSec = 0.4;
       if (simRate !== 1) setSimRate(1);
       if (controls.pointerLocked) document.exitPointerLock?.();
       audio.playCrash();
-      const r = fdm.crashReport;
-      crashTitleEl.textContent = r.title;
-      crashDetailEl.textContent = r.detail;
-      crashStatsEl.innerHTML = `
-        <span><b>${r.iasKt}</b> kt</span>
-        <span><b>${r.vsiFpm}</b> fpm</span>
-        <span><b>${r.gLoad.toFixed(1)}</b> G</span>
-        <span><b>${r.rollDeg}°</b> roll</span>
-      `;
-      crashModal.classList.remove('hidden');
+      logSortieEvent('crash', `Aircraft Lost (${fdm.crashReport.title})`);
+      finishSortieDebrief(false);
     } else if (!fdm.crashed && crashShown) {
       hideCrashModal();
     }

@@ -388,6 +388,10 @@ export class NavMapPanel {
     this.trail.length = 0;
   }
 
+  getTrail(): [number, number][] {
+    return this.trail.map(([x, z]) => [x, z]);
+  }
+
   setInfraData(infra: InfraData): void {
     this.majorWater = indexPolygons(infra.water, 180);
     this.waterways = indexLines(infra.waterways, 300);
@@ -482,7 +486,6 @@ export class NavMapPanel {
     const last = this.trail[this.trail.length - 1];
     if (!last || Math.hypot(x - last[0], z - last[1]) > 280) {
       this.trail.push([x, z]);
-      if (this.trail.length > 450) this.trail.shift();
     }
 
     if (!this.open) return;
