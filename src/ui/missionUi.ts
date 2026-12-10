@@ -23,6 +23,7 @@ export interface MissionUiCallbacks {
   onStartMission: (mission: MissionBriefing, callsign: string) => void;
   onEndMissionDebrief: () => void;
   onTheaterChange: (theaterId: TheaterId) => void;
+  onNewCareer?: () => PilotProfile;
 }
 
 export class MissionModalController {
@@ -225,13 +226,31 @@ export class MissionModalController {
   showDebrief(summary: DebriefSummary, profile: PilotProfile): void {
     this.profile = profile;
     const promoted = summary.rankBefore !== summary.rankAfter;
-    const headerStatus = summary.crashed
-      ? 'AIRCRAFT LOST'
-      : summary.primaryDestroyed && summary.safeRtb
-        ? 'MISSION ACCOMPLISHED'
-        : summary.safeRtb
-          ? 'RETURN TO BASE (RTB)'
-          : 'SORTIE ENDED';
+    const headerStatus = summary.careerEnded
+      ? 'DESK JOB — CAREER ENDED'
+      : summary.ejected
+        ? summary.captured
+          ? 'EJECTED — CAPTURED & RESCUED (CSAR)'
+          : 'EJECTED — FRIENDLY RESCUE'
+        : summary.crashed
+          ? 'AIRCRAFT LOST'
+          : summary.primaryDestroyed && summary.safeRtb
+            ? 'MISSION ACCOMPLISHED'
+            : summary.safeRtb
+              ? 'RETURN TO BASE (RTB)'
+              : 'SORTIE ENDED';
+
+    const powHtml = summary.careerEnded
+      ? `<div class="debrief-award" style="border-color:rgba(248,113,113,0.65);background:rgba(127,29,29,0.35);color:#fecaca;">
+          <div><strong>GROUNDED BY COMMAND (${summary.capturesAfter}/4 CAPTURES)</strong></div>
+          <div>After four POW captures, Command has reassigned you to a desk job. Your combat career has ended.</div>
+        </div>`
+      : summary.ejected
+        ? `<div class="debrief-award" style="border-color:rgba(250,204,21,0.55);background:rgba(113,63,18,0.32);color:#fef08a;">
+            <div><strong>${summary.captured ? `POW CAPTURE ${summary.capturesAfter}/4 — CSAR RESCUE` : 'SAFE EJECTION OVER FRIENDLY TERRITORY'}</strong></div>
+            <div>${summary.captured ? 'Rescued and returned to flight status. 4 captures end your career.' : 'Picked up by friendly SAR helicopter and returned to base.'}</div>
+          </div>`
+        : '';
 
     const awardsHtml =
       promoted || summary.newMedals.length > 0
@@ -254,6 +273,7 @@ export class MissionModalController {
           </div>
         </div>
 
+        ${powHtml}
         ${awardsHtml}
 
         <div class="debrief-rows">
@@ -261,18 +281,23 @@ export class MissionModalController {
           <div class="d-row"><span>Secondary (${summary.mission.secondary.name})</span><strong class="${summary.secondaryDestroyed ? 'ok' : 'miss'}">${summary.secondaryDestroyed ? 'DESTROYED' : 'MISSED'}</strong></div>
           <div class="d-row"><span>Safe RTB Landing</span><strong class="${summary.safeRtb ? 'ok' : 'miss'}">${summary.safeRtb ? `+${summary.rtbBonus} PTS` : '0 PTS'}</strong></div>
           <div class="d-row"><span>Kills</span><strong>${summary.groundKills} A/G • ${summary.airKills} A/A</strong></div>
+          <div class="d-row"><span>POW Captures</span><strong>${summary.capturesAfter} / 4</strong></div>
           <div class="d-row d-total"><span>SORTIE SCORE</span><strong>+${summary.totalSortieScore.toLocaleString('en-US')} PTS</strong></div>
         </div>
 
         <div class="mission-actions">
-          <button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>
-          <button id="d-next" class="m-btn m-btn-go">▶ NEXT SORTIE</button>
+          ${summary.careerEnded ? '' : '<button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>'}
+          <button id="d-next" class="m-btn m-btn-go">${summary.careerEnded ? '★ NEW PILOT CAREER' : '▶ NEXT SORTIE'}</button>
         </div>
       </div>
     `;
 
-    (this.overlay.querySelector('#d-resume') as HTMLButtonElement).onclick = () => this.hide();
+    const resumeBtn = this.overlay.querySelector('#d-resume') as HTMLButtonElement | null;
+    if (resumeBtn) resumeBtn.onclick = () => this.hide();
     (this.overlay.querySelector('#d-next') as HTMLButtonElement).onclick = () => {
+      if (summary.careerEnded && this.callbacks.onNewCareer) {
+        this.profile = this.callbacks.onNewCareer();
+      }
       const next = this.callbacks.onGenerateNew(
         summary.mission.homeBaseIcao,
         summary.mission.difficulty,

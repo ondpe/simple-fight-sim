@@ -18,6 +18,7 @@ import {
   generateMission,
   LOADOUT_PRESETS,
   loadPilotProfile,
+  resetPilotProfile,
   savePilotProfile,
   THEATER_CATALOG,
   type MissionBriefing,
@@ -565,21 +566,16 @@ async function bootstrap(): Promise<void> {
       commandRadio.notifyAirKill(`${fighter.spec.type} ${fighter.spec.natoName}`);
       commandRadioPanel?.sync();
     },
-    onPlayerHit: (dmg, missileName, launcher) => {
+    onPlayerHit: (dmg, missileName, _launcher) => {
       combatAudio.playExplosion(true);
       playerHealthPct = Math.max(0, playerHealthPct - dmg);
       combatWorld.spawnExplosion(fdm.position.clone(), 1.4);
-      if (playerHealthPct <= 0) {
-        fdm.triggerCombatDestruction(
-          `Shot down by ${missileName}`,
-          `Hit by ${launcher} destroyed aircraft (score ${combatWorld.score}).`,
-        );
-      } else {
-        fdm.damageThrustScale = Math.max(0.62, playerHealthPct / 100);
-        combatWorld.postMessage(`⚠ HIT BY ${missileName}! AIRFRAME ${playerHealthPct}% • THRUST REDUCED`, 4.5);
-        commandRadio.notifyBattleDamage(missileName, playerHealthPct);
-        commandRadioPanel?.sync();
-      }
+      // Authentic F-15 SE2 damage: missile hits degrade engine thrust all the way to 0% and reduce maneuverability,
+      // without instantly killing the aircraft — pilot can glide to a base or eject with [Esc]!
+      fdm.damageThrustScale = playerHealthPct / 100;
+      fdm.damageControlScale = Math.max(0.35, 0.35 + 0.65 * (playerHealthPct / 100));
+      commandRadio.notifyBattleDamage(missileName, playerHealthPct);
+      commandRadioPanel?.sync();
     },
   });
   scene.add(threats.group);
@@ -859,7 +855,7 @@ async function bootstrap(): Promise<void> {
   });
 
   // === F-15 SE2 Mission Generator, Pilot Career & Briefing/Debriefing ===
-  const pilotProfile = loadPilotProfile();
+  let pilotProfile = loadPilotProfile();
   const defaultBaseIcao =
     airports.find((a) => a.icao === meta.defaultAirport)?.icao ??
     airports.find((a) => a.faction === 'coalition' || a.type === 'carrier')?.icao ??
@@ -977,6 +973,7 @@ async function bootstrap(): Promise<void> {
     }
     missionDebriefed = true;
     paused = true;
+    audio.setPaused(true);
     if (document.pointerLockElement) document.exitPointerLock?.();
     const summary = evaluateSortie(
       pilotProfile,
@@ -991,10 +988,50 @@ async function bootstrap(): Promise<void> {
     missionUi.showDebrief(summary, pilotProfile);
   };
 
+  const triggerEjection = () => {
+    if (missionDebriefed || fdm.crashed || fdm.onGround) return;
+    missionDebriefed = true;
+    paused = true;
+    audio.setPaused(true);
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    const nearFriendly = airports.some(
+      (a) =>
+        (a.faction === 'coalition' || a.type === 'carrier') &&
+        Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 18000,
+    );
+    const captured = !nearFriendly;
+    const summary = evaluateSortie(
+      pilotProfile,
+      activeMission,
+      avionics.destroyedIds,
+      combatWorld.score,
+      combatWorld.targetsDestroyedCount,
+      sortieAirKills,
+      false,
+      false,
+      true,
+      captured,
+    );
+    missionUi.showDebrief(summary, pilotProfile);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'Escape' || e.repeat) return;
+    // Only eject if flying and no modal/drawer is currently open
+    const helpOpen = !document.getElementById('help-modal')?.classList.contains('hidden');
+    const missionOpen = document.querySelector('.mission-overlay.open') !== null;
+    if (helpOpen || missionOpen || paused || fdm.crashed || fdm.onGround || missionDebriefed) return;
+    triggerEjection();
+  });
+
   const missionUi = new MissionModalController(pilotProfile, activeMission, airports, AIRCRAFT_LIST, {
     onGenerateNew: (homeBaseIcao, difficulty, loadoutId, aircraftId) =>
       generateMission(targets, airports, homeBaseIcao, difficulty, loadoutId, ACTIVE_THEATER, aircraftId),
     onStartMission: (mission, callsign) => startMission(mission, callsign),
+    onNewCareer: () => {
+      pilotProfile = resetPilotProfile(pilotProfile.callsign);
+      return pilotProfile;
+    },
     onTheaterChange: (theaterId) => {
       const url = new URL(window.location.href);
       url.searchParams.set('theater', theaterId);

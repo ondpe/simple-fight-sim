@@ -169,7 +169,8 @@ export function buildTopBar(
         <div><b>Shift+F</b></div><div>Fullscreen</div>
         <div><b>Tab</b></div><div>Sim Rate (1×–4×)</div>
         <div><b>P / Backspace</b></div><div>Pause / Restart Mission</div>
-        <div><b>? / F1 / Esc</b></div><div>Shortcuts Help / Close</div>
+        <div><b>Esc</b></div><div>Eject (in flight) / Close Modal</div>
+        <div><b>? / F1</b></div><div>Shortcuts Help</div>
       </div>
     </div>
   `;

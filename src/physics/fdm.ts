@@ -141,6 +141,7 @@ export class FlightDynamicsModel {
   crashed = false;
   crashReport: CrashReport | null = null;
   damageThrustScale = 1.0;
+  damageControlScale = 1.0;
   private crashGraceSec = 0.8;
   private overspeedSec = 0;
 
@@ -177,6 +178,7 @@ export class FlightDynamicsModel {
     this.fuelKg = spec.fighter?.maxFuelKg ?? 1000;
     this.gEffect = 0;
     this.damageThrustScale = 1.0;
+    this.damageControlScale = 1.0;
   }
 
   /** Place aircraft at exact position, heading (deg true), airspeed (m/s), optional pitch (deg) */
@@ -208,6 +210,7 @@ export class FlightDynamicsModel {
     this.fuelKg = this.spec.fighter?.maxFuelKg ?? 1000;
     this.gEffect = 0;
     this.damageThrustScale = 1.0;
+    this.damageControlScale = 1.0;
     this.smoothSlipBall = 0;
     this.smoothGLoad = 1;
     this.lastNonGravBodyAcc.set(0, G, 0);
@@ -382,7 +385,7 @@ export class FlightDynamicsModel {
     if (isFighterFbw && !this.onGround) {
       const spdNow = Math.max(1, this.velocity.length());
       const iasNowKt = tasToIas(spdNow, atm.density) * MPS_TO_KT;
-      const auth = Math.min(1, Math.max(0.15, (iasNowKt - 60) / 140));
+      const auth = Math.min(1, Math.max(0.15, (iasNowKt - 60) / 140)) * this.damageControlScale;
       let targetQ = 0;
       if (Math.abs(inputs.pitch) < 0.04) {
         // Smooth automatic level-flight hold when stick is centered

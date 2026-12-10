@@ -89,6 +89,7 @@ export interface PilotProfile {
   groundKills: number;
   airKills: number;
   medals: string[];
+  captures: number;
 }
 
 export type TheaterId =
@@ -221,6 +222,10 @@ export interface DebriefSummary {
   rankBefore: string;
   rankAfter: string;
   newMedals: string[];
+  ejected: boolean;
+  captured: boolean;
+  capturesAfter: number;
+  careerEnded: boolean;
 }
 
 const STORAGE_KEY = 'simple-fight-sim-pilot-v1';
@@ -266,6 +271,7 @@ export function loadPilotProfile(): PilotProfile {
         groundKills: Number(parsed.groundKills) || 0,
         airKills: Number(parsed.airKills) || 0,
         medals: Array.isArray(parsed.medals) ? parsed.medals : [],
+        captures: Number(parsed.captures) || 0,
       };
     }
   } catch {
@@ -278,7 +284,22 @@ export function loadPilotProfile(): PilotProfile {
     groundKills: 0,
     airKills: 0,
     medals: [],
+    captures: 0,
   };
+}
+
+export function resetPilotProfile(callsign = 'STRIKE 1'): PilotProfile {
+  const fresh: PilotProfile = {
+    callsign,
+    careerScore: 0,
+    sorties: 0,
+    groundKills: 0,
+    airKills: 0,
+    medals: [],
+    captures: 0,
+  };
+  savePilotProfile(fresh);
+  return fresh;
 }
 
 export function savePilotProfile(profile: PilotProfile): void {
@@ -362,6 +383,8 @@ export function evaluateSortie(
   airKills: number,
   safeRtb: boolean,
   crashed: boolean,
+  ejected = false,
+  captured = false,
 ): DebriefSummary {
   const mult = DIFFICULTIES[mission.difficulty].scoreMult;
   const primaryDestroyed = destroyedIds.has(mission.primary.id);
@@ -370,7 +393,7 @@ export function evaluateSortie(
   let objectiveBonus = 0;
   if (primaryDestroyed) objectiveBonus += Math.round(2500 * mult);
   if (secondaryDestroyed) objectiveBonus += Math.round(1200 * mult);
-  const rtbBonus = safeRtb && !crashed ? Math.round(1000 * mult) : 0;
+  const rtbBonus = safeRtb && !crashed && !ejected ? Math.round(1000 * mult) : 0;
   const totalSortieScore = Math.round(rawCombatScore * mult) + objectiveBonus + rtbBonus;
 
   const rankBefore = getRankForScore(profile.careerScore);
@@ -378,6 +401,11 @@ export function evaluateSortie(
   profile.sorties += 1;
   profile.groundKills += groundKills;
   profile.airKills += airKills;
+  if (ejected && captured) {
+    profile.captures = (profile.captures || 0) + 1;
+  }
+  const capturesAfter = profile.captures || 0;
+  const careerEnded = capturesAfter >= 4;
   const rankAfter = getRankForScore(profile.careerScore);
 
   const newMedals: string[] = [];
@@ -410,5 +438,9 @@ export function evaluateSortie(
     rankBefore,
     rankAfter,
     newMedals,
+    ejected,
+    captured,
+    capturesAfter,
+    careerEnded,
   };
 }
