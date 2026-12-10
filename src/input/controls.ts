@@ -264,6 +264,18 @@ export class FlightControls {
         e.preventDefault();
       }
 
+      // - / =(+): F-15 SE2 style incremental throttle (allow key repeat)
+      if (code === 'Minus' || code === 'Equal') {
+        if (e.shiftKey) {
+          this.state.throttle = code === 'Equal' ? 1 : 0;
+        } else {
+          const delta = code === 'Equal' ? 0.125 : -0.125;
+          this.state.throttle = Math.max(0, Math.min(1, this.state.throttle + delta));
+        }
+        if (this.state.throttle > 0.15) this.state.parkingBrake = false;
+        return;
+      }
+
       if (e.repeat) return;
 
       // Tab: cycle simulation time rate (1x -> 2x -> 4x -> 1x)
@@ -372,23 +384,27 @@ export class FlightControls {
 
   /** Called every render/sim tick to apply continuous keyboard, mouse, or mobile gyroscope inputs */
   update(dt: number, onGround = false): void {
-    // Fallback arrow keys: Down = pull back (+pitch), Up = push (-pitch), Left/Right = roll
+    // Arrow keys act as a spring-centered F-15 SE2 virtual stick (when not in mouse Pointer Lock):
+    // Down = pull up (+pitch), Up = push down (-pitch), Left/Right = roll.
+    // Releasing the keys smoothly centers the stick so the jet holds its new attitude instead of continuing to pitch.
     const pitchKey = (this.keys.has('ArrowDown') ? 1 : 0) - (this.keys.has('ArrowUp') ? 1 : 0);
     const rollKey = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
 
     if (pitchKey !== 0) {
-      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 1.8));
+      this.stickPitch = Math.max(-1, Math.min(1, this.stickPitch + pitchKey * dt * 5.5));
     } else if (this.gyroActive) {
       this.stickPitch = this.gyroPitch;
+    } else if (!this.pointerLocked) {
+      this.stickPitch *= Math.max(0, 1 - dt * 12);
+      if (Math.abs(this.stickPitch) < 0.005) this.stickPitch = 0;
     }
-    // Note: pitch stick intentionally holds its position when ArrowUp/ArrowDown is released (press R to center)
 
     if (rollKey !== 0) {
-      this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + rollKey * dt * 2.4));
+      this.stickRoll = Math.max(-1, Math.min(1, this.stickRoll + rollKey * dt * 6.0));
     } else if (this.gyroActive) {
       this.stickRoll = this.gyroRoll;
     } else if (!this.pointerLocked) {
-      this.stickRoll *= Math.max(0, 1 - dt * 4.5);
+      this.stickRoll *= Math.max(0, 1 - dt * 12);
       if (Math.abs(this.stickRoll) < 0.005) this.stickRoll = 0;
     }
 
