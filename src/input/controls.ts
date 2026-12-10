@@ -14,6 +14,7 @@ export interface ControlCallbacks {
   onSelectMissionObjective?: () => void;
   onRadarRangeCycle?: (dir: 1 | -1) => void;
   onWeaponCycle?: () => void;
+  onSelectWeaponSlot?: (slot: 'S' | 'M' | 'G') => void;
   onWeaponFire?: () => void;
   onChaffDeploy?: () => void;
   onFlareDeploy?: () => void;
@@ -284,28 +285,28 @@ export class FlightControls {
         return;
       }
 
-      // M: toggle mouse joystick control (Pointer Lock ON/OFF)
-      if (code === 'KeyM') {
+      // J or Shift+M: toggle mouse joystick control (Pointer Lock ON/OFF)
+      if (code === 'KeyJ' || (code === 'KeyM' && e.shiftKey)) {
         this.toggleMouseControl();
         return;
       }
 
-      // N: toggle left-side navigation map drawer (keeps M mouse steering active!)
+      // N: toggle left-side navigation map drawer (keeps mouse steering active!)
       if (code === 'KeyN') {
         this.callbacks.onNavMapToggle();
         return;
       }
 
-      // 1-9: Throttle (1 = 0% idle, 9 = 100% full throttle / Afterburner)
+      // 1-9: Throttle (1..7 linear 0%..85% MIL dry thrust, 8 = 92.5% half AB, 9 = 100% full AB)
       const digitMatch = /^(?:Digit|Numpad)([1-9])$/.exec(code);
       if (digitMatch) {
         const n = Number(digitMatch[1]);
-        this.state.throttle = (n - 1) / 8;
-        if (this.state.throttle > 0.15) this.state.parkingBrake = false;
+        this.state.throttle = n <= 7 ? ((n - 1) / 6) * 0.85 : n === 8 ? 0.925 : 1.0;
+        if (this.state.throttle > 0.12) this.state.parkingBrake = false;
         return;
       }
 
-      // F-15 SE2 simplified combat & systems bindings
+      // F-15 SE2 combat & systems bindings
       if (code === 'KeyF' && !e.shiftKey) {
         this.callbacks.onFlareDeploy?.();
       } else if (code === 'KeyC') {
@@ -318,7 +319,7 @@ export class FlightControls {
         this.callbacks.onRadarRangeCycle?.(-1);
       } else if (code === 'KeyX' || code === 'BracketRight') {
         this.callbacks.onRadarRangeCycle?.(1);
-      } else if (code === 'KeyG' && this.retractableGear) {
+      } else if (code === 'KeyL' && this.retractableGear) {
         this.toggleGear();
       } else if (code === 'KeyB') {
         // Simple airbrake toggle in air / wheel brake toggle on ground
@@ -335,6 +336,12 @@ export class FlightControls {
         this.callbacks.onHudToggle?.();
       } else if (code === 'KeyV') {
         this.callbacks.onCombatModeCycle?.();
+      } else if (code === 'KeyS') {
+        this.callbacks.onSelectWeaponSlot?.('S');
+      } else if (code === 'KeyM') {
+        this.callbacks.onSelectWeaponSlot?.('M');
+      } else if (code === 'KeyG') {
+        this.callbacks.onSelectWeaponSlot?.('G');
       } else if (code === 'KeyT') {
         if (e.shiftKey) {
           this.callbacks.onSelectMissionObjective?.();

@@ -145,22 +145,22 @@ export function buildTopBar(
       </div>
       <div class="help-section-title">Combat &amp; Weapons</div>
       <div class="help-grid">
-        <div><b>V</b></div><div>Master Mode (NAV / A-A / A-G)</div>
-        <div><b>T</b></div><div>Cycle Targets (Nearest → Farthest)</div>
-        <div><b>Shift+T</b></div><div>Select Primary / Secondary Objective</div>
-        <div><b>W / U</b></div><div>Cycle Active Weapon</div>
-        <div><b>Space / Enter / LMB</b></div><div>Fire Missile / Release Bomb</div>
+        <div><b>S / M</b></div><div>A/A AIM-9M Sidewinder / AIM-120 AMRAAM</div>
+        <div><b>G</b></div><div>A/G Mode &amp; Cycle Ground Weapons</div>
+        <div><b>V / W / U</b></div><div>Master Mode (NAV/AA/AG) / Cycle Weapon</div>
+        <div><b>T / Shift+T</b></div><div>Cycle Targets / Select PRI-SEC Objective</div>
+        <div><b>Space / Enter / LMB</b></div><div>Fire Weapon (Hold Space on ground: Brake)</div>
         <div><b>K (hold)</b></div><div>20mm M61 Vulcan Cannon</div>
         <div><b>F / C / E</b></div><div>Flares / Chaff / ECM Jammer</div>
         <div><b>Z / X</b></div><div>HSD Radar Range (20–160 NM)</div>
       </div>
       <div class="help-section-title">Flight &amp; Aircraft</div>
       <div class="help-grid">
-        <div><b>M / RMB</b></div><div>Mouse Flight / Free Look</div>
         <div><b>↑ ↓ ← → / R</b></div><div>Pitch &amp; Roll / Center Stick</div>
-        <div><b>1 – 8 / 9</b></div><div>Throttle (Idle–MIL / Afterburner)</div>
-        <div><b>G</b></div><div>Landing Gear Up / Down</div>
-        <div><b>B</b></div><div>Airbrake Toggle (Wheel Brake on ground)</div>
+        <div><b>J (Shift+M) / RMB</b></div><div>Mouse Flight / Free Look</div>
+        <div><b>1–7 / 8–9 / - =</b></div><div>Throttle: 1–7 Dry (MIL), 8–9 AB, -/= Step</div>
+        <div><b>L</b></div><div>Landing Gear Up / Down</div>
+        <div><b>B</b></div><div>Airbrake (in air) / Parking Brake (on ground)</div>
       </div>
       <div class="help-section-title">Navigation &amp; Sim</div>
       <div class="help-grid">
@@ -169,7 +169,7 @@ export function buildTopBar(
         <div><b>Shift+F</b></div><div>Fullscreen</div>
         <div><b>Tab</b></div><div>Sim Rate (1×–4×)</div>
         <div><b>P / Backspace</b></div><div>Pause / Restart Mission</div>
-        <div><b>Esc</b></div><div>Eject (in flight) / Close Modal</div>
+        <div><b>Esc</b></div><div>Eject (in flight, 2×) / Close Modal</div>
         <div><b>? / F1</b></div><div>Shortcuts Help</div>
       </div>
     </div>

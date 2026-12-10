@@ -474,10 +474,40 @@ async function bootstrap(): Promise<void> {
       }
       combatWorld.postMessage(`WEAPON: ${spec.shortName} ${spec.longName.toUpperCase()}`, 1.8);
     },
+    onSelectWeaponSlot: (slot) => {
+      if (slot === 'S' || slot === 'M') {
+        avionics.setMode('AA');
+        loadout.selectedAaId = slot === 'S' ? 'aim9m' : 'aim120';
+        const spec = getActiveWeaponSpec(loadout, 'AA');
+        const rem = loadout.counts[spec.id] ?? 0;
+        combatWorld.postMessage(
+          `A/A: ${spec.shortName} ${spec.longName.toUpperCase()} (${rem})`,
+          1.8,
+        );
+        return;
+      }
+      // G: switch to A/G or cycle between ground weapons if already in A/G
+      const wasAg = avionics.mode === 'AG';
+      if (!wasAg) {
+        avionics.setMode('AG');
+      }
+      let spec = getActiveWeaponSpec(loadout, 'AG');
+      if (wasAg || (loadout.counts[spec.id] ?? 0) <= 0) {
+        spec = cycleLoadoutWeapon(loadout, 'AG');
+      }
+      if (spec.id === 'agm88') {
+        const cur = avionics.getLockedTarget();
+        if (!cur || !avionics.isRadarTarget(cur)) {
+          avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, 1, true);
+        }
+      }
+      const rem = loadout.counts[spec.id] ?? 0;
+      combatWorld.postMessage(`A/G: ${spec.shortName} ${spec.longName.toUpperCase()} (${rem})`, 1.8);
+    },
     onWeaponFire: () => {
       if (paused || fdm.crashed || fdm.onGround) return;
       if (avionics.mode === 'NAV') {
-        combatWorld.postMessage('MASTER ARM SAFE (SWITCH TO A/G OR A/A WITH [V])', 2.0);
+        combatWorld.postMessage('MASTER ARM SAFE (PRESS [S]/[M]/[G] OR [V])', 2.0);
         return;
       }
       const spec = getActiveWeaponSpec(loadout, avionics.mode);
