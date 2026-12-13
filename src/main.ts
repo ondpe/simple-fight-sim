@@ -1711,6 +1711,7 @@ async function bootstrap(): Promise<void> {
         spoofed: m.spoofed,
       })),
       combatWorld.getActiveOrdnancePositions().map((o) => ({ x: o.pos.x, z: o.pos.z })),
+      activeIls,
     );
     if (!paused && autoSwitchTargetTimer > 0) {
       autoSwitchTargetTimer -= simDt;

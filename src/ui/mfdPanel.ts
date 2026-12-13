@@ -145,13 +145,14 @@ export class F15MfdConsole {
     }[] = [],
     incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual'; spoofed?: boolean }[] = [],
     friendlyOrdnance: { x: number; z: number }[] = [],
+    activeIls: { thrX: number; thrZ: number; dirX: number; dirZ: number; icao: string; runwayIdent: string } | null = null,
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
     this.rangeLabel.textContent = `HSD ${combat.radarRangeNm}NM`;
     const modeLabel: Record<MasterMode, string> = { NAV: 'NAV', AA: 'A/A', AG: 'A/G' };
     this.modeBtn.textContent = modeLabel[combat.mode];
 
-    this.drawHsd(acX, acY, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles, friendlyOrdnance);
+    this.drawHsd(acX, acY, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles, friendlyOrdnance, activeIls);
     this.drawRwr(combat);
     this.drawTgp(acX, acY, acZ, combat, fighters);
   }
@@ -166,6 +167,7 @@ export class F15MfdConsole {
     fighters: { id: string; x: number; y: number; z: number; label: string }[],
     incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual'; spoofed?: boolean }[],
     friendlyOrdnance: { x: number; z: number }[],
+    activeIls: { thrX: number; thrZ: number; dirX: number; dirZ: number; icao: string; runwayIdent: string } | null,
   ): void {
     const ctx = this.hsdCtx;
     const w = this.hsdCanvas.width;
@@ -228,6 +230,45 @@ export class F15MfdConsole {
       ctx.stroke();
     }
     ctx.restore();
+
+    // Draw curved ILS approach path (ownship -> curved intercept to 8 NM FAF -> straight ILS final descent)
+    if (activeIls && combat.mode === 'NAV') {
+      const fafDistM = 8 * 1852;
+      const fixX = activeIls.thrX - activeIls.dirX * fafDistM;
+      const fixZ = activeIls.thrZ - activeIls.dirZ * fafDistM;
+      const [fx, fy] = toScreen(fixX, fixZ);
+      const [tx, ty] = toScreen(activeIls.thrX, activeIls.thrZ);
+      // Control point ahead of ownship along current heading (upward in track-up HSD) for smooth curve into FAF
+      const distPx = Math.hypot(fx - cx, fy - cy);
+      const ctrlY = cy - Math.min(55, distPx * 0.45);
+      ctx.save();
+      // 1) Curved vectoring leg to ILS intercept fix
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.quadraticCurveTo(cx, ctrlY, fx, fy);
+      ctx.stroke();
+      // 2) Straight ILS final approach descent leg (FAF -> runway threshold)
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      // 3) ILS intercept fix diamond marker
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 4);
+      ctx.lineTo(fx + 4, fy);
+      ctx.lineTo(fx, fy + 4);
+      ctx.lineTo(fx - 4, fy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Draw airports & carrier with REAL runway orientation relative to player heading
     ctx.font = '9px monospace';
