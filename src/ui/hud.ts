@@ -705,13 +705,16 @@ export class FlightHud {
     } else {
       this.ilsGroup.setAttribute('visibility', 'visible');
       const st = ils.station;
-      this.ilsLabel.textContent = `ILS ${st.icao} ${st.runwayIdent} ${st.freqMhz.toFixed(2)}`;
+      const recAltFt = Math.min(3000, Math.max(200, Math.round((ils.dmeNm * 320) / 100) * 100));
+      const recSpdKt = ils.dmeNm > 10 ? 220 : ils.dmeNm > 5 ? 180 : 150;
+      const crsStr = String(Math.round(st.courseDeg)).padStart(3, '0');
+      this.ilsLabel.textContent = `RTB ILS ${st.icao} RWY ${st.runwayIdent} • CRS ${crsStr}°`;
       if (ils.locValid) {
-        this.ilsSub.textContent = `${String(Math.round(st.courseDeg)).padStart(3, '0')}° • ${ils.dmeNm.toFixed(1)} NM`;
+        this.ilsSub.textContent = `LOC • ${ils.dmeNm.toFixed(1)} NM • ALT ${recAltFt} FT • SPD ${recSpdKt} KT`;
         this.locDiamond.setAttribute('visibility', 'visible');
         this.locDiamond.setAttribute('transform', `translate(${(cx + ils.locNorm * 100).toFixed(1)} 462)`);
       } else {
-        this.ilsSub.textContent = `NO LOC • ${ils.dmeNm.toFixed(1)} NM`;
+        this.ilsSub.textContent = `INTERCEPT ${crsStr}° • ${ils.dmeNm.toFixed(1)} NM • ALT ${recAltFt} FT • SPD ${recSpdKt} KT`;
         this.locDiamond.setAttribute('visibility', 'hidden');
       }
 

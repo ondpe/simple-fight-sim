@@ -229,37 +229,44 @@ export class F15MfdConsole {
     }
     ctx.restore();
 
-    // Draw airports & carrier (distinct F-15 SE2 airfield runway / carrier deck symbols)
+    // Draw airports & carrier with REAL runway orientation relative to player heading
     ctx.font = '9px monospace';
     for (const ap of this.airports) {
       const [sx, sy] = toScreen(ap.x, ap.z);
-      if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+      if (sx < -10 || sx > w + 10 || sy < -10 || sy > h + 10) continue;
       const color = ap.type === 'carrier' ? '#38bdf8' : ap.faction === 'enemy' ? '#f87171' : '#22d3ee';
+      const rwyHdg = ap.runways[0]?.ends[0]?.headingDeg ?? 0;
+      const relAngleRad = ((rwyHdg - headingDeg) * Math.PI) / 180;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(relAngleRad);
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.6;
       if (ap.type === 'carrier') {
-        // Aircraft carrier deck silhouette
+        // Aircraft carrier deck aligned with true deck heading
         ctx.beginPath();
-        ctx.moveTo(sx - 6, sy + 2);
-        ctx.lineTo(sx - 3, sy - 3);
-        ctx.lineTo(sx + 6, sy - 3);
-        ctx.lineTo(sx + 5, sy + 2);
+        ctx.moveTo(-2.5, -6.5);
+        ctx.lineTo(2.5, -6.5);
+        ctx.lineTo(3, 6.5);
+        ctx.lineTo(-3, 6.5);
         ctx.closePath();
         ctx.fill();
       } else {
-        // Airfield runway symbol [=]
+        // Real-orientation runway bar (vertical along runway heading) + threshold ticks
         ctx.beginPath();
-        ctx.moveTo(sx - 5, sy - 2);
-        ctx.lineTo(sx + 5, sy - 2);
-        ctx.moveTo(sx - 5, sy + 2);
-        ctx.lineTo(sx + 5, sy + 2);
-        ctx.moveTo(sx, sy - 2);
-        ctx.lineTo(sx, sy + 2);
+        ctx.moveTo(0, -6.5);
+        ctx.lineTo(0, 6.5);
+        ctx.moveTo(-2.5, -6.5);
+        ctx.lineTo(2.5, -6.5);
+        ctx.moveTo(-2.5, 6.5);
+        ctx.lineTo(2.5, 6.5);
         ctx.stroke();
       }
+      ctx.restore();
       if (ap.type === 'carrier' || ap.type === 'large_airport') {
-        ctx.fillText(ap.icao, sx + 6, sy + 3);
+        ctx.fillStyle = color;
+        ctx.fillText(ap.icao, sx + 7, sy + 3);
       }
     }
 

@@ -453,9 +453,38 @@ async function bootstrap(): Promise<void> {
     mobileCtrl?.setPaused(paused);
   };
 
-  const setDestinationFromThreshold = (airport: AirportData, runway: RunwayData, end: RunwayEndData) => {
-    const ilsId = end.ils ? `${airport.icao}_${end.ident}` : null;
-    const station = ilsId ? ilsStations.find((s) => s.id === ilsId) ?? null : null;
+  const setDestinationFromThreshold = (airport: AirportData, runway: RunwayData, end: RunwayEndData, switchToNav = false) => {
+    const ilsId = `${airport.icao}_${end.ident}`;
+    const existing = ilsStations.find((s) => s.id === ilsId) ?? null;
+    let station: IlsStation;
+    if (existing) {
+      station = existing;
+    } else {
+      // Synthesize virtual tactical ILS/TACAN approach on any friendly runway so HUD ILS needles always guide RTB
+      const rad = end.headingDeg * DEG_TO_RAD;
+      const dirX = Math.sin(rad);
+      const dirZ = -Math.cos(rad);
+      station = {
+        id: ilsId,
+        label: `${airport.icao} RWY ${end.ident}`,
+        icao: airport.icao,
+        runwayIdent: end.ident,
+        ident: end.ils?.ident ?? `I${airport.icao.slice(-3)}`,
+        freqMhz: end.ils?.freqMhz ?? 109.9,
+        glideslopeDeg: 3.0,
+        thrX: end.x,
+        thrZ: end.z,
+        tdzX: end.x + dirX * 300,
+        tdzZ: end.z + dirZ * 300,
+        elevationM: runway.elevationM,
+        lengthM: runway.lengthM,
+        courseDeg: end.headingDeg,
+        dirX,
+        dirZ,
+        rightX: -dirZ,
+        rightZ: dirX,
+      };
+    }
 
     activeDestination = {
       icao: airport.icao,
@@ -465,9 +494,14 @@ async function bootstrap(): Promise<void> {
       z: end.z,
       elevationM: runway.elevationM,
       headingDeg: end.headingDeg,
-      ilsId: station ? station.id : null,
-      ilsFreqMhz: station ? station.freqMhz : null,
+      ilsId: station.id,
+      ilsFreqMhz: station.freqMhz,
     };
+
+    activeIls = station;
+    if (switchToNav) {
+      avionics.setMode('NAV');
+    }
 
     activeIls = station;
     topBarHandle?.setIlsValue(station?.id ?? null);
@@ -574,7 +608,26 @@ async function bootstrap(): Promise<void> {
     onAtcConfirm: () => {},
     onSimRateCycle: cycleSimRate,
     onCombatModeCycle: () => avionics.cycleMode(),
+    onSelectNavMode: () => avionics.setMode('NAV'),
     onTargetCycle: (dir) => {
+      if (avionics.mode === 'NAV') {
+        // In NAV mode, T cycles friendly coalition bases/carriers by distance and tunes their runway ILS
+        const friendlyBases = airports
+          .filter((a) => (a.faction === 'coalition' || a.type === 'carrier') && a.runways.length > 0)
+          .sort(
+            (a, b) =>
+              Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) -
+              Math.hypot(b.x - fdm.position.x, b.z - fdm.position.z),
+          );
+        if (friendlyBases.length > 0) {
+          const curIdx = friendlyBases.findIndex((a) => a.icao === activeDestination?.icao);
+          const nextAp = friendlyBases[(curIdx + (dir > 0 ? 1 : -1) + friendlyBases.length) % friendlyBases.length];
+          const rwy = nextAp.runways[0];
+          const end = rwy.ends.find((e) => e.ils) ?? rwy.ends[0];
+          if (end) setDestinationFromThreshold(nextAp, rwy, end, true);
+        }
+        return;
+      }
       if (avionics.mode === 'AA') {
         avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
       } else {
@@ -598,9 +651,17 @@ async function bootstrap(): Promise<void> {
       combatWorld.postMessage(`WEAPON: ${spec.shortName} ${spec.longName.toUpperCase()}`, 1.8);
     },
     onSelectWeaponSlot: (slot) => {
-      if (slot === 'S' || slot === 'M') {
-        avionics.setMode('AA');
-        loadout.selectedAaId = slot === 'S' ? 'aim9m' : 'aim120';
+      if (slot === 'S') {
+        // S: switch to A/A mode, or cycle between AIM-120 AMRAAM and AIM-9M Sidewinder if already in A/A
+        const wasAa = avionics.mode === 'AA';
+        if (!wasAa) {
+          avionics.setMode('AA');
+          if ((loadout.counts[loadout.selectedAaId] ?? 0) <= 0) {
+            cycleLoadoutWeapon(loadout, 'AA');
+          }
+        } else {
+          cycleLoadoutWeapon(loadout, 'AA');
+        }
         const spec = getActiveWeaponSpec(loadout, 'AA');
         const rem = loadout.counts[spec.id] ?? 0;
         combatWorld.postMessage(
@@ -789,7 +850,7 @@ async function bootstrap(): Promise<void> {
       placeOnRunwayThreshold(airport, runway, end);
     },
     onSetDestinationThreshold: (airport, runway, end) => {
-      setDestinationFromThreshold(airport, runway, end);
+      setDestinationFromThreshold(airport, runway, end, true);
     },
     onToggleUserTarget: (targetId) => {
       avionics.toggleUserTarget(targetId);

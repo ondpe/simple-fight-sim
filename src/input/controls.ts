@@ -10,6 +10,7 @@ export interface ControlCallbacks {
   onAtcConfirm?: () => void;
   onSimRateCycle?: () => void;
   onCombatModeCycle?: () => void;
+  onSelectNavMode?: () => void;
   onTargetCycle?: (dir: 1 | -1) => void;
   onSelectMissionObjective?: () => void;
   onRadarRangeCycle?: (dir: 1 | -1) => void;
@@ -291,9 +292,15 @@ export class FlightControls {
         return;
       }
 
-      // N: toggle left-side navigation map drawer (keeps mouse steering active!)
-      if (code === 'KeyN') {
+      // M: toggle left-side Tactical Map drawer
+      if (code === 'KeyM' && !e.shiftKey) {
         this.callbacks.onNavMapToggle();
+        return;
+      }
+
+      // N: switch directly to clean NAV / RTB mode
+      if (code === 'KeyN') {
+        this.callbacks.onSelectNavMode?.();
         return;
       }
 
@@ -338,8 +345,6 @@ export class FlightControls {
         this.callbacks.onCombatModeCycle?.();
       } else if (code === 'KeyS') {
         this.callbacks.onSelectWeaponSlot?.('S');
-      } else if (code === 'KeyM') {
-        this.callbacks.onSelectWeaponSlot?.('M');
       } else if (code === 'KeyG') {
         this.callbacks.onSelectWeaponSlot?.('G');
       } else if (code === 'KeyT') {
