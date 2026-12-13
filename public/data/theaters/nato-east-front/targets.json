@@ -249,7 +249,7 @@
     },
     {
       "id": "ne_fico_bunker",
-      "name": "Fico's Command Bunker (Ficův bunkr)",
+      "name": "Fico's Command Bunker",
       "category": "command_bunker",
       "faction": "enemy",
       "lat": 48.285,
@@ -269,7 +269,7 @@
     },
     {
       "id": "ne_bryndza_depot",
-      "name": "Strategic Bryndza Reserve Depot (Sklad brynzy)",
+      "name": "Strategic Bryndza Reserve Depot",
       "category": "supply_depot",
       "faction": "enemy",
       "lat": 49.082,
@@ -290,7 +290,7 @@
     },
     {
       "id": "ne_mutant_bears",
-      "name": "Mutant Bear Training Center (Výcvikové středisko zmutovaných medvědů)",
+      "name": "Mutant Bear Training Center",
       "category": "supply_depot",
       "faction": "enemy",
       "lat": 49.125,
@@ -368,6 +368,67 @@
       "x": -29800,
       "z": 17200,
       "elevationM": 212.0
+    },
+    {
+      "id": "ne_hu_reeducation_camp",
+      "name": "Conservative Re-Education Camp",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 47.195,
+      "lon": 18.415,
+      "headingDeg": 60,
+      "radiusM": 420,
+      "samType": "SA-13",
+      "samRangeKm": 11,
+      "points": 1750,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Fortified ideological re-education compound near Székesfehérvár.",
+      "x": -2500,
+      "z": 206500,
+      "elevationM": 118.0
+    },
+    {
+      "id": "ne_hu_book_depot",
+      "name": "Burned Woke Books Storage Depot",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 47.585,
+      "lon": 18.395,
+      "headingDeg": 140,
+      "radiusM": 360,
+      "samType": "SA-8B",
+      "samRangeKm": 15,
+      "points": 1650,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Centralized censorship warehouse and incinerator depot near Tatabánya.",
+      "x": -4100,
+      "z": 163100,
+      "elevationM": 168.0
+    },
+    {
+      "id": "ne_hu_csardas_center",
+      "name": "Military Csárdás Research Center",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 46.915,
+      "lon": 19.685,
+      "headingDeg": 210,
+      "radiusM": 380,
+      "samType": "SA-11",
+      "samRangeKm": 24,
+      "points": 2100,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Classified acoustic-warfare and tactical choreography institute near Kecskemét.",
+      "x": 90400,
+      "z": 237600,
+      "elevationM": 112.0
     }
   ]
 }
