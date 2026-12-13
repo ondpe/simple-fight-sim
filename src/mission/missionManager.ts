@@ -253,6 +253,7 @@ export type SortieEventKind =
   | 'kill_ground'
   | 'kill_air'
   | 'hit'
+  | 'rearm'
   | 'rtb'
   | 'eject'
   | 'crash';
@@ -276,6 +277,8 @@ export interface DebriefSummary {
   rawCombatScore: number;
   objectiveBonus: number;
   rtbBonus: number;
+  rearmCount: number;
+  rearmPenalty: number;
   totalSortieScore: number;
   rankBefore: string;
   rankAfter: string;
@@ -542,6 +545,8 @@ export function evaluateSortie(
   captured = false,
   flightTrack: [number, number][] = [],
   events: SortieEvent[] = [],
+  rearmCount = 0,
+  rearmPenalty = 0,
 ): DebriefSummary {
   const mult = DIFFICULTIES[mission.difficulty].scoreMult;
   const primaryDestroyed = destroyedIds.has(mission.primary.id);
@@ -551,7 +556,7 @@ export function evaluateSortie(
   if (primaryDestroyed) objectiveBonus += Math.round(2500 * mult);
   if (secondaryDestroyed) objectiveBonus += Math.round(1200 * mult);
   const rtbBonus = safeRtb && !crashed && !ejected ? Math.round(1000 * mult) : 0;
-  const totalSortieScore = Math.round(rawCombatScore * mult) + objectiveBonus + rtbBonus;
+  const totalSortieScore = Math.max(0, Math.round(rawCombatScore * mult) + objectiveBonus + rtbBonus - rearmPenalty);
 
   const rankBefore = getRankForScore(profile.careerScore);
   profile.careerScore += totalSortieScore;
@@ -591,6 +596,8 @@ export function evaluateSortie(
     rawCombatScore,
     objectiveBonus,
     rtbBonus,
+    rearmCount,
+    rearmPenalty,
     totalSortieScore,
     rankBefore,
     rankAfter,

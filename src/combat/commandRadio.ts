@@ -119,6 +119,13 @@ export class CommandRadioSystem {
     this.push('bda', `Welcome home, ${this.pilotCallsign}. Safe on deck at ${baseIcao}.`);
   }
 
+  notifyRearmed(baseIcao: string, penaltyPts: number): void {
+    this.push(
+      'awacs',
+      `${this.pilotCallsign}, ground crew at ${baseIcao} completed rearm & repair (-${penaltyPts} PTS). Cleared for takeoff.`,
+    );
+  }
+
   requestPicture(px: number, pz: number, fighters: EnemyFighter[]): void {
     this.push('pilot', `${this.awacsName}, ${this.pilotCallsign}, request picture.`);
     const alive = fighters.filter((f) => f.alive);

@@ -1134,6 +1134,8 @@ async function bootstrap(): Promise<void> {
   let missionWasAirborne = false;
   let missionDebriefed = false;
   let sortieAirKills = 0;
+  let sortieRearmCount = 0;
+  let sortieRearmPenalty = 0;
 
   const startMission = (mission: MissionBriefing, callsign: string) => {
     activeMission = mission;
@@ -1187,6 +1189,8 @@ async function bootstrap(): Promise<void> {
     playerHealthPct = 100;
     fdm.damageThrustScale = 1.0;
     sortieAirKills = 0;
+    sortieRearmCount = 0;
+    sortieRearmPenalty = 0;
     missionWasAirborne = false;
     missionDebriefed = false;
     loadout = buildLoadoutFromPylons(mission.pylons ?? DEFAULT_PYLON_LOADOUT);
@@ -1262,6 +1266,8 @@ async function bootstrap(): Promise<void> {
       false,
       navMap.getTrail(),
       [...sortieEvents],
+      sortieRearmCount,
+      sortieRearmPenalty,
     );
     missionUi.showDebrief(summary, pilotProfile);
   };
@@ -1293,6 +1299,8 @@ async function bootstrap(): Promise<void> {
       captured,
       navMap.getTrail(),
       [...sortieEvents],
+      sortieRearmCount,
+      sortieRearmPenalty,
     );
     missionUi.showDebrief(summary, pilotProfile);
   };
@@ -1621,8 +1629,7 @@ async function bootstrap(): Promise<void> {
         missionWasAirborne &&
         !missionDebriefed &&
         fdm.onGround &&
-        telemetry.gsKt < 16 &&
-        (avionics.destroyedIds.has(activeMission.primary.id) || avionics.destroyedIds.has(activeMission.secondary.id))
+        telemetry.gsKt < 16
       ) {
         const friendlyBase = airports.find(
           (a) =>
@@ -1630,9 +1637,40 @@ async function bootstrap(): Promise<void> {
             Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
         );
         if (friendlyBase) {
-          commandRadio.notifySafeRtb(friendlyBase.icao);
-          commandRadioPanel.sync();
-          finishSortieDebrief(true);
+          const priDone = avionics.destroyedIds.has(activeMission.primary.id);
+          const secDone = avionics.destroyedIds.has(activeMission.secondary.id);
+          const agRem =
+            (loadout.counts.agm65 ?? 0) +
+            (loadout.counts.gbu12 ?? 0) +
+            (loadout.counts.agm88 ?? 0);
+          const aaRem =
+            (loadout.counts.aim9 ?? 0) +
+            (loadout.counts.aim120 ?? 0);
+
+          if (priDone && secDone) {
+            commandRadio.notifySafeRtb(friendlyBase.icao);
+            commandRadioPanel.sync();
+            finishSortieDebrief(true);
+          } else if (agRem <= 0 || aaRem <= 0) {
+            // Winchester rearm & repair at friendly base with a slight score penalty
+            const REARM_PENALTY = 250;
+            loadout = buildLoadoutFromPylons(activeMission.pylons ?? DEFAULT_PYLON_LOADOUT);
+            playerHealthPct = 100;
+            fdm.damageThrustScale = 1.0;
+            sortieRearmCount += 1;
+            sortieRearmPenalty += REARM_PENALTY;
+            logSortieEvent('rearm', `Rearmed at ${friendlyBase.icao} (-${REARM_PENALTY} PTS)`);
+            commandRadio.notifyRearmed(friendlyBase.icao, REARM_PENALTY);
+            commandRadioPanel.sync();
+            combatWorld.postMessage(
+              `REARMED & REPAIRED AT ${friendlyBase.icao} (-${REARM_PENALTY} PTS) • CLEARED FOR TAKEOFF`,
+              4.5,
+            );
+          } else if (priDone || secDone) {
+            commandRadio.notifySafeRtb(friendlyBase.icao);
+            commandRadioPanel.sync();
+            finishSortieDebrief(true);
+          }
         }
       }
     }

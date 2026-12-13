@@ -568,6 +568,7 @@ export class MissionModalController {
           <div class="d-row"><span>Primary (${summary.mission.primary.name})</span><strong class="${summary.primaryDestroyed ? 'ok' : 'miss'}">${summary.primaryDestroyed ? 'DESTROYED' : 'FAILED'}</strong></div>
           <div class="d-row"><span>Secondary (${summary.mission.secondary.name})</span><strong class="${summary.secondaryDestroyed ? 'ok' : 'miss'}">${summary.secondaryDestroyed ? 'DESTROYED' : 'MISSED'}</strong></div>
           <div class="d-row"><span>Safe RTB Landing</span><strong class="${summary.safeRtb ? 'ok' : 'miss'}">${summary.safeRtb ? `+${summary.rtbBonus} PTS` : '0 PTS'}</strong></div>
+          ${summary.rearmCount > 0 ? `<div class="d-row"><span>Base Rearm (×${summary.rearmCount})</span><strong class="miss">-${summary.rearmPenalty} PTS</strong></div>` : ''}
           <div class="d-row"><span>Kills</span><strong>${summary.groundKills} A/G • ${summary.airKills} A/A</strong></div>
           <div class="d-row"><span>POW Captures</span><strong>${summary.capturesAfter} / 4</strong></div>
           <div class="d-row d-total"><span>SORTIE SCORE</span><strong>+${summary.totalSortieScore.toLocaleString('en-US')} PTS</strong></div>
