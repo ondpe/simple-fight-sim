@@ -80,6 +80,11 @@ export interface CombatAvionicsSnapshot {
   activeObjectiveId: string | null;
   activeObjectiveRole: 'primary' | 'secondary' | null;
   userTargetIds: string[];
+  rtbHudTarget: {
+    icao: string;
+    rangeNm: number;
+    hud: { x: number; y: number; inView: boolean; edgeAngleRad: number };
+  } | null;
   hudOrdnance: HudOrdnanceBox[];
   ccip: CcipSolution | null;
   rwrContacts: RwrContact[];
@@ -459,6 +464,7 @@ export class CombatAvionics {
     healthPct = 100,
     friendlyOrdnance: { pos: THREE.Vector3; label: string }[] = [],
     enemyMissiles: { pos: THREE.Vector3; name: string; guidance: 'ir' | 'radar' | 'dual' }[] = [],
+    rtbBase: { icao: string; x: number; y: number; z: number } | null = null,
   ): CombatAvionicsSnapshot {
     const CANNON_RANGE_M = 2500;
     const activeAgSpec = loadout ? WEAPON_CATALOG[loadout.selectedAgId] : undefined;
@@ -629,6 +635,15 @@ export class CombatAvionics {
     const isBombSelected = selectedWeaponGuidance === 'ccip' || selectedWeaponGuidance === 'lgb';
     const ccip = isBombSelected ? this.computeCcip(acPos, acVel, terrain, camera) : null;
 
+    const rtbHudTarget =
+      this.mode === 'NAV' && rtbBase
+        ? {
+            icao: rtbBase.icao,
+            rangeNm: Math.hypot(rtbBase.x - acPos.x, rtbBase.z - acPos.z) * M_TO_NM,
+            hud: projectWorldToHud(rtbBase.x, rtbBase.y, rtbBase.z, camera),
+          }
+        : null;
+
     return {
       mode: this.mode,
       lockedTarget: lockedInfo,
@@ -636,6 +651,7 @@ export class CombatAvionics {
       activeObjectiveId: activeObj?.id ?? null,
       activeObjectiveRole: activeObj?.role ?? null,
       userTargetIds: this.getUserTargetIds(),
+      rtbHudTarget,
       hudOrdnance,
       ccip,
       rwrContacts,

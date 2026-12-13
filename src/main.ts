@@ -1623,6 +1623,9 @@ async function bootstrap(): Promise<void> {
       playerHealthPct,
       combatWorld.getActiveOrdnancePositions(),
       threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ pos: m.pos, name: m.name, guidance: m.guidance })),
+      activeDestination
+        ? { icao: activeDestination.icao, x: activeDestination.x, y: activeDestination.elevationM + 8, z: activeDestination.z }
+        : null,
     );
     if (!paused && !fdm.crashed) {
       combatAudio.updateRwrTone(rawDt, combatSnapshot.highestRwr);

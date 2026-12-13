@@ -279,8 +279,8 @@ export class FlightHud {
     );
     this.svg.appendChild(this.apFmaLabel);
 
-    // Compact wind arrow + speed indicator (left side, above IAS box)
-    const windBox = el('g', { transform: 'translate(294 278)' });
+    // Wind indicator hidden (arcade flight model ignores wind)
+    const windBox = el('g', { transform: 'translate(294 278)', visibility: 'hidden' });
     windBox.appendChild(el('rect', { x: -40, y: -18, width: 102, height: 32, rx: 4, fill: 'rgba(6,14,10,0.42)', stroke: 'rgba(93,255,158,0.5)', 'stroke-width': 1.2 }));
     this.windArrow = el('g', { transform: 'translate(-22 -2) rotate(180)' });
     this.windArrow.appendChild(el('line', { x1: 0, y1: 9, x2: 0, y2: -9, stroke: '#5dff9e', 'stroke-width': 2 }));
@@ -547,7 +547,28 @@ export class FlightHud {
         }
       };
 
-      if (airTgt) {
+      if (combat.mode === 'NAV' && combat.rtbHudTarget) {
+        const rtb = combat.rtbHudTarget;
+        this.tgtReadoutLine1.setAttribute('fill', '#22d3ee');
+        this.tgtReadoutLine1.textContent = `RTB ${rtb.icao}`;
+        this.tgtReadoutLine2.textContent = `${rtb.rangeNm.toFixed(1)} NM • FRIENDLY BASE`;
+        this.tdBoxGroup.setAttribute('visibility', 'visible');
+        this.tdBoxGroup.setAttribute('transform', `translate(${rtb.hud.x.toFixed(1)} ${rtb.hud.y.toFixed(1)})`);
+        this.tdBoxRect.setAttribute('stroke', '#22d3ee');
+        this.tdBoxArrow.setAttribute('fill', '#22d3ee');
+        this.tdBoxLabel.setAttribute('fill', '#22d3ee');
+        this.tdBoxHex.setAttribute('visibility', 'hidden');
+        if (rtb.hud.inView) {
+          this.tdBoxRect.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('visibility', 'hidden');
+          this.tdBoxLabel.textContent = `RTB ${rtb.icao} • ${rtb.rangeNm.toFixed(1)} NM`;
+        } else {
+          this.tdBoxRect.setAttribute('visibility', 'hidden');
+          this.tdBoxArrow.setAttribute('visibility', 'visible');
+          this.tdBoxArrow.setAttribute('transform', `rotate(${((rtb.hud.edgeAngleRad * 180) / Math.PI).toFixed(1)})`);
+          this.tdBoxLabel.textContent = `RTB ${rtb.icao} ${rtb.rangeNm.toFixed(0)}NM`;
+        }
+      } else if (airTgt) {
         this.tgtReadoutLine1.setAttribute('fill', '#ff6b6b');
         this.tgtReadoutLine1.textContent = `BANDIT ${airTgt.label.toUpperCase()}`;
         this.tgtReadoutLine2.textContent = `${airTgt.slantRangeNm.toFixed(1)} NM • FL${String(Math.round(airTgt.altFt / 100)).padStart(3, '0')} • ${Math.round(airTgt.speedKt)}KT`;
