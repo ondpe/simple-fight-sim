@@ -632,15 +632,8 @@ export class FlightDynamicsModel {
       const auth = Math.min(1, Math.max(0.15, (iasNowKt - 60) / 140)) * this.damageControlScale;
       let fbwTargetQ = 0;
       if (Math.abs(inputs.pitch) < 0.04) {
-        // Hold current pitch attitude (zero pitch rate); only apply gentle level-flight trim
-        // when wings are nearly level and already flying close to horizontal (±4°).
-        _up.set(0, 1, 0).applyQuaternion(this.orientation);
-        if (iasNowKt > 125 && _up.y > 0.9) {
-          const gammaRad = Math.asin(Math.max(-1, Math.min(1, this.velocity.y / spdNow)));
-          if (Math.abs(gammaRad) < 0.07) {
-            fbwTargetQ = -gammaRad * 0.65;
-          }
-        }
+        // Pure attitude hold (zero pitch rate): flies strictly where pointed without automatic level-flight interference
+        fbwTargetQ = 0;
       } else {
         const spdSafe = Math.max(80, this.velocity.length());
         const gLimitPosQ = Math.min(0.95, ((8.8 - 1.0) * G) / spdSafe);
