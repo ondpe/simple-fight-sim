@@ -108,13 +108,27 @@ async function loadCoreData(): Promise<{
     taxiRes.json() as Promise<AirportGroundData>,
     targetsRes.json() as Promise<{ targets: MilitaryTargetData[] }>,
   ]);
+  // Keep only paved runways on friendly/coalition airports (carriers always kept)
+  const filteredAirports: AirportData[] = airportsJson.airports
+    .map((ap) => {
+      if (ap.type === 'carrier') return ap;
+      const pavedRunways = ap.runways.filter((r) => r.surface === 'paved');
+      if (ap.faction === 'coalition' || ap.faction !== 'enemy') {
+        return pavedRunways.length > 0 ? { ...ap, runways: pavedRunways } : null;
+      }
+      return ap;
+    })
+    .filter((ap): ap is AirportData => ap !== null);
+
   const enrichAndSeparateTargets = (
     rawTargets: MilitaryTargetData[],
     aps: AirportData[],
   ): MilitaryTargetData[] => {
     const combined: MilitaryTargetData[] = [...rawTargets];
-    // 1) Add up to 4 enemy airbases as hardened (hp=2) Primary-eligible strike targets
-    const enemyBases = aps.filter((a) => a.faction === 'enemy' && a.type !== 'carrier').slice(0, 4);
+    // 1) Add ALL paved enemy airbases as hardened (hp=2) selectable strike targets (Primary-eligible)
+    const enemyBases = aps.filter(
+      (a) => a.faction === 'enemy' && a.type !== 'carrier' && a.runways.some((r) => r.surface === 'paved'),
+    );
     for (const ap of enemyBases) {
       const id = `ab_${ap.icao.toLowerCase()}`;
       if (combined.some((t) => t.id === id)) continue;
@@ -227,9 +241,9 @@ async function loadCoreData(): Promise<{
   return {
     meta,
     elevBuffer,
-    airports: airportsJson.airports,
+    airports: filteredAirports,
     airportGround,
-    targets: enrichAndSeparateTargets(targetsJson.targets, airportsJson.airports),
+    targets: enrichAndSeparateTargets(targetsJson.targets, filteredAirports),
   };
 }
 

@@ -246,7 +246,7 @@ export class CombatAvionics {
       let inFront = true;
       if (hdgRad !== null && dist > 1) {
         const dot = (dx * fwdX + dz * fwdZ) / dist;
-        inFront = dot > 0.25; // ~±75° forward sector
+        inFront = dot > 0.707; // ±45° forward sector
       }
       alive.push({ idx: i, dist, inFront });
     }
@@ -421,7 +421,7 @@ export class CombatAvionics {
         const dx = a.pos.x - acPos.x;
         const dz = a.pos.z - acPos.z;
         const d = Math.hypot(dx, dz);
-        return d <= 1 || (dx * fwdX + dz * fwdZ) / d > 0.25;
+        return d <= 1 || (dx * fwdX + dz * fwdZ) / d > 0.707;
       });
       if (front.length > 0) pool = front;
     }

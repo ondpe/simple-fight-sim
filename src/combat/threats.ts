@@ -454,7 +454,7 @@ export class ThreatManager {
               ? activeChaff
               : [...activeChaff, ...activeFlares];
         for (const dPos of decoys) {
-          if (m.pos.distanceTo(dPos) < 1200) {
+          if (m.pos.distanceTo(dPos) < 2200) {
             const spoofChance =
               m.guidance === 'dual'
                 ? ecmOn
