@@ -13,10 +13,11 @@ import { createDefaultLoadout, cycleLoadoutWeapon, getActiveWeaponSpec } from '.
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
 import {
+  buildLoadoutFromPylons,
+  DEFAULT_PYLON_LOADOUT,
   evaluateSortie,
   filterAircraftForTheater,
   generateMission,
-  LOADOUT_PRESETS,
   loadPilotProfile,
   resetPilotProfile,
   savePilotProfile,
@@ -105,16 +106,91 @@ async function loadCoreData(): Promise<{
     taxiRes.json() as Promise<AirportGroundData>,
     targetsRes.json() as Promise<{ targets: MilitaryTargetData[] }>,
   ]);
-  const separateTargetRadars = (rawTargets: MilitaryTargetData[]): MilitaryTargetData[] => {
+  const enrichAndSeparateTargets = (
+    rawTargets: MilitaryTargetData[],
+    aps: AirportData[],
+  ): MilitaryTargetData[] => {
+    const combined: MilitaryTargetData[] = [...rawTargets];
+    // 1) Add up to 4 enemy airbases as hardened (hp=2) Primary-eligible strike targets
+    const enemyBases = aps.filter((a) => a.faction === 'enemy' && a.type !== 'carrier').slice(0, 4);
+    for (const ap of enemyBases) {
+      const id = `ab_${ap.icao.toLowerCase()}`;
+      if (combined.some((t) => t.id === id)) continue;
+      combined.push({
+        id,
+        name: `${ap.name} (${ap.icao}) Airbase`,
+        category: 'airbase_has',
+        faction: 'enemy',
+        lat: ap.lat,
+        lon: ap.lon,
+        x: ap.x,
+        z: ap.z,
+        elevationM: ap.elevationM,
+        headingDeg: ap.runways[0]?.ends[0]?.headingDeg ?? 0,
+        radiusM: 420,
+        samType: 'SA-8B',
+        samRangeKm: 16,
+        points: 2600,
+        missionKinds: ['destroy'],
+        description: `Hardened enemy airbase (${ap.icao}). Requires at least 2 hits (GBU-12 glide bombs recommended).`,
+        hp: 2,
+      });
+    }
+
+    // 2) Ensure every theater has Power Plants and Comms Relay Towers
+    const anchor = rawTargets[0];
+    if (anchor) {
+      if (!combined.some((t) => t.category === 'power_plant')) {
+        combined.push({
+          id: `${ACTIVE_THEATER}_power_plant`,
+          name: 'Regional Thermal Power Plant',
+          category: 'power_plant',
+          faction: 'enemy',
+          lat: anchor.lat,
+          lon: anchor.lon,
+          x: Math.round(anchor.x + 14000),
+          z: Math.round(anchor.z - 9000),
+          elevationM: anchor.elevationM,
+          headingDeg: 45,
+          radiusM: 360,
+          samType: 'SA-8B',
+          samRangeKm: 14,
+          points: 1750,
+          missionKinds: ['destroy'],
+          description: 'High-voltage thermal power station supplying military grid and radar sites.',
+        });
+      }
+      if (!combined.some((t) => t.category === 'comms_tower')) {
+        combined.push({
+          id: `${ACTIVE_THEATER}_comms_tower`,
+          name: 'Military Comms & Relay Tower',
+          category: 'comms_tower',
+          faction: 'enemy',
+          lat: anchor.lat,
+          lon: anchor.lon,
+          x: Math.round(anchor.x - 12000),
+          z: Math.round(anchor.z + 11000),
+          elevationM: anchor.elevationM,
+          headingDeg: 180,
+          radiusM: 260,
+          samType: 'SA-13',
+          samRangeKm: 10,
+          points: 1450,
+          missionKinds: ['destroy'],
+          description: 'Encrypted microwave relay & command communications tower.',
+        });
+      }
+    }
+
     const out: MilitaryTargetData[] = [];
-    for (const t of rawTargets) {
+    for (const t of combined) {
       if (
         t.category !== 'radar_site' &&
         t.category !== 'sam_site' &&
         t.category !== 'naval_vessel' &&
         t.samRangeKm > 0
       ) {
-        // Pure strike target without embedded SAM
+        // Pure strike target without embedded SAM (preserve hp=2 on hardened airbases)
         out.push({ ...t, samType: 'NONE', samRangeKm: 0 });
         // Deterministic 4.5–7.5 km offset for the defending SAM/radar battery
         let hash = 0;
@@ -151,7 +227,7 @@ async function loadCoreData(): Promise<{
     elevBuffer,
     airports: airportsJson.airports,
     airportGround,
-    targets: separateTargetRadars(targetsJson.targets),
+    targets: enrichAndSeparateTargets(targetsJson.targets, airportsJson.airports),
   };
 }
 
@@ -1006,8 +1082,7 @@ async function bootstrap(): Promise<void> {
     sortieAirKills = 0;
     missionWasAirborne = false;
     missionDebriefed = false;
-    const lp = LOADOUT_PRESETS.find((l) => l.id === mission.loadoutId) ?? LOADOUT_PRESETS[0];
-    loadout = lp.build();
+    loadout = buildLoadoutFromPylons(mission.pylons ?? DEFAULT_PYLON_LOADOUT);
 
     // Place aircraft on the chosen coalition airbase runway or carrier deck (NEVER mid-air!)
     const basePreset = presets.find((p) => p.id.startsWith(`${mission.homeBaseIcao}_`));

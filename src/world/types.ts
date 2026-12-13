@@ -65,7 +65,9 @@ export type MilitaryTargetCategory =
   | 'airbase_has'
   | 'bridge'
   | 'naval_vessel'
-  | 'supply_depot';
+  | 'supply_depot'
+  | 'power_plant'
+  | 'comms_tower';
 
 export interface MilitaryTargetData {
   id: string;
@@ -84,6 +86,8 @@ export interface MilitaryTargetData {
   points: number;
   missionKinds: ('destroy' | 'sead' | 'recon')[];
   description: string;
+  /** Hits required to destroy (default 1; hardened enemy airbases require 2+) */
+  hp?: number;
 }
 
 export interface InfraData {

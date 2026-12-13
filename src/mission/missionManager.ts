@@ -207,6 +207,43 @@ export interface MissionBriefing {
   rtbDistFromSecNm: number;
   briefingSummary: string;
   riskNotes: string;
+  pylons?: PylonLoadoutConfig;
+}
+
+export type AaPylonOption = 'aim120' | 'aim9m' | 'empty';
+export type AgPylonOption = 'gbu12' | 'agm65' | 'agm88' | 'mk82' | 'empty';
+
+export interface PylonLoadoutConfig {
+  aaPylons: [AaPylonOption, AaPylonOption];
+  agPylons: [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption];
+}
+
+/** Default F-15 SE2 + HARM pylon loadout: 2x AIM-120, 2x AIM-9M, 2x GBU-12, 2x AGM-65D, 2x AGM-88A HARM */
+export const DEFAULT_PYLON_LOADOUT: PylonLoadoutConfig = {
+  aaPylons: ['aim120', 'aim9m'],
+  agPylons: ['gbu12', 'agm65', 'agm88', 'agm88'],
+};
+
+export function buildLoadoutFromPylons(pylons: PylonLoadoutConfig): LoadoutState {
+  const base = createDefaultLoadout();
+  base.counts = { aim120: 0, aim9m: 0, gbu12: 0, agm65: 0, agm88: 0, mk82: 0 };
+  for (const w of pylons.aaPylons) {
+    if (w !== 'empty') base.counts[w] = (base.counts[w] ?? 0) + 2;
+  }
+  for (const w of pylons.agPylons) {
+    if (w === 'agm88') base.counts.agm88 = (base.counts.agm88 ?? 0) + 1;
+    else if (w !== 'empty') base.counts[w] = (base.counts[w] ?? 0) + 2;
+  }
+  base.selectedAaId = base.counts.aim120 > 0 ? 'aim120' : 'aim9m';
+  base.selectedAgId =
+    base.counts.agm88 > 0
+      ? 'agm88'
+      : base.counts.agm65 > 0
+        ? 'agm65'
+        : base.counts.gbu12 > 0
+          ? 'gbu12'
+          : 'mk82';
+  return base;
 }
 
 export type SortieEventKind =
@@ -349,6 +386,8 @@ export function generateMission(
       t.category === 'command_bunker' ||
       t.category === 'scud_site' ||
       t.category === 'airbase_has' ||
+      t.category === 'power_plant' ||
+      t.category === 'comms_tower' ||
       t.category === 'supply_depot' ||
       t.category === 'bridge' ||
       t.category === 'sam_site',
@@ -383,9 +422,9 @@ export function generateMission(
   const topSlice = scoredPrimaries.slice(0, Math.min(5, scoredPrimaries.length));
   const primary = topSlice[Math.floor(Math.random() * topSlice.length)]?.t ?? pool[0];
 
-  // Pick a distinct secondary target near primary & along a logical return corridor
+  // Pick a distinct secondary target near primary & along a logical return corridor (enemy airbases are Primary-only)
   const candidates = targets
-    .filter((t) => t.id !== primary.id)
+    .filter((t) => t.id !== primary.id && t.category !== 'airbase_has')
     .sort((a, b) => {
       const da = Math.hypot(a.x - primary.x, a.z - primary.z) + Math.hypot(a.x - base.x, a.z - base.z) * 0.25;
       const db = Math.hypot(b.x - primary.x, b.z - primary.z) + Math.hypot(b.x - base.x, b.z - base.z) * 0.25;
@@ -420,6 +459,9 @@ export function generateMission(
     `Engage hostile CAP fighters and SAM radars of opportunity along the corridor.`;
 
   const riskParts: string[] = [];
+  if (primary.category === 'airbase_has') {
+    riskParts.push('Hardened Enemy Airbase requires at least 2 hits — load GBU-12 glide bombs on A/G pylons.');
+  }
   if (heavySams.length > 0) {
     riskParts.push(
       `Heavy dual-mode SAMs (${[...new Set(heavySams.map((s) => s.samType))].join(', ')}) near corridor — use HARM, ECM [E], or stealth dry thrust.`,
@@ -451,6 +493,10 @@ export function generateMission(
     rtbDistFromSecNm,
     briefingSummary,
     riskNotes,
+    pylons: {
+      aaPylons: [...DEFAULT_PYLON_LOADOUT.aaPylons] as [AaPylonOption, AaPylonOption],
+      agPylons: [...DEFAULT_PYLON_LOADOUT.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+    },
   };
 }
 

@@ -173,6 +173,29 @@ function buildTargetComplex(t: MilitaryTargetData, spinners: THREE.Object3D[]): 
       break;
     }
 
+    case 'power_plant': {
+      // Twin hyperbolic-style cooling towers + turbine hall + smokestack
+      addBox(g, 160, 0.8, 120, 0, 0.4, 0, matConcrete);
+      addCyl(g, 16, 22, 46, -42, 23, -18, matConcrete, 14);
+      addCyl(g, 16, 22, 46, 12, 23, -18, matConcrete, 14);
+      addBox(g, 68, 18, 34, -15, 9, 32, matLightSteel);
+      addCyl(g, 2.2, 3.6, 72, 56, 36, 18, matDarkSteel, 10);
+      break;
+    }
+
+    case 'comms_tower': {
+      // Tall communications mast + operations bunker + red aviation beacon
+      addBox(g, 48, 0.8, 48, 0, 0.4, 0, matConcrete);
+      addBox(g, 22, 8, 18, -12, 4, 8, matConcrete);
+      addCyl(g, 1.4, 4.2, 85, 8, 42.5, -4, matLightSteel, 8);
+      addCyl(g, 8, 8, 2.5, 8, 62, -4, matWhiteTank, 10);
+      addCyl(g, 5.5, 5.5, 2.0, 8, 74, -4, matWhiteTank, 10);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 8, 6), matFlareOrange);
+      beacon.position.set(8, 86.5, -4);
+      g.add(beacon);
+      break;
+    }
+
     case 'airbase_has': {
       // 4 arched Hardened Aircraft Shelters + tarmac
       addBox(g, 190, 0.8, 120, 0, 0.4, 0, matConcrete);

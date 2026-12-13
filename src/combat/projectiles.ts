@@ -290,6 +290,8 @@ export class CombatWorldSystem {
     this.smokePuffs.push({ mesh, ageSec: 0, maxLifeSec: 1.6 });
   }
 
+  private readonly targetHp = new Map<string, number>();
+
   private detonateAt(pos: THREE.Vector3, blastRadiusM: number, terrain: TerrainQuery, explosionScale = 1.0): void {
     this.spawnExplosion(pos, explosionScale);
     for (const t of this.targets) {
@@ -300,12 +302,21 @@ export class CombatWorldSystem {
       // Generous F-15 SE2 sim-lite hit radius: weapon blast + target compound footprint
       const killDist = Math.max(blastRadiusM, Math.min(180, t.radiusM * 0.45));
       if (dist <= killDist && vertDist <= 90) {
-        this.destroyedIds.add(t.id);
-        this.score += t.points;
-        this.targetsDestroyedCount++;
-        this.events.onTargetDestroyed(t);
-        this.spawnExplosion(new THREE.Vector3(t.x, ty + 8, t.z), 2.2);
-        this.postMessage(`DIRECT HIT! ${t.name.toUpperCase()} DESTROYED (+${t.points} PTS)`, 4.5);
+        const currentHp = this.targetHp.get(t.id) ?? (t.hp ?? 1);
+        const remHp = currentHp - 1;
+        if (remHp > 0) {
+          this.targetHp.set(t.id, remHp);
+          this.spawnExplosion(new THREE.Vector3(t.x, ty + 8, t.z), 1.5);
+          this.postMessage(`TARGET DAMAGED! ${t.name.toUpperCase()} (${remHp} MORE HIT REQUIRED)`, 3.5);
+        } else {
+          this.targetHp.delete(t.id);
+          this.destroyedIds.add(t.id);
+          this.score += t.points;
+          this.targetsDestroyedCount++;
+          this.events.onTargetDestroyed(t);
+          this.spawnExplosion(new THREE.Vector3(t.x, ty + 8, t.z), 2.2);
+          this.postMessage(`DIRECT HIT! ${t.name.toUpperCase()} DESTROYED (+${t.points} PTS)`, 4.5);
+        }
       }
     }
   }

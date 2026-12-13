@@ -1,8 +1,10 @@
 import {
+  DEFAULT_PYLON_LOADOUT,
   DIFFICULTIES,
   getRankForScore,
-  LOADOUT_PRESETS,
   THEATER_CATALOG,
+  type AaPylonOption,
+  type AgPylonOption,
   type DebriefSummary,
   type DifficultyId,
   type LoadoutPresetId,
@@ -105,10 +107,6 @@ export class MissionModalController {
       .map((d) => `<option value="${d.id}" ${d.id === mission.difficulty ? 'selected' : ''}>${d.label}</option>`)
       .join('');
 
-    const loadOpts = LOADOUT_PRESETS.map(
-      (l) => `<option value="${l.id}" ${l.id === mission.loadoutId ? 'selected' : ''}>${l.label} — ${l.summary}</option>`,
-    ).join('');
-
     const medalsHtml =
       profile.medals.length > 0
         ? profile.medals.map((m) => `<span class="medal-chip">★ ${m}</span>`).join('')
@@ -170,10 +168,19 @@ export class MissionModalController {
             <span>Home Base (Ground / Carrier Takeoff)</span>
             <select id="m-base">${baseOpts}</select>
           </label>
-          <label class="full-span">
-            <span>Loadout</span>
-            <select id="m-loadout">${loadOpts}</select>
-          </label>
+          <div class="full-span" style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+            <span style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">Ordnance Pylons (2× A/A • 4× A/G)</span>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              <select id="m-aa-0" title="A/A Pylon 1"></select>
+              <select id="m-aa-1" title="A/A Pylon 2"></select>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              <select id="m-ag-0" title="A/G Pylon 1"></select>
+              <select id="m-ag-1" title="A/G Pylon 2"></select>
+              <select id="m-ag-2" title="A/G Pylon 3"></select>
+              <select id="m-ag-3" title="A/G Pylon 4"></select>
+            </div>
+          </div>
         </div>
 
         <div class="mission-actions">
@@ -187,8 +194,45 @@ export class MissionModalController {
     const acSel = this.overlay.querySelector('#m-aircraft') as HTMLSelectElement;
     const baseSel = this.overlay.querySelector('#m-base') as HTMLSelectElement;
     const diffSel = this.overlay.querySelector('#m-diff') as HTMLSelectElement;
-    const loadSel = this.overlay.querySelector('#m-loadout') as HTMLSelectElement;
     const callsignInput = this.overlay.querySelector('#pilot-callsign') as HTMLInputElement;
+
+    const pylons = mission.pylons ?? {
+      aaPylons: [...DEFAULT_PYLON_LOADOUT.aaPylons] as [AaPylonOption, AaPylonOption],
+      agPylons: [...DEFAULT_PYLON_LOADOUT.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+    };
+    this.currentMission.pylons = pylons;
+
+    const aaChoices: [AaPylonOption, string][] = [
+      ['aim120', '2× AIM-120 AMRAAM'],
+      ['aim9m', '2× AIM-9M Sidewinder'],
+      ['empty', 'Empty'],
+    ];
+    const agChoices: [AgPylonOption, string][] = [
+      ['gbu12', '2× GBU-12 Glide Bomb'],
+      ['agm65', '2× AGM-65D Maverick'],
+      ['agm88', '1× AGM-88A HARM'],
+      ['mk82', '2× Mk-82 500lb'],
+      ['empty', 'Empty'],
+    ];
+    const aaSels = [0, 1].map((i) => this.overlay.querySelector(`#m-aa-${i}`) as HTMLSelectElement);
+    const agSels = [0, 1, 2, 3].map((i) => this.overlay.querySelector(`#m-ag-${i}`) as HTMLSelectElement);
+
+    aaSels.forEach((sel, i) => {
+      sel.innerHTML = aaChoices
+        .map(([val, lbl]) => `<option value="${val}" ${pylons.aaPylons[i] === val ? 'selected' : ''}>A/A ${i + 1}: ${lbl}</option>`)
+        .join('');
+      sel.onchange = () => {
+        pylons.aaPylons[i] = sel.value as AaPylonOption;
+      };
+    });
+    agSels.forEach((sel, i) => {
+      sel.innerHTML = agChoices
+        .map(([val, lbl]) => `<option value="${val}" ${pylons.agPylons[i] === val ? 'selected' : ''}>A/G ${i + 1}: ${lbl}</option>`)
+        .join('');
+      sel.onchange = () => {
+        pylons.agPylons[i] = sel.value as AgPylonOption;
+      };
+    });
 
     theaterSel.onchange = () => {
       this.callbacks.onTheaterChange(theaterSel.value as TheaterId);
@@ -199,9 +243,13 @@ export class MissionModalController {
       const next = this.callbacks.onGenerateNew(
         baseSel.value,
         diffSel.value as DifficultyId,
-        loadSel.value as LoadoutPresetId,
+        this.currentMission.loadoutId,
         acSel.value,
       );
+      next.pylons = {
+        aaPylons: [...pylons.aaPylons] as [AaPylonOption, AaPylonOption],
+        agPylons: [...pylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+      };
       this.showBriefing(next, this.profile);
     };
 
@@ -209,20 +257,16 @@ export class MissionModalController {
     diffSel.onchange = regenerate;
     acSel.onchange = () => {
       this.currentMission.aircraftId = acSel.value;
-      if (acSel.value === 'f117a') {
-        loadSel.value = 'stealth';
-        this.currentMission.loadoutId = 'stealth';
-      }
-    };
-    loadSel.onchange = () => {
-      this.currentMission.loadoutId = loadSel.value as LoadoutPresetId;
     };
     (this.overlay.querySelector('#m-regen') as HTMLButtonElement).onclick = regenerate;
     (this.overlay.querySelector('#m-launch') as HTMLButtonElement).onclick = () => {
       this.currentMission.homeBaseIcao = baseSel.value;
       this.currentMission.difficulty = diffSel.value as DifficultyId;
-      this.currentMission.loadoutId = loadSel.value as LoadoutPresetId;
       this.currentMission.aircraftId = acSel.value;
+      this.currentMission.pylons = {
+        aaPylons: [...pylons.aaPylons] as [AaPylonOption, AaPylonOption],
+        agPylons: [...pylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+      };
       this.hide();
       this.callbacks.onStartMission(this.currentMission, callsignInput.value.trim() || 'STRIKE 1');
     };
