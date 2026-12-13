@@ -13,7 +13,7 @@ import {
   type TheaterId,
 } from '../mission/missionManager';
 import type { AircraftSpec } from '../aircraft/types';
-import type { AirportData } from '../world/types';
+import type { AirportData, MilitaryTargetData } from '../world/types';
 
 export interface MissionUiCallbacks {
   onGenerateNew: (
@@ -26,6 +26,10 @@ export interface MissionUiCallbacks {
   onEndMissionDebrief: () => void;
   onTheaterChange: (theaterId: TheaterId) => void;
   onNewCareer?: () => PilotProfile;
+  getTargets?: () => MilitaryTargetData[];
+  getDestroyedIds?: () => Set<string>;
+  getUserTargetIds?: () => string[];
+  onToggleUserTarget?: (targetId: string) => void;
 }
 
 export class MissionModalController {
@@ -149,6 +153,13 @@ export class MissionModalController {
             <div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-top:3px;">${mission.briefingSummary}</div>
             <div style="font-size:11.5px;line-height:1.4;color:#fca5a5;margin-top:5px;">⚠ ${mission.riskNotes}</div>
           </div>
+          <div class="tgt-card" style="grid-column:1/-1;padding:8px;border-color:rgba(56,189,248,0.35);background:rgba(4,12,18,0.88);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font:600 10px monospace;color:#94a3b8;letter-spacing:0.05em;">
+              <span>STRATEGIC PLANNING MAP — CLICK TARGET TO MARK/UNMARK <span style="color:#e879f9;">USR</span></span>
+              <span style="color:#64748b;">[Shift+F] Fullscreen</span>
+            </div>
+            <canvas id="briefing-map" width="560" height="190" style="width:100%;height:auto;display:block;border-radius:4px;background:#040d14;cursor:crosshair;"></canvas>
+          </div>
         </div>
 
         <div class="mission-form">
@@ -270,6 +281,137 @@ export class MissionModalController {
       this.hide();
       this.callbacks.onStartMission(this.currentMission, callsignInput.value.trim() || 'STRIKE 1');
     };
+
+    // Interactive Pre-Mission Strategic Planning Map (click alive target to mark/unmark USR priority target)
+    const bCanvas = this.overlay.querySelector('#briefing-map') as HTMLCanvasElement | null;
+    if (bCanvas) {
+      const ctx = bCanvas.getContext('2d');
+      const allTargets = this.callbacks.getTargets?.() ?? [];
+      const destroyedSet = this.callbacks.getDestroyedIds?.() ?? new Set<string>();
+      const homeAp = this.airports.find((a) => a.icao === mission.homeBaseIcao);
+      const rtbAp = this.airports.find((a) => a.icao === mission.rtbBaseIcao);
+
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      const addPt = (x: number, z: number) => {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      };
+      addPt(mission.primary.x, mission.primary.z);
+      addPt(mission.secondary.x, mission.secondary.z);
+      if (homeAp) addPt(homeAp.x, homeAp.z);
+      if (rtbAp) addPt(rtbAp.x, rtbAp.z);
+      for (const t of allTargets) addPt(t.x, t.z);
+      if (!Number.isFinite(minX)) { minX = -80000; maxX = 80000; minZ = -80000; maxZ = 80000; }
+      const padX = Math.max(18000, (maxX - minX) * 0.14);
+      const padZ = Math.max(18000, (maxZ - minZ) * 0.14);
+      minX -= padX; maxX += padX; minZ -= padZ; maxZ += padZ;
+
+      const w = bCanvas.width;
+      const h = bCanvas.height;
+      const spanX = Math.max(1, maxX - minX);
+      const spanZ = Math.max(1, maxZ - minZ);
+      const scale = Math.min((w - 24) / spanX, (h - 24) / spanZ);
+      const offX = (w - spanX * scale) * 0.5;
+      const offY = (h - spanZ * scale) * 0.5;
+      const toXY = (x: number, z: number): [number, number] => [offX + (x - minX) * scale, offY + (z - minZ) * scale];
+
+      const drawBriefingMap = () => {
+        if (!ctx) return;
+        const usrSet = new Set(this.callbacks.getUserTargetIds?.() ?? []);
+        ctx.fillStyle = '#040d14';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+        for (let gy = 40; gy < h; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+        if (homeAp && rtbAp) {
+          const [hx, hy] = toXY(homeAp.x, homeAp.z);
+          const [px, py] = toXY(mission.primary.x, mission.primary.z);
+          const [sx, sy] = toXY(mission.secondary.x, mission.secondary.z);
+          const [rx, ry] = toXY(rtbAp.x, rtbAp.z);
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy); ctx.lineTo(px, py); ctx.lineTo(sx, sy); ctx.lineTo(rx, ry);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.22)';
+        ctx.lineWidth = 1;
+        for (const t of allTargets) {
+          if (destroyedSet.has(t.id) || t.samRangeKm <= 0) continue;
+          const [tx, ty] = toXY(t.x, t.z);
+          const rPx = t.samRangeKm * 1000 * scale;
+          if (rPx < 2) continue;
+          ctx.beginPath();
+          ctx.arc(tx, ty, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.font = '8.5px monospace';
+        for (const ap of this.airports) {
+          const [ax, ay] = toXY(ap.x, ap.z);
+          if (ax < -6 || ax > w + 6 || ay < -6 || ay > h + 6) continue;
+          const isHomeOrRtb = ap.icao === mission.homeBaseIcao || ap.icao === mission.rtbBaseIcao;
+          ctx.fillStyle = ap.faction === 'enemy' ? 'rgba(248,113,113,0.45)' : isHomeOrRtb ? '#22d3ee' : 'rgba(34,211,238,0.55)';
+          ctx.fillRect(ax - 2.5, ay - 2.5, 5, 5);
+          if (isHomeOrRtb) ctx.fillText(ap.icao, ax + 5, ay + 3);
+        }
+
+        for (const t of allTargets) {
+          const [tx, ty] = toXY(t.x, t.z);
+          if (tx < -8 || tx > w + 8 || ty < -8 || ty > h + 8) continue;
+          if (destroyedSet.has(t.id)) {
+            ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(tx - 3, ty - 3); ctx.lineTo(tx + 3, ty + 3);
+            ctx.moveTo(tx + 3, ty - 3); ctx.lineTo(tx - 3, ty + 3);
+            ctx.stroke();
+            continue;
+          }
+          const isUsr = usrSet.has(t.id);
+          const isPri = t.id === mission.primary.id;
+          const isSec = t.id === mission.secondary.id;
+          const isSam = t.category === 'sam_site' || t.category === 'radar_site';
+          const col = isUsr ? '#e879f9' : isPri ? '#ffd166' : isSec ? '#38bdf8' : isSam ? '#fb923c' : '#facc15';
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(tx, ty, isPri || isSec || isUsr ? 4 : 2.7, 0, Math.PI * 2);
+          ctx.fill();
+          if (isUsr || isPri || isSec) {
+            ctx.font = 'bold 8.5px monospace';
+            ctx.fillText(isUsr ? 'USR' : isPri ? 'PRI' : 'SEC', tx + 6, ty + 3);
+          }
+        }
+      };
+
+      drawBriefingMap();
+      bCanvas.onclick = (ev) => {
+        const rect = bCanvas.getBoundingClientRect();
+        const cx = ((ev.clientX - rect.left) / rect.width) * w;
+        const cy = ((ev.clientY - rect.top) / rect.height) * h;
+        let best: MilitaryTargetData | null = null;
+        let bestD = 14;
+        for (const t of allTargets) {
+          if (destroyedSet.has(t.id)) continue;
+          const [tx, ty] = toXY(t.x, t.z);
+          const d = Math.hypot(tx - cx, ty - cy);
+          if (d < bestD) { bestD = d; best = t; }
+        }
+        if (best) {
+          this.callbacks.onToggleUserTarget?.(best.id);
+          drawBriefingMap();
+        }
+      };
+    }
 
     this.overlay.classList.add('open');
   }

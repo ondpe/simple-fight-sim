@@ -1590,9 +1590,20 @@ export class NavMapPanel {
       ctx.save();
       ctx.font = 'bold 10px monospace';
       for (const t of this.militaryTargets) {
-        if (this.destroyedTargetIds.has(t.id)) continue;
         const [tx, ty] = this.worldToScreen(t.x, t.z);
         if (tx < -12 || tx > w + 12 || ty < -12 || ty > h + 12) continue;
+        if (this.destroyedTargetIds.has(t.id)) {
+          // Destroyed infrastructure: dim gray crossed-out X
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(tx - 4, ty - 4);
+          ctx.lineTo(tx + 4, ty + 4);
+          ctx.moveTo(tx + 4, ty - 4);
+          ctx.lineTo(tx - 4, ty + 4);
+          ctx.stroke();
+          continue;
+        }
         const isUsr = this.userTargetIds.has(t.id);
         const isPri = t.id === this.primaryTargetId;
         const isSec = t.id === this.secondaryTargetId;

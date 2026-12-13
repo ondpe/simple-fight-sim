@@ -7,6 +7,7 @@ export interface ControlCallbacks {
   onPointerLockChange: (locked: boolean) => void;
   onApToggle?: () => void;
   onHudToggle?: () => void;
+  onAudioToggle?: () => void;
   onAtcConfirm?: () => void;
   onSimRateCycle?: () => void;
   onCombatModeCycle?: () => void;
@@ -286,9 +287,15 @@ export class FlightControls {
         return;
       }
 
-      // J or Shift+M: toggle mouse joystick control (Pointer Lock ON/OFF)
-      if (code === 'KeyJ' || (code === 'KeyM' && e.shiftKey)) {
+      // J: toggle mouse joystick control (Pointer Lock ON/OFF)
+      if (code === 'KeyJ') {
         this.toggleMouseControl();
+        return;
+      }
+
+      // Shift+M: Mute / Unmute audio
+      if (code === 'KeyM' && e.shiftKey) {
+        this.callbacks.onAudioToggle?.();
         return;
       }
 

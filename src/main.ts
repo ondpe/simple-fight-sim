@@ -599,6 +599,11 @@ async function bootstrap(): Promise<void> {
   const setSimRate = (rate: (typeof SIM_RATES)[number]) => {
     simRate = rate;
     topBarHandle?.setSimRate(simRate);
+    const badge = document.getElementById('simrate-badge');
+    if (badge) {
+      badge.style.display = simRate > 1 ? 'block' : 'none';
+      badge.textContent = `${simRate}×`;
+    }
   };
 
   const cycleSimRate = () => {
@@ -620,6 +625,10 @@ async function bootstrap(): Promise<void> {
     onHudToggle: () => {
       hud.setVisible(!hud.visible);
       topBarHandle?.setHudActive(hud.visible);
+    },
+    onAudioToggle: () => {
+      const on = audio.toggle();
+      topBarHandle?.setAudioActive(on);
     },
     onAtcConfirm: () => {},
     onSimRateCycle: cycleSimRate,
@@ -1050,9 +1059,13 @@ async function bootstrap(): Promise<void> {
     },
     onPauseToggle: togglePause,
   });
-  if (isTouch) {
-    mobileCtrl.setEnabled(true, true);
-  }
+  topBarEl.style.display = 'none';
+  // Minimal floating sim-rate badge (only shown when time acceleration > 1x)
+  const simRateBadge = document.createElement('div');
+  simRateBadge.id = 'simrate-badge';
+  simRateBadge.style.cssText =
+    'position:fixed;top:12px;right:14px;z-index:45;padding:4px 10px;border-radius:6px;background:rgba(15,23,42,0.82);border:1px solid rgba(250,204,21,0.55);color:#facc15;font:700 12px monospace;letter-spacing:0.06em;pointer-events:none;display:none;';
+  document.body.appendChild(simRateBadge);
   syncApUi();
 
   // Crash report modal mounted directly on document.body
@@ -1134,11 +1147,16 @@ async function bootstrap(): Promise<void> {
     const randTime = timeChoices[Math.floor(Math.random() * timeChoices.length)];
     weather.setLevel(randWx);
     weather.setTimeHours(randTime);
-    avionics.clearUserTargets();
     sortieTimeSec = 0;
     takeoffLogged = false;
     sortieEvents.length = 0;
-    navMap.setCombatTargets(targets, avionics.destroyedIds, mission.primary.id, mission.secondary.id, []);
+    navMap.setCombatTargets(
+      targets,
+      avionics.destroyedIds,
+      mission.primary.id,
+      mission.secondary.id,
+      avionics.getUserTargetIds(),
+    );
 
     // Switch fighter aircraft if changed in Briefing (F-15E Strike Eagle vs JAS-39C Gripen)
     const chosenAc = AIRCRAFT_LIST.find((a) => a.id === mission.aircraftId);
@@ -1300,10 +1318,22 @@ async function bootstrap(): Promise<void> {
         aircraftId,
         getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
       ),
-    onStartMission: (mission, callsign) => startMission(mission, callsign),
+    onStartMission: (mission, callsign) => {
+      if (!audio.enabled) {
+        const on = audio.toggle();
+        topBarHandle?.setAudioActive(on);
+      }
+      startMission(mission, callsign);
+    },
     onNewCareer: () => {
       pilotProfile = resetPilotProfile(pilotProfile.callsign);
       return pilotProfile;
+    },
+    getTargets: () => targets,
+    getDestroyedIds: () => getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
+    getUserTargetIds: () => avionics.getUserTargetIds(),
+    onToggleUserTarget: (targetId) => {
+      avionics.toggleUserTarget(targetId);
     },
     onTheaterChange: (theaterId) => {
       const url = new URL(window.location.href);
