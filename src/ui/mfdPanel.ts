@@ -164,7 +164,7 @@ export class F15MfdConsole {
     headingDeg: number,
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
-    fighters: { id: string; x: number; y: number; z: number; label: string }[],
+    fighters: { id: string; x: number; y: number; z: number; headingRad?: number; label: string }[],
     incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual'; spoofed?: boolean }[],
     friendlyOrdnance: { x: number; z: number }[],
     activeIls: { thrX: number; thrZ: number; dirX: number; dirZ: number; icao: string; runwayIdent: string } | null,
@@ -390,24 +390,41 @@ export class F15MfdConsole {
       }
     }
 
-    // Draw live enemy fighters color-coded by relative altitude (F-15 SE2: Red = below, Pink = same, Yellow = above)
+    // Draw live enemy fighters: elongated heading-oriented triangles with black center spine,
+    // color-coded by relative altitude (F-15 SE2: Red = below, Pink = same, Yellow = above)
     const lockedAirId = combat.lockedAirTarget?.id;
+    const playerHdgRad = (headingDeg * Math.PI) / 180;
     for (const f of fighters) {
       const [sx, sy] = toScreen(f.x, f.z);
-      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
       const isLocked = combat.mode === 'AA' && f.id === lockedAirId;
       const altDiffM = f.y - acY;
       const fCol = altDiffM < -300 ? '#ff4d4d' : altDiffM > 300 ? '#facc15' : '#f472b6';
+      const relHdgRad = (f.headingRad ?? 0) - playerHdgRad;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(relHdgRad);
       ctx.fillStyle = fCol;
-      ctx.strokeStyle = fCol;
       ctx.beginPath();
-      ctx.moveTo(sx, sy - 5);
-      ctx.lineTo(sx + 4.5, sy + 4);
-      ctx.lineTo(sx - 4.5, sy + 4);
+      ctx.moveTo(0, -7.8);
+      ctx.lineTo(4.2, 5.6);
+      ctx.lineTo(-4.2, 5.6);
       ctx.closePath();
       ctx.fill();
+      // Crisp black center spine line showing exact nose-to-tail axis
+      ctx.strokeStyle = '#050a0f';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -5.8);
+      ctx.lineTo(0, 5.2);
+      ctx.stroke();
+      ctx.restore();
+
       if (isLocked) {
-        ctx.strokeRect(sx - 7, sy - 7, 14, 14);
+        ctx.strokeStyle = fCol;
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(sx - 8, sy - 8, 16, 16);
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.beginPath();
         ctx.moveTo(cx, cy);
