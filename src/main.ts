@@ -18,7 +18,9 @@ import {
   evaluateSortie,
   filterAircraftForTheater,
   generateMission,
+  getTheaterDestroyedSet,
   loadPilotProfile,
+  recordTheaterDestroyed,
   resetPilotProfile,
   savePilotProfile,
   THEATER_CATALOG,
@@ -1142,6 +1144,12 @@ async function bootstrap(): Promise<void> {
     // Reset combat world, targets, threats, health & selected loadout
     avionics.destroyedIds.clear();
     targetComplexes.resetTargets();
+    const persisted = getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER);
+    for (const id of persisted) {
+      avionics.destroyedIds.add(id);
+      targetComplexes.markTargetDestroyed(id);
+    }
+    navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
     combatWorld.reset();
     threats.reset();
     playerHealthPct = 100;
@@ -1208,6 +1216,7 @@ async function bootstrap(): Promise<void> {
     audio.setPaused(true);
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (safeRtb) logSortieEvent('rtb', 'Safe RTB Landing');
+    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds);
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -1238,6 +1247,7 @@ async function bootstrap(): Promise<void> {
     );
     const captured = !nearFriendly;
     logSortieEvent('eject', captured ? 'Ejected (POW -> CSAR Rescue)' : 'Ejected (Friendly SAR)');
+    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds);
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -1266,7 +1276,16 @@ async function bootstrap(): Promise<void> {
 
   const missionUi = new MissionModalController(pilotProfile, activeMission, airports, AIRCRAFT_LIST, {
     onGenerateNew: (homeBaseIcao, difficulty, loadoutId, aircraftId) =>
-      generateMission(targets, airports, homeBaseIcao, difficulty, loadoutId, ACTIVE_THEATER, aircraftId),
+      generateMission(
+        targets,
+        airports,
+        homeBaseIcao,
+        difficulty,
+        loadoutId,
+        ACTIVE_THEATER,
+        aircraftId,
+        getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
+      ),
     onStartMission: (mission, callsign) => startMission(mission, callsign),
     onNewCareer: () => {
       pilotProfile = resetPilotProfile(pilotProfile.callsign);

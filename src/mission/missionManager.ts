@@ -90,6 +90,7 @@ export interface PilotProfile {
   airKills: number;
   medals: string[];
   captures: number;
+  theaterDestroyed?: Record<string, string[]>;
 }
 
 export type TheaterId =
@@ -331,6 +332,8 @@ export function loadPilotProfile(): PilotProfile {
         airKills: Number(parsed.airKills) || 0,
         medals: Array.isArray(parsed.medals) ? parsed.medals : [],
         captures: Number(parsed.captures) || 0,
+        theaterDestroyed:
+          parsed.theaterDestroyed && typeof parsed.theaterDestroyed === 'object' ? parsed.theaterDestroyed : {},
       };
     }
   } catch {
@@ -344,7 +347,29 @@ export function loadPilotProfile(): PilotProfile {
     airKills: 0,
     medals: [],
     captures: 0,
+    theaterDestroyed: {},
   };
+}
+
+export function getTheaterDestroyedSet(profile: PilotProfile, theaterId: TheaterId): Set<string> {
+  return new Set(profile.theaterDestroyed?.[theaterId] ?? []);
+}
+
+export function recordTheaterDestroyed(
+  profile: PilotProfile,
+  theaterId: TheaterId,
+  destroyedIds: Set<string>,
+): void {
+  if (!profile.theaterDestroyed) profile.theaterDestroyed = {};
+  const merged = new Set([...(profile.theaterDestroyed[theaterId] ?? []), ...destroyedIds]);
+  profile.theaterDestroyed[theaterId] = [...merged];
+  savePilotProfile(profile);
+}
+
+export function clearTheaterCampaign(profile: PilotProfile, theaterId: TheaterId): void {
+  if (!profile.theaterDestroyed) profile.theaterDestroyed = {};
+  profile.theaterDestroyed[theaterId] = [];
+  savePilotProfile(profile);
 }
 
 export function resetPilotProfile(callsign = 'STRIKE 1'): PilotProfile {
@@ -356,6 +381,7 @@ export function resetPilotProfile(callsign = 'STRIKE 1'): PilotProfile {
     airKills: 0,
     medals: [],
     captures: 0,
+    theaterDestroyed: {},
   };
   savePilotProfile(fresh);
   return fresh;
@@ -377,10 +403,13 @@ export function generateMission(
   loadoutId: LoadoutPresetId,
   theaterId: TheaterId = 'persian-gulf',
   aircraftId = 'f15e',
+  alreadyDestroyed?: Set<string>,
 ): MissionBriefing {
   const coal = airports.filter((a) => a.faction === 'coalition' || a.type === 'carrier');
   const base = airports.find((a) => a.icao === homeBaseIcao) ?? coal[0] ?? airports[0];
-  const primaryPool = targets.filter(
+  const aliveTargets = alreadyDestroyed ? targets.filter((t) => !alreadyDestroyed.has(t.id)) : targets;
+  const activePool = aliveTargets.length > 0 ? aliveTargets : targets;
+  const primaryPool = activePool.filter(
     (t) =>
       t.category === 'oil_refinery' ||
       t.category === 'command_bunker' ||
@@ -392,14 +421,14 @@ export function generateMission(
       t.category === 'bridge' ||
       t.category === 'sam_site',
   );
-  const pool = primaryPool.length >= 2 ? primaryPool : targets;
+  const pool = primaryPool.length >= 2 ? primaryPool : activePool;
 
   // Strategist planner: score targets for low-risk flyable corridor (avoid overlapping heavy SAMs along ingress)
   const countCorridorSams = (ax: number, az: number, bx: number, bz: number): MilitaryTargetData[] => {
     const abx = bx - ax;
     const abz = bz - az;
     const lenSq = Math.max(1, abx * abx + abz * abz);
-    return targets.filter((s) => {
+    return activePool.filter((s) => {
       if (s.samRangeKm <= 0) return false;
       const t = Math.max(0, Math.min(1, ((s.x - ax) * abx + (s.z - az) * abz) / lenSq));
       const cx = ax + abx * t;
@@ -423,7 +452,7 @@ export function generateMission(
   const primary = topSlice[Math.floor(Math.random() * topSlice.length)]?.t ?? pool[0];
 
   // Pick a distinct secondary target near primary & along a logical return corridor (enemy airbases are Primary-only)
-  const candidates = targets
+  const candidates = activePool
     .filter((t) => t.id !== primary.id && t.category !== 'airbase_has')
     .sort((a, b) => {
       const da = Math.hypot(a.x - primary.x, a.z - primary.z) + Math.hypot(a.x - base.x, a.z - base.z) * 0.25;
