@@ -134,12 +134,12 @@ export class MissionModalController {
           <div class="tgt-card tgt-primary">
             <div class="tgt-tag">PRIMARY (+2500)</div>
             <div class="tgt-name">${mission.primary.name}</div>
-            <div class="tgt-meta">${mission.primaryDistNm.toFixed(0)} NM • SAM: ${mission.primary.samType} (${mission.primary.samRangeKm} km)</div>
+            <div class="tgt-meta">${mission.primaryDistNm.toFixed(0)} NM • ${mission.primary.samRangeKm > 0 ? `SAM: ${mission.primary.samType} (${mission.primary.samRangeKm} km)` : 'Protected by offset SAM radar'}</div>
           </div>
           <div class="tgt-card tgt-secondary">
             <div class="tgt-tag">SECONDARY (+1200)</div>
             <div class="tgt-name">${mission.secondary.name}</div>
-            <div class="tgt-meta">${mission.secondaryDistNm.toFixed(0)} NM • SAM: ${mission.secondary.samType} (${mission.secondary.samRangeKm} km)</div>
+            <div class="tgt-meta">${mission.secondaryDistNm.toFixed(0)} NM • ${mission.secondary.samRangeKm > 0 ? `SAM: ${mission.secondary.samType} (${mission.secondary.samRangeKm} km)` : 'Protected by offset SAM radar'}</div>
           </div>
           <div class="tgt-card" style="grid-column:1/-1;border-color:rgba(34,211,238,0.45);background:rgba(14,42,58,0.45);">
             <div class="tgt-tag" style="color:#22d3ee;">RECOMMENDED RTB LANDING (+1000)</div>

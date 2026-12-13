@@ -105,7 +105,54 @@ async function loadCoreData(): Promise<{
     taxiRes.json() as Promise<AirportGroundData>,
     targetsRes.json() as Promise<{ targets: MilitaryTargetData[] }>,
   ]);
-  return { meta, elevBuffer, airports: airportsJson.airports, airportGround, targets: targetsJson.targets };
+  const separateTargetRadars = (rawTargets: MilitaryTargetData[]): MilitaryTargetData[] => {
+    const out: MilitaryTargetData[] = [];
+    for (const t of rawTargets) {
+      if (
+        t.category !== 'radar_site' &&
+        t.category !== 'sam_site' &&
+        t.category !== 'naval_vessel' &&
+        t.samRangeKm > 0
+      ) {
+        // Pure strike target without embedded SAM
+        out.push({ ...t, samType: 'NONE', samRangeKm: 0 });
+        // Deterministic 4.5–7.5 km offset for the defending SAM/radar battery
+        let hash = 0;
+        for (let i = 0; i < t.id.length; i++) hash = (hash * 31 + t.id.charCodeAt(i)) | 0;
+        const ang = ((Math.abs(hash) % 360) * Math.PI) / 180;
+        const distM = 4500 + (Math.abs(hash >> 4) % 3000);
+        out.push({
+          id: `${t.id}_sam`,
+          name: `${t.samType} Radar Battery (${t.name})`,
+          category: 'sam_site',
+          faction: t.faction,
+          lat: t.lat,
+          lon: t.lon,
+          headingDeg: (t.headingDeg + 90) % 360,
+          radiusM: 280,
+          samType: t.samType,
+          samRangeKm: t.samRangeKm,
+          points: 900,
+          missionKinds: ['sead', 'destroy'],
+          description: `Offset ${t.samType} radar & SAM battery defending ${t.name}.`,
+          x: Math.round(t.x + Math.cos(ang) * distM),
+          z: Math.round(t.z + Math.sin(ang) * distM),
+          elevationM: t.elevationM,
+        });
+      } else {
+        out.push(t);
+      }
+    }
+    return out;
+  };
+
+  return {
+    meta,
+    elevBuffer,
+    airports: airportsJson.airports,
+    airportGround,
+    targets: separateTargetRadars(targetsJson.targets),
+  };
 }
 
 /** Build ground & carrier-deck takeoff presets only (no mid-air spawns) for any theater. */
