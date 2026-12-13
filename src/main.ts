@@ -972,7 +972,11 @@ async function bootstrap(): Promise<void> {
       topBarHandle.updateWeatherLabel(weather.state, dynamicBuildings.getStats());
     },
     onMobileToggle: () => mobileCtrl.toggle(),
-    onApPanelToggle: () => apPanel.toggleOpen(),
+    onApPanelToggle: () => {
+      if (!autopilot.state.available) return;
+      autopilot.toggle(fdm.getTelemetry(terrain, controls.state));
+      syncApUi();
+    },
     onSimRateCycle: cycleSimRate,
     onPauseToggle: togglePause,
   });
@@ -981,13 +985,10 @@ async function bootstrap(): Promise<void> {
     getTelemetry: () => fdm.getTelemetry(terrain, controls.state),
     getActiveIls: () => activeIls,
     getActiveNavLeg: () => flightPlan.getActiveLeg(fdm.position.x, fdm.position.z),
-    onSkipWaypoint: () => {
-      if (flightPlan.skipActive()) {
-        syncFlightPlanUi();
-      }
-    },
+    onSkipWaypoint: () => {},
     onStateChanged: syncApUi,
   });
+  document.getElementById('ap-panel')?.remove();
 
   commandRadioPanel = new CommandRadioPanel(commandRadio, {
     onRequestPicture: () => {
@@ -1357,6 +1358,49 @@ async function bootstrap(): Promise<void> {
         }
         if (autopilot.state.engaged) {
           const stepTel = fdm.getTelemetry(terrain, controls.state, wind);
+          const activeObj = avionics.getActiveObjective();
+          const objTarget = activeObj ? targets.find((t) => t.id === activeObj.id) ?? null : null;
+
+          if (objTarget && avionics.mode !== 'NAV') {
+            // Enroute to Primary (or Secondary after Primary destroyed): hold current alt & speed, steer heading only
+            const brgDeg = ((Math.atan2(objTarget.x - fdm.position.x, -(objTarget.z - fdm.position.z)) * RAD_TO_DEG) + 360) % 360;
+            autopilot.state.lateralMode = 'HDG';
+            autopilot.state.hdgBugDeg = Math.round(brgDeg);
+            autopilot.state.atEngaged = true;
+          } else {
+            // Both objectives destroyed (or manual NAV mode): vector to RTB friendly base & fly ILS approach/landing
+            if (!activeIls) {
+              const rtbAp =
+                airports.find((a) => a.icao === activeMission.rtbBaseIcao && a.runways.length > 0) ??
+                airports.find((a) => (a.faction === 'coalition' || a.type === 'carrier') && a.runways.length > 0);
+              if (rtbAp) {
+                const rwy = rtbAp.runways[0];
+                const end = rwy.ends.find((e) => e.ils) ?? rwy.ends[0];
+                if (end) setDestinationFromThreshold(rtbAp, rwy, end, true);
+              }
+            }
+            if (activeIls) {
+              const dmeNm = Math.hypot(activeIls.thrX - fdm.position.x, activeIls.thrZ - fdm.position.z) / 1852;
+              if (dmeNm > 14) {
+                // Hold current alt & speed while flying toward ILS intercept fix (8 NM out on extended centerline)
+                const fixX = activeIls.thrX - activeIls.dirX * (8 * 1852);
+                const fixZ = activeIls.thrZ - activeIls.dirZ * (8 * 1852);
+                const brgDeg = ((Math.atan2(fixX - fdm.position.x, -(fixZ - fdm.position.z)) * RAD_TO_DEG) + 360) % 360;
+                autopilot.state.lateralMode = 'HDG';
+                autopilot.state.hdgBugDeg = Math.round(brgDeg);
+                autopilot.state.atEngaged = true;
+              } else {
+                // Final approach phase: capture ILS localizer & glideslope, slow to approach speed, drop gear
+                autopilot.state.lateralMode = 'ILS';
+                autopilot.state.atEngaged = true;
+                autopilot.state.spdBugKt = dmeNm > 6 ? 175 : 148;
+                if (dmeNm < 6 && stepTel.iasKt < 220) {
+                  controls.state.gearDown = true;
+                }
+              }
+            }
+          }
+
           const activeNavLeg = flightPlan.getActiveLeg(fdm.position.x, fdm.position.z);
           autopilot.update(FIXED_DT, fdm, stepTel, controls.state, activeIls, activeNavLeg);
           controls.stickRoll = controls.state.roll;
