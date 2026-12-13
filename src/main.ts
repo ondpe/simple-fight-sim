@@ -628,11 +628,12 @@ async function bootstrap(): Promise<void> {
         }
         return;
       }
+      const curHdg = fdm.getTelemetry(terrain, controls.state).headingDeg;
       if (avionics.mode === 'AA') {
-        avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
+        avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position, curHdg);
       } else {
         const harmSelected = avionics.mode === 'AG' && loadout.selectedAgId === 'agm88';
-        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected);
+        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected, curHdg);
       }
     },
     onSelectMissionObjective: () => {
@@ -745,6 +746,7 @@ async function bootstrap(): Promise<void> {
   const combatAudio = new CombatAudio();
   let loadout = createDefaultLoadout();
   let playerHealthPct = 100;
+  let autoSwitchTargetTimer = 0;
   let sortieTimeSec = 0;
   let takeoffLogged = false;
   const sortieEvents: SortieEvent[] = [];
@@ -757,6 +759,9 @@ async function bootstrap(): Promise<void> {
       combatAudio.playExplosion(true);
       combatAudio.playKillChime();
       targetComplexes.markTargetDestroyed(t.id);
+      if (avionics.getLockedTarget()?.id === t.id) {
+        autoSwitchTargetTimer = 5.0;
+      }
       navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
       const tag =
         activeMission?.primary.id === t.id ? '[PRI] ' : activeMission?.secondary.id === t.id ? '[SEC] ' : '';
@@ -1666,9 +1671,26 @@ async function bootstrap(): Promise<void> {
         bankRad: f.bankRad,
         label: f.spec.type,
       })),
-      threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z, guidance: m.guidance })),
+      threats.incomingMissiles.map((m) => ({
+        x: m.pos.x,
+        z: m.pos.z,
+        guidance: m.guidance,
+        spoofed: m.spoofed,
+      })),
       combatWorld.getActiveOrdnancePositions().map((o) => ({ x: o.pos.x, z: o.pos.z })),
     );
+    if (!paused && autoSwitchTargetTimer > 0) {
+      autoSwitchTargetTimer -= simDt;
+      if (autoSwitchTargetTimer <= 0) {
+        autoSwitchTargetTimer = 0;
+        if (avionics.mode === 'AA') {
+          avionics.cycleAirTarget(threats.getActiveFighters(), 1, fdm.position, telemetry.headingDeg);
+        } else if (avionics.mode === 'AG') {
+          const harmSelected = loadout.selectedAgId === 'agm88';
+          avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, 1, harmSelected, telemetry.headingDeg);
+        }
+      }
+    }
     navMap.setCombatTargets(
       targets,
       avionics.destroyedIds,

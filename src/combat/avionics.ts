@@ -224,19 +224,41 @@ export class CombatAvionics {
     return false;
   }
 
-  cycleTargetByDistance(acX: number, acZ: number, dir: 1 | -1 = 1, radarOnly = false): void {
-    const alive: { idx: number; dist: number }[] = [];
+  cycleTargetByDistance(
+    acX: number,
+    acZ: number,
+    dir: 1 | -1 = 1,
+    radarOnly = false,
+    headingDeg?: number,
+  ): void {
+    const alive: { idx: number; dist: number; inFront: boolean }[] = [];
+    const hdgRad = headingDeg !== undefined ? (headingDeg * Math.PI) / 180 : null;
+    const fwdX = hdgRad !== null ? Math.sin(hdgRad) : 0;
+    const fwdZ = hdgRad !== null ? -Math.cos(hdgRad) : -1;
+
     for (let i = 0; i < this.targets.length; i++) {
       const t = this.targets[i];
       if (this.destroyedIds.has(t.id)) continue;
       if (radarOnly && !this.isRadarTarget(t)) continue;
-      alive.push({ idx: i, dist: Math.hypot(t.x - acX, t.z - acZ) });
+      const dx = t.x - acX;
+      const dz = t.z - acZ;
+      const dist = Math.hypot(dx, dz);
+      let inFront = true;
+      if (hdgRad !== null && dist > 1) {
+        const dot = (dx * fwdX + dz * fwdZ) / dist;
+        inFront = dot > 0.25; // ~±75° forward sector
+      }
+      alive.push({ idx: i, dist, inFront });
     }
     if (alive.length === 0) return;
-    alive.sort((a, b) => a.dist - b.dist);
-    const curPos = alive.findIndex((a) => a.idx === this.lockedIndex);
-    const nextPos = curPos === -1 ? 0 : (curPos + dir + alive.length) % alive.length;
-    this.lockedIndex = alive[nextPos].idx;
+
+    const frontOnly = alive.filter((a) => a.inFront);
+    const pool = frontOnly.length > 0 ? frontOnly : alive;
+    pool.sort((a, b) => a.dist - b.dist);
+
+    const curPos = pool.findIndex((a) => a.idx === this.lockedIndex);
+    const nextPos = curPos === -1 ? 0 : (curPos + dir + pool.length) % pool.length;
+    this.lockedIndex = pool[nextPos].idx;
   }
 
   toggleUserTarget(targetId: string): boolean {
@@ -379,17 +401,36 @@ export class CombatAvionics {
 
   private lockedAirId: string | null = null;
 
-  cycleAirTarget(airTargets: { id: string; pos?: THREE.Vector3 }[], dir: 1 | -1 = 1, acPos?: THREE.Vector3): void {
+  cycleAirTarget(
+    airTargets: { id: string; pos?: THREE.Vector3 }[],
+    dir: 1 | -1 = 1,
+    acPos?: THREE.Vector3,
+    headingDeg?: number,
+  ): void {
     if (airTargets.length === 0) {
       this.lockedAirId = null;
       return;
     }
-    const list = acPos
-      ? [...airTargets].sort((a, b) => (a.pos ? a.pos.distanceTo(acPos) : Infinity) - (b.pos ? b.pos.distanceTo(acPos) : Infinity))
-      : airTargets;
-    const idx = list.findIndex((a) => a.id === this.lockedAirId);
-    const next = idx === -1 ? 0 : (idx + dir + list.length) % list.length;
-    this.lockedAirId = list[next].id;
+    let pool = [...airTargets];
+    if (acPos && headingDeg !== undefined) {
+      const hdgRad = (headingDeg * Math.PI) / 180;
+      const fwdX = Math.sin(hdgRad);
+      const fwdZ = -Math.cos(hdgRad);
+      const front = pool.filter((a) => {
+        if (!a.pos) return true;
+        const dx = a.pos.x - acPos.x;
+        const dz = a.pos.z - acPos.z;
+        const d = Math.hypot(dx, dz);
+        return d <= 1 || (dx * fwdX + dz * fwdZ) / d > 0.25;
+      });
+      if (front.length > 0) pool = front;
+    }
+    if (acPos) {
+      pool.sort((a, b) => (a.pos ? a.pos.distanceTo(acPos) : Infinity) - (b.pos ? b.pos.distanceTo(acPos) : Infinity));
+    }
+    const idx = pool.findIndex((a) => a.id === this.lockedAirId);
+    const next = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length;
+    this.lockedAirId = pool[next].id;
   }
 
   getLockedAirTargetId(): string | null {

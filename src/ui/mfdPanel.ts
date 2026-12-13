@@ -143,7 +143,7 @@ export class F15MfdConsole {
       bankRad: number;
       label: string;
     }[] = [],
-    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[] = [],
+    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual'; spoofed?: boolean }[] = [],
     friendlyOrdnance: { x: number; z: number }[] = [],
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
@@ -164,7 +164,7 @@ export class F15MfdConsole {
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
     fighters: { id: string; x: number; y: number; z: number; label: string }[],
-    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[],
+    incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual'; spoofed?: boolean }[],
     friendlyOrdnance: { x: number; z: number }[],
   ): void {
     const ctx = this.hsdCtx;
@@ -385,13 +385,14 @@ export class F15MfdConsole {
       ctx.fill();
     }
 
-    // Draw incoming enemy missiles with F-15 SE2 blinking threat colors:
-    // Yellow blinking = IR (Flare), Red blinking = Radar (Chaff), Yellow/Red alternating = Dual (ECM + Maneuver)
+    // Draw incoming enemy missiles: spoofed/evaded = muted gray, active = F-15 SE2 blinking threat colors
     const blinkOn = Math.floor(performance.now() / 160) % 2 === 0;
     for (const m of incomingMissiles) {
       const [sx, sy] = toScreen(m.x, m.z);
       if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
-      if (m.guidance === 'dual') {
+      if (m.spoofed) {
+        ctx.fillStyle = '#64748b';
+      } else if (m.guidance === 'dual') {
         ctx.fillStyle = blinkOn ? '#ffe033' : '#ff3333';
       } else if (m.guidance === 'radar') {
         ctx.fillStyle = blinkOn ? '#ff3333' : 'rgba(255, 51, 51, 0.35)';
@@ -399,7 +400,7 @@ export class F15MfdConsole {
         ctx.fillStyle = blinkOn ? '#ffe033' : 'rgba(255, 224, 51, 0.35)';
       }
       ctx.beginPath();
-      ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
+      ctx.arc(sx, sy, m.spoofed ? 2.6 : 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
 
