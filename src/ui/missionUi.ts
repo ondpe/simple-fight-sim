@@ -155,10 +155,14 @@ export class MissionModalController {
           </div>
           <div class="tgt-card" style="grid-column:1/-1;padding:8px;border-color:rgba(56,189,248,0.35);background:rgba(4,12,18,0.88);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font:600 10px monospace;color:#94a3b8;letter-spacing:0.05em;">
-              <span>STRATEGIC PLANNING MAP — CLICK TARGET TO MARK/UNMARK <span style="color:#e879f9;">USR</span></span>
-              <span style="color:#64748b;">[Shift+F] Fullscreen</span>
+              <span>STRATEGIC PLANNING MAP — CLICK TO MARK <span style="color:#e879f9;">USR</span> • DRAG/SCROLL</span>
+              <span style="display:flex;gap:4px;">
+                <button id="bmap-zout" type="button" style="background:rgba(30,41,59,0.8);border:1px solid rgba(56,189,248,0.35);color:#cbd5e1;font:700 10px monospace;padding:1px 6px;border-radius:3px;cursor:pointer;">−</button>
+                <button id="bmap-zin" type="button" style="background:rgba(30,41,59,0.8);border:1px solid rgba(56,189,248,0.35);color:#cbd5e1;font:700 10px monospace;padding:1px 6px;border-radius:3px;cursor:pointer;">+</button>
+                <button id="bmap-fit" type="button" style="background:rgba(30,41,59,0.8);border:1px solid rgba(56,189,248,0.35);color:#67e8f9;font:700 10px monospace;padding:1px 6px;border-radius:3px;cursor:pointer;">FIT</button>
+              </span>
             </div>
-            <canvas id="briefing-map" width="560" height="190" style="width:100%;height:auto;display:block;border-radius:4px;background:#040d14;cursor:crosshair;"></canvas>
+            <canvas id="briefing-map" width="560" height="190" style="width:100%;height:auto;display:block;border-radius:4px;background:#040d14;cursor:grab;"></canvas>
           </div>
         </div>
 
@@ -312,14 +316,21 @@ export class MissionModalController {
       const h = bCanvas.height;
       const spanX = Math.max(1, maxX - minX);
       const spanZ = Math.max(1, maxZ - minZ);
-      const scale = Math.min((w - 24) / spanX, (h - 24) / spanZ);
-      const offX = (w - spanX * scale) * 0.5;
-      const offY = (h - spanZ * scale) * 0.5;
-      const toXY = (x: number, z: number): [number, number] => [offX + (x - minX) * scale, offY + (z - minZ) * scale];
+      const baseScale = Math.min((w - 24) / spanX, (h - 24) / spanZ);
+      let zoom = 1.0;
+      let viewCenterX = (minX + maxX) * 0.5;
+      let viewCenterZ = (minZ + maxZ) * 0.5;
+
+      const curScale = () => baseScale * zoom;
+      const toXY = (x: number, z: number): [number, number] => [
+        w * 0.5 + (x - viewCenterX) * curScale(),
+        h * 0.5 + (z - viewCenterZ) * curScale(),
+      ];
 
       const drawBriefingMap = () => {
         if (!ctx) return;
         const usrSet = new Set(this.callbacks.getUserTargetIds?.() ?? []);
+        const sc = curScale();
         ctx.fillStyle = '#040d14';
         ctx.fillRect(0, 0, w, h);
 
@@ -348,7 +359,7 @@ export class MissionModalController {
         for (const t of allTargets) {
           if (destroyedSet.has(t.id) || t.samRangeKm <= 0) continue;
           const [tx, ty] = toXY(t.x, t.z);
-          const rPx = t.samRangeKm * 1000 * scale;
+          const rPx = t.samRangeKm * 1000 * sc;
           if (rPx < 2) continue;
           ctx.beginPath();
           ctx.arc(tx, ty, rPx, 0, Math.PI * 2);
@@ -362,7 +373,7 @@ export class MissionModalController {
           const isHomeOrRtb = ap.icao === mission.homeBaseIcao || ap.icao === mission.rtbBaseIcao;
           ctx.fillStyle = ap.faction === 'enemy' ? 'rgba(248,113,113,0.45)' : isHomeOrRtb ? '#22d3ee' : 'rgba(34,211,238,0.55)';
           ctx.fillRect(ax - 2.5, ay - 2.5, 5, 5);
-          if (isHomeOrRtb) ctx.fillText(ap.icao, ax + 5, ay + 3);
+          if (isHomeOrRtb || zoom >= 2.2) ctx.fillText(ap.icao, ax + 5, ay + 3);
         }
 
         for (const t of allTargets) {
@@ -389,28 +400,98 @@ export class MissionModalController {
           if (isUsr || isPri || isSec) {
             ctx.font = 'bold 8.5px monospace';
             ctx.fillText(isUsr ? 'USR' : isPri ? 'PRI' : 'SEC', tx + 6, ty + 3);
+          } else if (zoom >= 2.2) {
+            ctx.font = '8px monospace';
+            ctx.fillText(t.name.slice(0, 18), tx + 5, ty + 3);
           }
         }
       };
 
       drawBriefingMap();
-      bCanvas.onclick = (ev) => {
-        const rect = bCanvas.getBoundingClientRect();
-        const cx = ((ev.clientX - rect.left) / rect.width) * w;
-        const cy = ((ev.clientY - rect.top) / rect.height) * h;
-        let best: MilitaryTargetData | null = null;
-        let bestD = 14;
-        for (const t of allTargets) {
-          if (destroyedSet.has(t.id)) continue;
-          const [tx, ty] = toXY(t.x, t.z);
-          const d = Math.hypot(tx - cx, ty - cy);
-          if (d < bestD) { bestD = d; best = t; }
-        }
-        if (best) {
-          this.callbacks.onToggleUserTarget?.(best.id);
-          drawBriefingMap();
-        }
+
+      // Zoom buttons (+ / - / FIT)
+      const applyZoom = (factor: number) => {
+        zoom = Math.max(0.8, Math.min(8.0, zoom * factor));
+        drawBriefingMap();
       };
+      (this.overlay.querySelector('#bmap-zin') as HTMLButtonElement | null)?.addEventListener('click', () => applyZoom(1.4));
+      (this.overlay.querySelector('#bmap-zout') as HTMLButtonElement | null)?.addEventListener('click', () => applyZoom(1 / 1.4));
+      (this.overlay.querySelector('#bmap-fit') as HTMLButtonElement | null)?.addEventListener('click', () => {
+        zoom = 1.0;
+        viewCenterX = (minX + maxX) * 0.5;
+        viewCenterZ = (minZ + maxZ) * 0.5;
+        drawBriefingMap();
+      });
+
+      // Mouse wheel zoom around cursor
+      bCanvas.addEventListener(
+        'wheel',
+        (ev) => {
+          ev.preventDefault();
+          const rect = bCanvas.getBoundingClientRect();
+          const mx = ((ev.clientX - rect.left) / rect.width) * w;
+          const my = ((ev.clientY - rect.top) / rect.height) * h;
+          const beforeX = viewCenterX + (mx - w * 0.5) / curScale();
+          const beforeZ = viewCenterZ + (my - h * 0.5) / curScale();
+          const factor = ev.deltaY < 0 ? 1.22 : 1 / 1.22;
+          zoom = Math.max(0.8, Math.min(8.0, zoom * factor));
+          viewCenterX = beforeX - (mx - w * 0.5) / curScale();
+          viewCenterZ = beforeZ - (my - h * 0.5) / curScale();
+          drawBriefingMap();
+        },
+        { passive: false },
+      );
+
+      // Drag to pan, short click to mark/unmark USR target
+      let dragging = false;
+      let startClientX = 0;
+      let startClientY = 0;
+      let lastClientX = 0;
+      let lastClientY = 0;
+      let movedPx = 0;
+
+      bCanvas.addEventListener('pointerdown', (ev) => {
+        dragging = true;
+        movedPx = 0;
+        startClientX = lastClientX = ev.clientX;
+        startClientY = lastClientY = ev.clientY;
+        bCanvas.style.cursor = 'grabbing';
+        bCanvas.setPointerCapture(ev.pointerId);
+      });
+      bCanvas.addEventListener('pointermove', (ev) => {
+        if (!dragging) return;
+        const rect = bCanvas.getBoundingClientRect();
+        const dxCanvas = ((ev.clientX - lastClientX) / rect.width) * w;
+        const dyCanvas = ((ev.clientY - lastClientY) / rect.height) * h;
+        movedPx += Math.hypot(ev.clientX - lastClientX, ev.clientY - lastClientY);
+        lastClientX = ev.clientX;
+        lastClientY = ev.clientY;
+        viewCenterX -= dxCanvas / curScale();
+        viewCenterZ -= dyCanvas / curScale();
+        drawBriefingMap();
+      });
+      bCanvas.addEventListener('pointerup', (ev) => {
+        if (!dragging) return;
+        dragging = false;
+        bCanvas.style.cursor = 'grab';
+        if (movedPx < 6 && Math.hypot(ev.clientX - startClientX, ev.clientY - startClientY) < 6) {
+          const rect = bCanvas.getBoundingClientRect();
+          const cx = ((ev.clientX - rect.left) / rect.width) * w;
+          const cy = ((ev.clientY - rect.top) / rect.height) * h;
+          let best: MilitaryTargetData | null = null;
+          let bestD = 14;
+          for (const t of allTargets) {
+            if (destroyedSet.has(t.id)) continue;
+            const [tx, ty] = toXY(t.x, t.z);
+            const d = Math.hypot(tx - cx, ty - cy);
+            if (d < bestD) { bestD = d; best = t; }
+          }
+          if (best) {
+            this.callbacks.onToggleUserTarget?.(best.id);
+            drawBriefingMap();
+          }
+        }
+      });
     }
 
     this.overlay.classList.add('open');
