@@ -246,6 +246,128 @@
       "x": 49466,
       "z": 52877,
       "elevationM": 291.3
+    },
+    {
+      "id": "ne_fico_bunker",
+      "name": "Fico's Command Bunker (Ficův bunkr)",
+      "category": "command_bunker",
+      "faction": "enemy",
+      "lat": 48.285,
+      "lon": 17.265,
+      "headingDeg": 120,
+      "radiusM": 340,
+      "samType": "SA-11",
+      "samRangeKm": 24,
+      "points": 2200,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Deeply fortified political-military command bunker hidden in the Little Carpathians above Bratislava.",
+      "x": -87200,
+      "z": 85100,
+      "elevationM": 265.0
+    },
+    {
+      "id": "ne_bryndza_depot",
+      "name": "Strategic Bryndza Reserve Depot (Sklad brynzy)",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 49.082,
+      "lon": 19.615,
+      "headingDeg": 45,
+      "radiusM": 380,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1600,
+      "missionKinds": [
+        "destroy",
+        "recon"
+      ],
+      "description": "Heavily guarded Liptov mountain warehouse holding strategic dairy rations for the eastern front.",
+      "x": 85400,
+      "z": -3500,
+      "elevationM": 577.0
+    },
+    {
+      "id": "ne_mutant_bears",
+      "name": "Mutant Bear Training Center (Výcvikové středisko zmutovaných medvědů)",
+      "category": "supply_depot",
+      "faction": "enemy",
+      "lat": 49.125,
+      "lon": 20.245,
+      "headingDeg": 200,
+      "radiusM": 420,
+      "samType": "SA-8B",
+      "samRangeKm": 14,
+      "points": 1950,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Top-secret Tatra bio-facility training armored mountain bears for Carpathian forest ambushes.",
+      "x": 131200,
+      "z": -8400,
+      "elevationM": 785.0
+    },
+    {
+      "id": "ne_kamzik_tv",
+      "name": "Kamzík Propaganda & EW Radar Tower",
+      "category": "radar_site",
+      "faction": "enemy",
+      "lat": 48.183,
+      "lon": 17.095,
+      "headingDeg": 270,
+      "radiusM": 280,
+      "samType": "SA-8B",
+      "samRangeKm": 16,
+      "points": 1500,
+      "missionKinds": [
+        "destroy",
+        "sead"
+      ],
+      "description": "Bratislava hilltop broadcast & electronic warfare tower jamming NATO tactical links.",
+      "x": -99800,
+      "z": 96400,
+      "elevationM": 438.0
+    },
+    {
+      "id": "ne_borovicka_plant",
+      "name": "Spišská Borovička Fuel & Munitions Plant",
+      "category": "oil_refinery",
+      "faction": "enemy",
+      "lat": 48.945,
+      "lon": 20.562,
+      "headingDeg": 80,
+      "radiusM": 400,
+      "samType": "SA-13",
+      "samRangeKm": 11,
+      "points": 1700,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Dual-use high-proof distillery converted into rocket-fuel and morale-supply plant.",
+      "x": 154500,
+      "z": 11600,
+      "elevationM": 460.0
+    },
+    {
+      "id": "ne_vah_bridge",
+      "name": "Váh River Strategic Rail Bridge (Trenčín)",
+      "category": "bridge",
+      "faction": "enemy",
+      "lat": 48.895,
+      "lon": 18.042,
+      "headingDeg": 310,
+      "radiusM": 300,
+      "samType": "SA-13",
+      "samRangeKm": 10,
+      "points": 1550,
+      "missionKinds": [
+        "destroy"
+      ],
+      "description": "Key railway crossing over the Váh river feeding armored reinforcements toward Moravia.",
+      "x": -29800,
+      "z": 17200,
+      "elevationM": 212.0
     }
   ]
 }

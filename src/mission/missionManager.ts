@@ -205,6 +205,8 @@ export interface MissionBriefing {
   rtbBaseIcao: string;
   rtbBaseName: string;
   rtbDistFromSecNm: number;
+  briefingSummary: string;
+  riskNotes: string;
 }
 
 export type SortieEventKind =
@@ -347,16 +349,49 @@ export function generateMission(
       t.category === 'command_bunker' ||
       t.category === 'scud_site' ||
       t.category === 'airbase_has' ||
+      t.category === 'supply_depot' ||
+      t.category === 'bridge' ||
       t.category === 'sam_site',
   );
   const pool = primaryPool.length >= 2 ? primaryPool : targets;
-  const primary = pool[Math.floor(Math.random() * pool.length)];
 
-  // Pick a distinct secondary target reasonably close to primary so sortie flows nicely
+  // Strategist planner: score targets for low-risk flyable corridor (avoid overlapping heavy SAMs along ingress)
+  const countCorridorSams = (ax: number, az: number, bx: number, bz: number): MilitaryTargetData[] => {
+    const abx = bx - ax;
+    const abz = bz - az;
+    const lenSq = Math.max(1, abx * abx + abz * abz);
+    return targets.filter((s) => {
+      if (s.samRangeKm <= 0) return false;
+      const t = Math.max(0, Math.min(1, ((s.x - ax) * abx + (s.z - az) * abz) / lenSq));
+      const cx = ax + abx * t;
+      const cz = az + abz * t;
+      return Math.hypot(s.x - cx, s.z - cz) < s.samRangeKm * 1000 * 0.9;
+    });
+  };
+
+  const scoredPrimaries = pool
+    .map((t) => {
+      const distKm = Math.hypot(t.x - base.x, t.z - base.z) / 1000;
+      const sams = countCorridorSams(base.x, base.z, t.x, t.z);
+      const samPenalty = sams.reduce((acc, s) => acc + (s.samType === 'SA-10' || s.samType === 'SA-11' ? 2.2 : 1.0), 0);
+      // Prefer realistic strike distance (35–160 km) with minimal SAM exposure
+      const distPenalty = distKm < 25 ? 2 : distKm > 180 ? (distKm - 180) * 0.03 : 0;
+      return { t, score: samPenalty + distPenalty + Math.random() * 1.4 };
+    })
+    .sort((a, b) => a.score - b.score);
+
+  const topSlice = scoredPrimaries.slice(0, Math.min(5, scoredPrimaries.length));
+  const primary = topSlice[Math.floor(Math.random() * topSlice.length)]?.t ?? pool[0];
+
+  // Pick a distinct secondary target near primary & along a logical return corridor
   const candidates = targets
     .filter((t) => t.id !== primary.id)
-    .sort((a, b) => Math.hypot(a.x - primary.x, a.z - primary.z) - Math.hypot(b.x - primary.x, b.z - primary.z));
-  const nearSlice = candidates.slice(0, Math.min(6, candidates.length));
+    .sort((a, b) => {
+      const da = Math.hypot(a.x - primary.x, a.z - primary.z) + Math.hypot(a.x - base.x, a.z - base.z) * 0.25;
+      const db = Math.hypot(b.x - primary.x, b.z - primary.z) + Math.hypot(b.x - base.x, b.z - base.z) * 0.25;
+      return da - db;
+    });
+  const nearSlice = candidates.slice(0, Math.min(4, candidates.length));
   const secondary = nearSlice[Math.floor(Math.random() * nearSlice.length)] ?? candidates[0] ?? primary;
 
   const primaryDistNm = Math.hypot(primary.x - base.x, primary.z - base.z) * M_TO_NM;
@@ -376,6 +411,29 @@ export function generateMission(
   const rtbDistFromSecNm = bestRtbDistM * M_TO_NM;
   const codename = CODENAMES[Math.floor(Math.random() * CODENAMES.length)];
 
+  // Generate concise strategist pre-mission briefing & risk assessment
+  const routeSams = countCorridorSams(base.x, base.z, primary.x, primary.z);
+  const heavySams = routeSams.filter((s) => s.samType === 'SA-10' || s.samType === 'SA-11' || s.samType === 'Hawk');
+  const briefingSummary =
+    `Depart ${base.icao} (${base.name}) and strike ${primary.name} (${primaryDistNm.toFixed(0)} NM), ` +
+    `then hit secondary target ${secondary.name} before recovering at ${rtbBase.icao}. ` +
+    `Engage hostile CAP fighters and SAM radars of opportunity along the corridor.`;
+
+  const riskParts: string[] = [];
+  if (heavySams.length > 0) {
+    riskParts.push(
+      `Heavy dual-mode SAMs (${[...new Set(heavySams.map((s) => s.samType))].join(', ')}) near corridor — use HARM, ECM [E], or stealth dry thrust.`,
+    );
+  } else if (routeSams.length > 0) {
+    riskParts.push(
+      `Light/medium SAMs (${[...new Set(routeSams.map((s) => s.samType))].join(', ')}) along route — stay above 15,000 ft or mask below 160 ft AGL.`,
+    );
+  } else {
+    riskParts.push('Low SAM density along ingress corridor — clean stand-off strike profile.');
+  }
+  riskParts.push('Watch for enemy CAP interceptors on HSD (Red=below, Pink=level, Yellow=above).');
+  const riskNotes = riskParts.join(' ');
+
   return {
     id: `m_${Date.now()}`,
     theaterId,
@@ -391,6 +449,8 @@ export function generateMission(
     rtbBaseIcao: rtbBase.icao,
     rtbBaseName: rtbBase.name,
     rtbDistFromSecNm,
+    briefingSummary,
+    riskNotes,
   };
 }
 

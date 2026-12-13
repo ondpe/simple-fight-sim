@@ -147,6 +147,6 @@
     "maxGLoad": 11.5,
     "minGLoad": -4.5,
     "maxTouchdownMps": 7.8,
-    "stealthRcsFactor": 0.45
+    "stealthRcsFactor": 0.22
   }
 }

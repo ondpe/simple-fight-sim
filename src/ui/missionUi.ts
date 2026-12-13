@@ -146,6 +146,11 @@ export class MissionModalController {
             <div class="tgt-name">${mission.rtbBaseName} (${mission.rtbBaseIcao})</div>
             <div class="tgt-meta">${mission.rtbDistFromSecNm.toFixed(0)} NM from Secondary • Route: ${mission.homeBaseIcao} → PRI → SEC → ${mission.rtbBaseIcao}</div>
           </div>
+          <div class="tgt-card" style="grid-column:1/-1;border-color:rgba(250,204,21,0.35);background:rgba(15,23,42,0.72);">
+            <div class="tgt-tag" style="color:#facc15;">TACTICAL BRIEFING &amp; RISKS</div>
+            <div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-top:3px;">${mission.briefingSummary}</div>
+            <div style="font-size:11.5px;line-height:1.4;color:#fca5a5;margin-top:5px;">⚠ ${mission.riskNotes}</div>
+          </div>
         </div>
 
         <div class="mission-form">

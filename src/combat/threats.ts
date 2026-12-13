@@ -15,13 +15,13 @@ export interface EnemyAircraftSpec {
   points: number;
 }
 
-/** Enemy aircraft specs derived from f15se2-ex aircraftTypes[] */
+/** Enemy aircraft specs derived from f15se2-ex aircraftTypes[] with realistic speed & turn envelopes */
 export const ENEMY_AIRCRAFT_SPECS: EnemyAircraftSpec[] = [
   {
     type: 'MiG-23',
     natoName: 'Flogger',
-    cruiseSpeedMps: 235,
-    turnRateRadS: 0.42,
+    cruiseSpeedMps: 245,
+    turnRateRadS: 0.36,
     missileName: 'AA-7',
     missileGuidance: 'radar',
     missileRangeM: 16000,
@@ -29,10 +29,21 @@ export const ENEMY_AIRCRAFT_SPECS: EnemyAircraftSpec[] = [
     points: 1200,
   },
   {
+    type: 'MiG-25',
+    natoName: 'Foxbat',
+    cruiseSpeedMps: 315,
+    turnRateRadS: 0.24,
+    missileName: 'AA-6',
+    missileGuidance: 'radar',
+    missileRangeM: 24000,
+    missileSpeedMps: 820,
+    points: 1600,
+  },
+  {
     type: 'MiG-29',
     natoName: 'Fulcrum',
-    cruiseSpeedMps: 255,
-    turnRateRadS: 0.62,
+    cruiseSpeedMps: 260,
+    turnRateRadS: 0.56,
     missileName: 'AA-10',
     missileGuidance: 'radar',
     missileRangeM: 22000,
@@ -42,8 +53,8 @@ export const ENEMY_AIRCRAFT_SPECS: EnemyAircraftSpec[] = [
   {
     type: 'Su-27',
     natoName: 'Flanker',
-    cruiseSpeedMps: 265,
-    turnRateRadS: 0.58,
+    cruiseSpeedMps: 270,
+    turnRateRadS: 0.52,
     missileName: 'AA-10',
     missileGuidance: 'radar',
     missileRangeM: 24000,
@@ -53,8 +64,8 @@ export const ENEMY_AIRCRAFT_SPECS: EnemyAircraftSpec[] = [
   {
     type: 'Mirage F-1',
     natoName: 'Mirage',
-    cruiseSpeedMps: 240,
-    turnRateRadS: 0.48,
+    cruiseSpeedMps: 235,
+    turnRateRadS: 0.44,
     missileName: 'AA-8',
     missileGuidance: 'ir',
     missileRangeM: 11000,
@@ -474,21 +485,21 @@ export class ThreatManager {
             this.events.onMissileEvaded(m.name);
           }
         }
-        // 3) Classic F-15 SE2 90-degree high-G break turn (beaming perpendicular to incoming missile) or overshoot
-        if (!m.spoofed && m.ageSec > 1.0 && distToPlayerNow < 2000) {
+        // 3) Simplified F-15 SE2 break-turn evasion & overshoot (reliable, arcade-friendly escape maneuver)
+        if (!m.spoofed && m.ageSec > 0.8 && distToPlayerNow < 2600) {
           _toPlayer.copy(acPos).sub(m.pos).normalize();
           const acSpd = acVel.length();
           // Overshoot check: missile passed the aircraft and cannot turn 180 deg back
-          if (distToPlayerNow < 550 && _dir.dot(_toPlayer) < 0.15) {
+          if (distToPlayerNow < 750 && _dir.dot(_toPlayer) < 0.25) {
             m.spoofed = true;
             this.events.onMissileEvaded(m.name);
-          } else if (acSpd > 115 && Math.abs(playerGLoad) >= 4.2 && distToPlayerNow < 1500) {
-            // Perpendicular (~60°..120°) high-G break maneuver defeats missile seeker / g-limit
+          } else if (acSpd > 95 && Math.abs(playerGLoad) >= 2.8 && distToPlayerNow < 2400) {
+            // Turning ~45°..135° across missile flight path with moderate-to-hard G breaks lock
             const aspectCos = Math.abs(
               (_toPlayer.x * acVel.x + _toPlayer.y * acVel.y + _toPlayer.z * acVel.z) / acSpd,
             );
-            if (aspectCos < 0.5) {
-              const breakChance = Math.min(0.95, dt * (2.2 + (Math.abs(playerGLoad) - 4.0) * 0.65));
+            if (aspectCos < 0.72) {
+              const breakChance = Math.min(0.98, dt * (3.8 + (Math.abs(playerGLoad) - 2.6) * 0.85));
               if (Math.random() < breakChance) {
                 m.spoofed = true;
                 this.events.onMissileEvaded(m.name);

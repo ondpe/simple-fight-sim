@@ -642,11 +642,30 @@ export class FlightDynamicsModel {
           }
         }
       } else {
-        const maxQ = inputs.pitch > 0 ? 0.95 : 0.48;
+        const spdSafe = Math.max(80, this.velocity.length());
+        const gLimitPosQ = Math.min(0.95, ((8.8 - 1.0) * G) / spdSafe);
+        const gLimitNegQ = Math.min(0.45, ((2.2 + 1.0) * G) / spdSafe);
+        const maxQ = inputs.pitch > 0 ? gLimitPosQ : gLimitNegQ;
         fbwTargetQ = inputs.pitch * maxQ * auth;
       }
-      const pitchBlend = 1 - Math.exp(-9.0 * dt);
+      const pitchBlend = 1 - Math.exp(-10.0 * dt);
       this.angularVelocity.x = wx + (fbwTargetQ - wx) * pitchBlend;
+
+      // Direct F-15 SE2 roll-rate FBW + zero sideslip
+      const fbwTargetR = -inputs.roll * 2.15 * auth;
+      const rollBlend = 1 - Math.exp(-11.0 * dt);
+      this.angularVelocity.z = wz + (fbwTargetR - wz) * rollBlend;
+      this.angularVelocity.y *= Math.exp(-6.0 * dt);
+
+      // Gentle F-15 SE2 nose-pointing velocity alignment (keeps flight crisp & effortless)
+      const spdAlign = this.velocity.length();
+      if (spdAlign > 65) {
+        _forward.set(0, 0, -1).applyQuaternion(this.orientation);
+        const alignBlend = 1 - Math.exp(-1.6 * dt);
+        this.velocity.x += (_forward.x * spdAlign - this.velocity.x) * alignBlend;
+        this.velocity.y += (_forward.y * spdAlign - this.velocity.y) * alignBlend;
+        this.velocity.z += (_forward.z * spdAlign - this.velocity.z) * alignBlend;
+      }
     }
 
     // Integrate quaternion: q(t+dt) = q(t) * exp(0.5 * omega * dt)
@@ -738,7 +757,7 @@ export class FlightDynamicsModel {
         } else {
           this.overspeedSec = Math.max(0, this.overspeedSec - dt * 2);
         }
-        if (this.overspeedSec > 1.0) {
+        if (!isFighterFbw && this.overspeedSec > 1.0) {
           triggerCrash(
             'overstress',
             'Překročení max. rychlosti (Vne)',

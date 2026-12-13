@@ -1440,6 +1440,7 @@ async function bootstrap(): Promise<void> {
         label: f.spec.type,
       })),
       threats.incomingMissiles.filter((m) => !m.spoofed).map((m) => ({ x: m.pos.x, z: m.pos.z, guidance: m.guidance })),
+      combatWorld.getActiveOrdnancePositions().map((o) => ({ x: o.pos.x, z: o.pos.z })),
     );
     navMap.setCombatTargets(
       targets,
@@ -1460,19 +1461,19 @@ async function bootstrap(): Promise<void> {
       );
     }
 
-    // Gradual G-LOC (Blackout / Redout) simulation instead of catastrophic over-G crash
+    // Gradual G-LOC (Blackout / Redout) pushed to extreme G-loads with slow buildup
     if (fdm.crashed || fdm.onGround) {
       gLocLevel = 0;
     } else if (!paused) {
       const g = telemetry.gLoad;
-      if (g > 5.5) {
-        gLocLevel = Math.min(1, gLocLevel + (g - 5.5) * 0.28 * rawDt);
-      } else if (g < -2.0) {
-        gLocLevel = Math.max(-1, gLocLevel + (g + 2.0) * 0.35 * rawDt);
+      if (g > 7.5) {
+        gLocLevel = Math.min(1, gLocLevel + (g - 7.5) * 0.11 * rawDt);
+      } else if (g < -3.0) {
+        gLocLevel = Math.max(-1, gLocLevel + (g + 3.0) * 0.15 * rawDt);
       } else {
         // Recover consciousness smoothly once G is unloaded
-        if (gLocLevel > 0) gLocLevel = Math.max(0, gLocLevel - 0.55 * rawDt);
-        else if (gLocLevel < 0) gLocLevel = Math.min(0, gLocLevel + 0.55 * rawDt);
+        if (gLocLevel > 0) gLocLevel = Math.max(0, gLocLevel - 0.65 * rawDt);
+        else if (gLocLevel < 0) gLocLevel = Math.min(0, gLocLevel + 0.65 * rawDt);
       }
       // If pilot loses consciousness (G-LOC > 0.85), gently relax stick pitch so G unloads naturally
       if (Math.abs(gLocLevel) > 0.85) {

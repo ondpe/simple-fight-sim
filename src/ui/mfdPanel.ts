@@ -144,25 +144,28 @@ export class F15MfdConsole {
       label: string;
     }[] = [],
     incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[] = [],
+    friendlyOrdnance: { x: number; z: number }[] = [],
   ): void {
     this.sweepAngle = (this.sweepAngle + dt * 1.9) % (Math.PI * 2);
     this.rangeLabel.textContent = `HSD ${combat.radarRangeNm}NM`;
     const modeLabel: Record<MasterMode, string> = { NAV: 'NAV', AA: 'A/A', AG: 'A/G' };
     this.modeBtn.textContent = modeLabel[combat.mode];
 
-    this.drawHsd(acX, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles);
+    this.drawHsd(acX, acY, acZ, tel.headingDeg, combat, destroyedIds, fighters, incomingMissiles, friendlyOrdnance);
     this.drawRwr(combat);
     this.drawTgp(acX, acY, acZ, combat, fighters);
   }
 
   private drawHsd(
     acX: number,
+    acY: number,
     acZ: number,
     headingDeg: number,
     combat: CombatAvionicsSnapshot,
     destroyedIds: Set<string>,
-    fighters: { id: string; x: number; z: number; label: string }[],
+    fighters: { id: string; x: number; y: number; z: number; label: string }[],
     incomingMissiles: { x: number; z: number; guidance?: 'ir' | 'radar' | 'dual' }[],
+    friendlyOrdnance: { x: number; z: number }[],
   ): void {
     const ctx = this.hsdCtx;
     const w = this.hsdCanvas.width;
@@ -339,14 +342,16 @@ export class F15MfdConsole {
       }
     }
 
-    // Draw live enemy fighters (red chevrons)
+    // Draw live enemy fighters color-coded by relative altitude (F-15 SE2: Red = below, Pink = same, Yellow = above)
     const lockedAirId = combat.lockedAirTarget?.id;
     for (const f of fighters) {
       const [sx, sy] = toScreen(f.x, f.z);
       if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
       const isLocked = combat.mode === 'AA' && f.id === lockedAirId;
-      ctx.fillStyle = '#ff4d4d';
-      ctx.strokeStyle = '#ff4d4d';
+      const altDiffM = f.y - acY;
+      const fCol = altDiffM < -300 ? '#ff4d4d' : altDiffM > 300 ? '#facc15' : '#f472b6';
+      ctx.fillStyle = fCol;
+      ctx.strokeStyle = fCol;
       ctx.beginPath();
       ctx.moveTo(sx, sy - 5);
       ctx.lineTo(sx + 4.5, sy + 4);
@@ -355,12 +360,22 @@ export class F15MfdConsole {
       ctx.fill();
       if (isLocked) {
         ctx.strokeRect(sx - 7, sy - 7, 14, 14);
-        ctx.strokeStyle = 'rgba(255, 77, 77, 0.5)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(sx, sy);
         ctx.stroke();
       }
+    }
+
+    // Draw own fired missiles / ordnance on HSD (bright green dots)
+    for (const o of friendlyOrdnance) {
+      const [sx, sy] = toScreen(o.x, o.z);
+      if (sx < -6 || sx > w + 6 || sy < -6 || sy > h + 6) continue;
+      ctx.fillStyle = '#39ff6a';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.8, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Draw incoming enemy missiles with F-15 SE2 blinking threat colors:
