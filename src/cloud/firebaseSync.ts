@@ -83,6 +83,7 @@ export async function saveCloudProfile(uid: string, profile: PilotProfile): Prom
       medals: profile.medals,
       captures: profile.captures,
       theaterDestroyed: profile.theaterDestroyed ?? {},
+      theaterCleared: profile.theaterCleared ?? [],
       favoritePylons: profile.favoritePylons ?? {},
       updatedAt: serverTimestamp(),
     };

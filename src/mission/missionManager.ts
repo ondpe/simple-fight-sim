@@ -91,15 +91,16 @@ export interface PilotProfile {
   medals: string[];
   captures: number;
   theaterDestroyed?: Record<string, string[]>;
+  theaterCleared?: string[];
   favoritePylons?: Record<string, PylonLoadoutConfig>;
   preferredAircraftId?: string;
 }
 
 export type TheaterId =
-  | 'persian-gulf'
-  | 'libya'
   | 'vietnam'
+  | 'libya'
   | 'central-europe'
+  | 'persian-gulf'
   | 'balkans-1999'
   | 'iran-strike'
   | 'ukraine-deep-strike'
@@ -112,76 +113,101 @@ export interface TheaterOption {
   era: string;
   year: number;
   subtitle: string;
+  situation: string;
 }
 
 export const THEATER_CATALOG: TheaterOption[] = [
   {
-    id: 'persian-gulf',
-    label: 'Persian Gulf — Desert Storm (1991)',
-    era: '1991',
-    year: 1991,
-    subtitle: 'Dhahran / USS Ranger CV-61 vs. Iraq & Kuwait',
-  },
-  {
-    id: 'balkans-1999',
-    label: 'Serbia & Balkans — Operation Allied Force (1999)',
-    era: '1999',
-    year: 1999,
-    subtitle: 'Gioia del Colle / USS Theodore Roosevelt CVN-71 / Tuzla vs. Belgrade, Batajnica & SA-3',
-  },
-  {
-    id: 'libya',
-    label: 'Libya — Gulf of Sidra / El Dorado Canyon (1986)',
-    era: '1986',
-    year: 1986,
-    subtitle: 'USS Saratoga CV-60 & USS America CV-66 vs. Tripoli, Sirte SA-5 & Ras Lanuf',
-  },
-  {
     id: 'vietnam',
-    label: 'Vietnam — Rolling Thunder / Linebacker (1972)',
+    label: '1972 — Vietnam: Rolling Thunder / Linebacker',
     era: '1972',
     year: 1972,
     subtitle: 'Yankee Station (CVA-64 / CVA-43) vs. Hanoi, Haiphong, Paul Doumer & Dragon’s Jaw',
+    situation:
+      'US Navy & Air Force strike packages launch from Yankee Station carriers in the Gulf of Tonkin against North Vietnamese (NVA) logistics, rail bridges, and airfields around Hanoi and Haiphong. Dense SA-2 Guideline SAM belts and MiG-21 interceptors defend the Red River Delta.',
+  },
+  {
+    id: 'libya',
+    label: '1986 — Libya: Gulf of Sidra / El Dorado Canyon',
+    era: '1986',
+    year: 1986,
+    subtitle: 'USS Saratoga CV-60 & USS America CV-66 vs. Tripoli, Sirte SA-5 & Ras Lanuf',
+    situation:
+      'US Sixth Fleet carrier battle groups confront Gaddafi’s Libyan Arab Air Force across the "Line of Death" in the Gulf of Sidra. Long-range SA-5 Gammon radar sites at Sirte and coastal airbases protect Tripoli command complexes and oil infrastructure.',
   },
   {
     id: 'central-europe',
-    label: 'Central Europe — Fulda Gap (1988)',
+    label: '1988 — Central Europe: Fulda Gap',
     era: '1988',
     year: 1988,
     subtitle: 'Ramstein AB & West Germany vs. Warsaw Pact SAMs & Armor',
+    situation:
+      'Cold War goes hot: Warsaw Pact armored divisions push westward through the Fulda Gap toward Frankfurt. NATO air wings operate from West German bases to smash Soviet tank columns, forward supply depots, and layered Buk/S-300 air defenses.',
+  },
+  {
+    id: 'persian-gulf',
+    label: '1991 — Persian Gulf: Operation Desert Storm',
+    era: '1991',
+    year: 1991,
+    subtitle: 'Dhahran / USS Ranger CV-61 vs. Iraq & Kuwait',
+    situation:
+      'Following Iraq’s invasion of Kuwait, Coalition air forces launch a massive air campaign from Saudi Arabia and Persian Gulf carriers. Objectives include Iraqi Scud launchers, Republican Guard airbases, command bunkers, and oil-terminal defenses.',
+  },
+  {
+    id: 'balkans-1999',
+    label: '1999 — Serbia & Balkans: Operation Allied Force',
+    era: '1999',
+    year: 1999,
+    subtitle: 'Gioia del Colle / USS Theodore Roosevelt CVN-71 / Tuzla vs. Belgrade, Batajnica & SA-3',
+    situation:
+      'NATO air forces conduct precision strikes against Yugoslav (Serbian) military infrastructure, bridges, airbases, and mobile SA-3 / SA-6 air-defense batteries from Italian bases and Adriatic carriers. Night stealth strikes are vital over Belgrade.',
   },
   {
     id: 'iran-strike',
-    label: 'Persian Gulf / Iran — US Strike (2026)',
+    label: '2026 — Persian Gulf / Iran: Strait of Hormuz Strike',
     era: 'Modern',
     year: 2026,
     subtitle: 'USS Abraham Lincoln CVN-72 & UAE vs. Strait of Hormuz / Bandar Abbas',
+    situation:
+      'Escalation in the Strait of Hormuz: US carrier air wings and allied Gulf bases strike Iranian IRGC naval bases, coastal anti-ship missile batteries, drone hubs, and S-300/Bavar-373 air defenses along Bandar Abbas and Qeshm Island.',
   },
   {
     id: 'ukraine-deep-strike',
-    label: 'Ukraine Defense — Deep Refinery Strikes (2026)',
+    label: '2026 — Ukraine Defense: Deep Rear Refinery Strikes',
     era: 'Modern',
     year: 2026,
     subtitle: 'Kharkiv / Dnipro / Chuhuiv vs. Russian Rear Refineries & S-400',
+    situation:
+      'Ukrainian Air Force fighters fly low-level penetration sorties from forward eastern airfields to cripple Russian war-sustaining oil refineries, fuel depots, and logistics hubs deep behind the front, threading through overlapping S-400 SAM umbrellas.',
   },
   {
     id: 'nato-east-front',
-    label: 'NATO Defense — CZ & PL vs. RU / SK / HU (2026)',
+    label: '2026 — NATO Defense: CZ & PL vs. RU / SK / HU',
     era: 'Hypothetical',
     year: 2026,
     subtitle: 'Ostrava / Brno / Čáslav / Kraków vs. Sliač, Malacky, Slovnaft & S-400',
+    situation:
+      'Hypothetical Eastern Flank crisis: Russia launches an offensive into Central Europe with collaborating regimes in Slovakia and Hungary. Czechia and Poland hold the line from Čáslav, Ostrava, Brno, and Kraków, striking forward airbases, S-400 batteries, and enemy command centers.',
   },
   {
     id: 'taiwan-defense',
-    label: 'Taiwan Defense — South & East vs. PLA Invasion (2026)',
+    label: '2026 — Taiwan Defense: South & East vs. PLA Invasion',
     era: 'Hypothetical',
     year: 2026,
     subtitle: 'Hualien / Tainan / Kaohsiung / CVN-76 vs. Occupied North & Invasion Fleet',
+    situation:
+      'PLA amphibious forces have seized northern Taiwan and established beachheads around Taipei. ROC Air Force and US Navy carrier wings operate from hardened eastern and southern bases (Hualien, Tainan, Kaohsiung, CVN-76) to blunt the invasion fleet and reclaim the skies.',
   },
 ];
 
 export function getTheaterYear(theaterId: TheaterId): number {
   return THEATER_CATALOG.find((t) => t.id === theaterId)?.year ?? 2026;
+}
+
+export function getDefaultTheaterForProfile(profile: PilotProfile): TheaterId {
+  const cleared = new Set(profile.theaterCleared ?? []);
+  const next = THEATER_CATALOG.find((t) => !cleared.has(t.id));
+  return next ? next.id : THEATER_CATALOG[THEATER_CATALOG.length - 1].id;
 }
 
 export function filterAircraftForTheater<T extends { introYear?: number }>(
@@ -342,6 +368,7 @@ export function normalizePilotProfile(raw: Partial<PilotProfile> | null | undefi
     captures: Number(parsed.captures) || 0,
     theaterDestroyed:
       parsed.theaterDestroyed && typeof parsed.theaterDestroyed === 'object' ? parsed.theaterDestroyed : {},
+    theaterCleared: Array.isArray(parsed.theaterCleared) ? parsed.theaterCleared : [],
     favoritePylons:
       parsed.favoritePylons && typeof parsed.favoritePylons === 'object' ? parsed.favoritePylons : {},
     preferredAircraftId: typeof parsed.preferredAircraftId === 'string' ? parsed.preferredAircraftId : undefined,
@@ -398,16 +425,26 @@ export function recordTheaterDestroyed(
   profile: PilotProfile,
   theaterId: TheaterId,
   destroyedIds: Set<string>,
+  totalTheaterTargets = 0,
 ): void {
   if (!profile.theaterDestroyed) profile.theaterDestroyed = {};
   const merged = new Set([...(profile.theaterDestroyed[theaterId] ?? []), ...destroyedIds]);
   profile.theaterDestroyed[theaterId] = [...merged];
+  if (totalTheaterTargets > 0 && merged.size >= totalTheaterTargets) {
+    if (!profile.theaterCleared) profile.theaterCleared = [];
+    if (!profile.theaterCleared.includes(theaterId)) {
+      profile.theaterCleared.push(theaterId);
+    }
+  }
   savePilotProfile(profile);
 }
 
 export function clearTheaterCampaign(profile: PilotProfile, theaterId: TheaterId): void {
   if (!profile.theaterDestroyed) profile.theaterDestroyed = {};
   profile.theaterDestroyed[theaterId] = [];
+  if (profile.theaterCleared) {
+    profile.theaterCleared = profile.theaterCleared.filter((id) => id !== theaterId);
+  }
   savePilotProfile(profile);
 }
 
@@ -424,6 +461,7 @@ export function resetPilotProfile(
     medals: [],
     captures: 0,
     theaterDestroyed: {},
+    theaterCleared: [],
     favoritePylons: keepFavorites ? { ...keepFavorites } : {},
   };
   savePilotProfile(fresh);

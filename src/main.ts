@@ -18,6 +18,7 @@ import {
   evaluateSortie,
   filterAircraftForTheater,
   generateMission,
+  getDefaultTheaterForProfile,
   getTheaterDestroyedSet,
   loadPilotProfile,
   recordTheaterDestroyed,
@@ -81,7 +82,7 @@ function resolveActiveTheater(): TheaterId {
   if (param && THEATER_CATALOG.some((t) => t.id === param)) {
     return param as TheaterId;
   }
-  return 'persian-gulf';
+  return getDefaultTheaterForProfile(loadPilotProfile());
 }
 
 const ACTIVE_THEATER: TheaterId = resolveActiveTheater();
@@ -1261,7 +1262,7 @@ async function bootstrap(): Promise<void> {
     audio.setPaused(true);
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (safeRtb) logSortieEvent('rtb', 'Safe RTB Landing');
-    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds);
+    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -1294,7 +1295,7 @@ async function bootstrap(): Promise<void> {
     );
     const captured = !nearFriendly;
     logSortieEvent('eject', captured ? 'Ejected (POW -> CSAR Rescue)' : 'Ejected (Friendly SAR)');
-    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds);
+    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,

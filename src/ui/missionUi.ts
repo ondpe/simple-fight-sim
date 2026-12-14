@@ -103,8 +103,10 @@ export class MissionModalController {
     const rank = getRankForScore(profile.careerScore);
     const activeTheaterMeta = THEATER_CATALOG.find((t) => t.id === mission.theaterId) ?? THEATER_CATALOG[0];
 
+    const clearedSet = new Set(profile.theaterCleared ?? []);
     const theaterOpts = THEATER_CATALOG.map(
-      (th) => `<option value="${th.id}" ${th.id === mission.theaterId ? 'selected' : ''}>${th.label}</option>`,
+      (th) =>
+        `<option value="${th.id}" ${th.id === mission.theaterId ? 'selected' : ''}>${clearedSet.has(th.id) ? '✓ ' : ''}${th.label}</option>`,
     ).join('');
 
     const aircraftOpts = this.aircraftList
@@ -212,10 +214,25 @@ export class MissionModalController {
         </div>
 
         <div class="mission-form">
-          <label class="full-span">
-            <span>Theater</span>
-            <select id="m-theater">${theaterOpts}</select>
-          </label>
+          <div class="full-span" style="display:flex;flex-direction:column;gap:5px;">
+            <label style="display:flex;flex-direction:column;gap:4px;">
+              <span>Theater (Chronological Campaign)</span>
+              <select id="m-theater">${theaterOpts}</select>
+            </label>
+            <details style="background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.28);border-radius:6px;padding:6px 9px;font-size:11.5px;color:#cbd5e1;">
+              <summary style="cursor:pointer;color:#38bdf8;font:600 11px monospace;letter-spacing:0.04em;user-select:none;">ℹ THEATER INTEL &amp; SITUATION (${(() => {
+                const allT = this.callbacks.getTargets?.() ?? [];
+                const dest = this.callbacks.getDestroyedIds?.() ?? new Set<string>();
+                if (allT.length === 0) return activeTheaterMeta.era;
+                const pct = Math.round((dest.size / allT.length) * 100);
+                return dest.size >= allT.length
+                  ? '✓ CLEARED 100%'
+                  : `${dest.size}/${allT.length} TARGETS NEUTRALIZED (${pct}%)`;
+              })()})</summary>
+              <div style="margin-top:6px;line-height:1.45;color:#e2e8f0;">${activeTheaterMeta.situation}</div>
+              <div style="margin-top:4px;font-size:10.5px;color:#94a3b8;">${activeTheaterMeta.subtitle}</div>
+            </details>
+          </div>
           <label>
             <span>Aircraft</span>
             <select id="m-aircraft">${aircraftOpts}</select>
