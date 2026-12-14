@@ -23,12 +23,21 @@ import {
   recordTheaterDestroyed,
   resetPilotProfile,
   savePilotProfile,
+  setProfileSyncCallback,
   THEATER_CATALOG,
   type MissionBriefing,
   type SortieEvent,
   type SortieEventKind,
   type TheaterId,
 } from './mission/missionManager';
+import {
+  loadCloudProfile,
+  saveCloudProfile,
+  signInWithGoogle,
+  signOutGoogle,
+  subscribeCloudAuth,
+  type CloudUser,
+} from './cloud/firebaseSync';
 import { CommandRadioSystem } from './combat/commandRadio';
 import { AutopilotController } from './nav/autopilot';
 import { FlightPlanManager } from './nav/flightPlan';
@@ -1334,8 +1343,14 @@ async function bootstrap(): Promise<void> {
       startMission(mission, callsign);
     },
     onNewCareer: () => {
-      pilotProfile = resetPilotProfile(pilotProfile.callsign);
+      pilotProfile = resetPilotProfile(pilotProfile.callsign, pilotProfile.favoritePylons);
       return pilotProfile;
+    },
+    onSignIn: async () => {
+      await signInWithGoogle();
+    },
+    onSignOut: async () => {
+      await signOutGoogle();
     },
     getTargets: () => targets,
     getDestroyedIds: () => getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
@@ -1363,6 +1378,32 @@ async function bootstrap(): Promise<void> {
         );
       finishSortieDebrief(nearFriendly);
     },
+  });
+
+  // Cloud profile sync (Firebase Auth + Firestore)
+  let currentCloudUser: CloudUser | null = null;
+  setProfileSyncCallback((profile) => {
+    if (currentCloudUser) {
+      void saveCloudProfile(currentCloudUser.uid, profile);
+    }
+  });
+  subscribeCloudAuth((user) => {
+    currentCloudUser = user;
+    if (!user) {
+      missionUi.setCloudUser(null);
+      return;
+    }
+    void (async () => {
+      const cloudProfile = await loadCloudProfile(user.uid);
+      if (cloudProfile) {
+        pilotProfile = cloudProfile;
+        savePilotProfile(pilotProfile, true);
+      } else {
+        // First-time sign-in: upload existing local profile to Firestore
+        await saveCloudProfile(user.uid, pilotProfile);
+      }
+      missionUi.setCloudUser(user, pilotProfile);
+    })();
   });
 
   applyPreset(currentPreset);

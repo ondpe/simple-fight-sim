@@ -91,6 +91,8 @@ export interface PilotProfile {
   medals: string[];
   captures: number;
   theaterDestroyed?: Record<string, string[]>;
+  favoritePylons?: Record<string, PylonLoadoutConfig>;
+  preferredAircraftId?: string;
 }
 
 export type TheaterId =
@@ -322,36 +324,70 @@ export function getRankForScore(score: number): string {
   return title;
 }
 
+let profileSyncCallback: ((profile: PilotProfile) => void) | null = null;
+
+export function setProfileSyncCallback(cb: ((profile: PilotProfile) => void) | null): void {
+  profileSyncCallback = cb;
+}
+
+export function normalizePilotProfile(raw: Partial<PilotProfile> | null | undefined): PilotProfile {
+  const parsed = raw ?? {};
+  return {
+    callsign: parsed.callsign || 'STRIKE 1',
+    careerScore: Number(parsed.careerScore) || 0,
+    sorties: Number(parsed.sorties) || 0,
+    groundKills: Number(parsed.groundKills) || 0,
+    airKills: Number(parsed.airKills) || 0,
+    medals: Array.isArray(parsed.medals) ? parsed.medals : [],
+    captures: Number(parsed.captures) || 0,
+    theaterDestroyed:
+      parsed.theaterDestroyed && typeof parsed.theaterDestroyed === 'object' ? parsed.theaterDestroyed : {},
+    favoritePylons:
+      parsed.favoritePylons && typeof parsed.favoritePylons === 'object' ? parsed.favoritePylons : {},
+    preferredAircraftId: typeof parsed.preferredAircraftId === 'string' ? parsed.preferredAircraftId : undefined,
+  };
+}
+
 export function loadPilotProfile(): PilotProfile {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PilotProfile>;
-      return {
-        callsign: parsed.callsign || 'STRIKE 1',
-        careerScore: Number(parsed.careerScore) || 0,
-        sorties: Number(parsed.sorties) || 0,
-        groundKills: Number(parsed.groundKills) || 0,
-        airKills: Number(parsed.airKills) || 0,
-        medals: Array.isArray(parsed.medals) ? parsed.medals : [],
-        captures: Number(parsed.captures) || 0,
-        theaterDestroyed:
-          parsed.theaterDestroyed && typeof parsed.theaterDestroyed === 'object' ? parsed.theaterDestroyed : {},
-      };
+      return normalizePilotProfile(JSON.parse(raw) as Partial<PilotProfile>);
     }
   } catch {
     // ignore storage errors
   }
-  return {
-    callsign: 'STRIKE 1',
-    careerScore: 0,
-    sorties: 0,
-    groundKills: 0,
-    airKills: 0,
-    medals: [],
-    captures: 0,
-    theaterDestroyed: {},
+  return normalizePilotProfile(null);
+}
+
+export function getFavoritePylons(profile: PilotProfile, aircraftId: string): PylonLoadoutConfig | null {
+  const saved = profile.favoritePylons?.[aircraftId];
+  if (
+    saved &&
+    Array.isArray(saved.aaPylons) &&
+    saved.aaPylons.length === 2 &&
+    Array.isArray(saved.agPylons) &&
+    saved.agPylons.length === 4
+  ) {
+    return {
+      aaPylons: [saved.aaPylons[0], saved.aaPylons[1]],
+      agPylons: [saved.agPylons[0], saved.agPylons[1], saved.agPylons[2], saved.agPylons[3]],
+    };
+  }
+  return null;
+}
+
+export function setFavoritePylons(
+  profile: PilotProfile,
+  aircraftId: string,
+  pylons: PylonLoadoutConfig,
+): void {
+  if (!profile.favoritePylons) profile.favoritePylons = {};
+  profile.favoritePylons[aircraftId] = {
+    aaPylons: [...pylons.aaPylons] as [AaPylonOption, AaPylonOption],
+    agPylons: [...pylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
   };
+  savePilotProfile(profile);
 }
 
 export function getTheaterDestroyedSet(profile: PilotProfile, theaterId: TheaterId): Set<string> {
@@ -375,7 +411,10 @@ export function clearTheaterCampaign(profile: PilotProfile, theaterId: TheaterId
   savePilotProfile(profile);
 }
 
-export function resetPilotProfile(callsign = 'STRIKE 1'): PilotProfile {
+export function resetPilotProfile(
+  callsign = 'STRIKE 1',
+  keepFavorites?: Record<string, PylonLoadoutConfig>,
+): PilotProfile {
   const fresh: PilotProfile = {
     callsign,
     careerScore: 0,
@@ -385,16 +424,20 @@ export function resetPilotProfile(callsign = 'STRIKE 1'): PilotProfile {
     medals: [],
     captures: 0,
     theaterDestroyed: {},
+    favoritePylons: keepFavorites ? { ...keepFavorites } : {},
   };
   savePilotProfile(fresh);
   return fresh;
 }
 
-export function savePilotProfile(profile: PilotProfile): void {
+export function savePilotProfile(profile: PilotProfile, skipCloudSync = false): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
     // ignore quota errors
+  }
+  if (!skipCloudSync && profileSyncCallback) {
+    profileSyncCallback(profile);
   }
 }
 

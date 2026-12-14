@@ -20,6 +20,7 @@
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
     "earcut": "^3.0.1",
+    "firebase": "^13.5.0",
     "pbf": "^5.2.1",
     "three": "^0.172.0"
   },

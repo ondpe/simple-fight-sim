@@ -1,7 +1,10 @@
 import {
   DEFAULT_PYLON_LOADOUT,
   DIFFICULTIES,
+  getFavoritePylons,
   getRankForScore,
+  savePilotProfile,
+  setFavoritePylons,
   THEATER_CATALOG,
   type AaPylonOption,
   type AgPylonOption,
@@ -12,6 +15,7 @@ import {
   type PilotProfile,
   type TheaterId,
 } from '../mission/missionManager';
+import type { CloudUser } from '../cloud/firebaseSync';
 import type { AircraftSpec } from '../aircraft/types';
 import type { AirportData, MilitaryTargetData } from '../world/types';
 
@@ -26,6 +30,8 @@ export interface MissionUiCallbacks {
   onEndMissionDebrief: () => void;
   onTheaterChange: (theaterId: TheaterId) => void;
   onNewCareer?: () => PilotProfile;
+  onSignIn?: () => Promise<void>;
+  onSignOut?: () => Promise<void>;
   getTargets?: () => MilitaryTargetData[];
   getDestroyedIds?: () => Set<string>;
   getUserTargetIds?: () => string[];
@@ -41,6 +47,7 @@ export class MissionModalController {
   private readonly aircraftList: AircraftSpec[];
   private currentMission: MissionBriefing;
   private profile: PilotProfile;
+  private cloudUser: CloudUser | null = null;
 
   constructor(
     profile: PilotProfile,
@@ -75,6 +82,19 @@ export class MissionModalController {
 
   hide(): void {
     this.overlay.classList.remove('open');
+  }
+
+  setCloudUser(user: CloudUser | null, updatedProfile?: PilotProfile): void {
+    this.cloudUser = user;
+    if (updatedProfile) {
+      this.profile = updatedProfile;
+      // Refresh favorite pylons for current aircraft when cloud profile arrives
+      const fav = getFavoritePylons(updatedProfile, this.currentMission.aircraftId);
+      if (fav) this.currentMission.pylons = fav;
+    }
+    if (this.isOpen() && this.overlay.querySelector('#m-launch')) {
+      this.showBriefing(this.currentMission, this.profile);
+    }
   }
 
   showBriefing(mission: MissionBriefing, profile: PilotProfile): void {
@@ -116,6 +136,30 @@ export class MissionModalController {
         ? profile.medals.map((m) => `<span class="medal-chip">★ ${m}</span>`).join('')
         : '<span class="muted">No decorations yet</span>';
 
+    const authBarHtml = this.cloudUser
+      ? `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px;background:rgba(14,42,58,0.55);border:1px solid rgba(56,189,248,0.28);margin-bottom:8px;font-size:11.5px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            ${this.cloudUser.photoURL ? `<img src="${this.cloudUser.photoURL}" alt="" style="width:20px;height:20px;border-radius:50%;border:1px solid rgba(56,189,248,0.5);" referrerpolicy="no-referrer" />` : ''}
+            <span style="color:#e2e8f0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.cloudUser.displayName}</span>
+            <span style="color:#4ade80;font:600 10px monospace;white-space:nowrap;">☁ SYNCED</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button id="m-reset-career" type="button" style="background:rgba(127,29,29,0.45);border:1px solid rgba(248,113,113,0.4);color:#fca5a5;font:600 10px monospace;padding:3px 7px;border-radius:4px;cursor:pointer;">Reset Career</button>
+            <button id="m-google-signout" type="button" style="background:rgba(30,41,59,0.8);border:1px solid rgba(148,163,184,0.35);color:#cbd5e1;font:600 10px monospace;padding:3px 7px;border-radius:4px;cursor:pointer;">Sign out</button>
+          </div>
+        </div>
+      `
+      : `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.22);margin-bottom:8px;font-size:11.5px;">
+          <span style="color:#94a3b8;">Local profile • Sign in to sync career, theaters &amp; loadouts</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button id="m-reset-career" type="button" style="background:rgba(127,29,29,0.35);border:1px solid rgba(248,113,113,0.3);color:#fca5a5;font:600 10px monospace;padding:3px 7px;border-radius:4px;cursor:pointer;">Reset</button>
+            <button id="m-google-signin" type="button" style="background:rgba(37,99,235,0.28);border:1px solid rgba(96,165,250,0.55);color:#e0f2fe;font:700 11px sans-serif;padding:4px 10px;border-radius:4px;cursor:pointer;">G Sign in with Google</button>
+          </div>
+        </div>
+      `;
+
     this.overlay.innerHTML = `
       <div class="mission-card">
         <div class="mission-top">
@@ -130,6 +174,7 @@ export class MissionModalController {
           </div>
         </div>
 
+        ${authBarHtml}
         <div class="mission-medals">${medalsHtml}</div>
 
         <div class="mission-targets-grid">
@@ -211,7 +256,8 @@ export class MissionModalController {
     const diffSel = this.overlay.querySelector('#m-diff') as HTMLSelectElement;
     const callsignInput = this.overlay.querySelector('#pilot-callsign') as HTMLInputElement;
 
-    const pylons = mission.pylons ?? {
+    const savedFav = getFavoritePylons(profile, mission.aircraftId);
+    const pylons = mission.pylons ?? savedFav ?? {
       aaPylons: [...DEFAULT_PYLON_LOADOUT.aaPylons] as [AaPylonOption, AaPylonOption],
       agPylons: [...DEFAULT_PYLON_LOADOUT.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
     };
@@ -232,22 +278,65 @@ export class MissionModalController {
     const aaSels = [0, 1].map((i) => this.overlay.querySelector(`#m-aa-${i}`) as HTMLSelectElement);
     const agSels = [0, 1, 2, 3].map((i) => this.overlay.querySelector(`#m-ag-${i}`) as HTMLSelectElement);
 
-    aaSels.forEach((sel, i) => {
-      sel.innerHTML = aaChoices
-        .map(([val, lbl]) => `<option value="${val}" ${pylons.aaPylons[i] === val ? 'selected' : ''}>A/A ${i + 1}: ${lbl}</option>`)
-        .join('');
-      sel.onchange = () => {
-        pylons.aaPylons[i] = sel.value as AaPylonOption;
+    const renderPylonSelects = () => {
+      aaSels.forEach((sel, i) => {
+        sel.innerHTML = aaChoices
+          .map(([val, lbl]) => `<option value="${val}" ${pylons.aaPylons[i] === val ? 'selected' : ''}>A/A ${i + 1}: ${lbl}</option>`)
+          .join('');
+        sel.onchange = () => {
+          pylons.aaPylons[i] = sel.value as AaPylonOption;
+          setFavoritePylons(this.profile, this.currentMission.aircraftId, pylons);
+        };
+      });
+      agSels.forEach((sel, i) => {
+        sel.innerHTML = agChoices
+          .map(([val, lbl]) => `<option value="${val}" ${pylons.agPylons[i] === val ? 'selected' : ''}>A/G ${i + 1}: ${lbl}</option>`)
+          .join('');
+        sel.onchange = () => {
+          pylons.agPylons[i] = sel.value as AgPylonOption;
+          setFavoritePylons(this.profile, this.currentMission.aircraftId, pylons);
+        };
+      });
+    };
+    renderPylonSelects();
+
+    const signInBtn = this.overlay.querySelector('#m-google-signin') as HTMLButtonElement | null;
+    if (signInBtn && this.callbacks.onSignIn) {
+      signInBtn.onclick = async () => {
+        signInBtn.disabled = true;
+        signInBtn.textContent = 'Signing in…';
+        try {
+          await this.callbacks.onSignIn?.();
+        } catch {
+          signInBtn.disabled = false;
+          signInBtn.textContent = 'G Sign in with Google';
+        }
       };
-    });
-    agSels.forEach((sel, i) => {
-      sel.innerHTML = agChoices
-        .map(([val, lbl]) => `<option value="${val}" ${pylons.agPylons[i] === val ? 'selected' : ''}>A/G ${i + 1}: ${lbl}</option>`)
-        .join('');
-      sel.onchange = () => {
-        pylons.agPylons[i] = sel.value as AgPylonOption;
+    }
+
+    const signOutBtn = this.overlay.querySelector('#m-google-signout') as HTMLButtonElement | null;
+    if (signOutBtn && this.callbacks.onSignOut) {
+      signOutBtn.onclick = async () => {
+        signOutBtn.disabled = true;
+        await this.callbacks.onSignOut?.();
       };
-    });
+    }
+
+    const resetCareerBtn = this.overlay.querySelector('#m-reset-career') as HTMLButtonElement | null;
+    if (resetCareerBtn && this.callbacks.onNewCareer) {
+      resetCareerBtn.onclick = () => {
+        if (!window.confirm('Reset career score, medals, and all destroyed theater targets?')) return;
+        const fresh = this.callbacks.onNewCareer!();
+        this.profile = fresh;
+        const next = this.callbacks.onGenerateNew(
+          baseSel.value,
+          diffSel.value as DifficultyId,
+          this.currentMission.loadoutId,
+          acSel.value,
+        );
+        this.showBriefing(next, fresh);
+      };
+    }
 
     theaterSel.onchange = () => {
       this.callbacks.onTheaterChange(theaterSel.value as TheaterId);
@@ -272,6 +361,13 @@ export class MissionModalController {
     diffSel.onchange = regenerate;
     acSel.onchange = () => {
       this.currentMission.aircraftId = acSel.value;
+      this.profile.preferredAircraftId = acSel.value;
+      savePilotProfile(this.profile);
+      const fav = getFavoritePylons(this.profile, acSel.value);
+      const nextPylons = fav ?? DEFAULT_PYLON_LOADOUT;
+      pylons.aaPylons = [...nextPylons.aaPylons] as [AaPylonOption, AaPylonOption];
+      pylons.agPylons = [...nextPylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption];
+      renderPylonSelects();
     };
     (this.overlay.querySelector('#m-regen') as HTMLButtonElement).onclick = regenerate;
     (this.overlay.querySelector('#m-launch') as HTMLButtonElement).onclick = () => {
