@@ -29,6 +29,7 @@ export interface MissionUiCallbacks {
   ) => MissionBriefing;
   onStartMission: (mission: MissionBriefing, callsign: string) => void;
   onResumeSavedSortie?: (saved: SavedSortieState) => void;
+  onRestartMission?: () => void;
   onEndMissionDebrief: () => void;
   onTheaterChange: (theaterId: TheaterId) => void;
   onNewCareer?: () => PilotProfile;
@@ -773,7 +774,13 @@ export class MissionModalController {
         </div>
 
         <div class="mission-actions">
-          ${summary.careerEnded ? '' : '<button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>'}
+          ${
+            summary.careerEnded
+              ? ''
+              : summary.crashed || summary.ejected
+                ? '<button id="d-restart" class="m-btn m-btn-sec">↻ RESTART MISSION</button>'
+                : '<button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>'
+          }
           <button id="d-next" class="m-btn m-btn-go">${summary.careerEnded ? '★ NEW PILOT CAREER' : '▶ NEXT SORTIE'}</button>
         </div>
       </div>
@@ -948,6 +955,14 @@ export class MissionModalController {
 
     const resumeBtn = this.overlay.querySelector('#d-resume') as HTMLButtonElement | null;
     if (resumeBtn) resumeBtn.onclick = () => { cancelAnimationFrame(replayRaf); this.hide(); };
+    const restartBtn = this.overlay.querySelector('#d-restart') as HTMLButtonElement | null;
+    if (restartBtn) {
+      restartBtn.onclick = () => {
+        cancelAnimationFrame(replayRaf);
+        this.hide();
+        this.callbacks.onRestartMission?.();
+      };
+    }
     (this.overlay.querySelector('#d-next') as HTMLButtonElement).onclick = () => {
       cancelAnimationFrame(replayRaf);
       if (summary.careerEnded && this.callbacks.onNewCareer) {

@@ -1468,6 +1468,9 @@ async function bootstrap(): Promise<void> {
     onResumeSavedSortie: (saved) => {
       resumeSavedSortie(saved);
     },
+    onRestartMission: () => {
+      resetActiveSortie();
+    },
     onNewCareer: () => {
       pilotProfile = resetPilotProfile(pilotProfile.callsign, pilotProfile.favoritePylons);
       return pilotProfile;
