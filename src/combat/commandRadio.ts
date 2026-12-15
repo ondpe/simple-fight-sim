@@ -122,7 +122,7 @@ export class CommandRadioSystem {
   notifyRearmed(baseIcao: string, penaltyPts: number): void {
     this.push(
       'awacs',
-      `${this.pilotCallsign}, ground crew at ${baseIcao} completed rearm & repair (-${penaltyPts} PTS). Cleared for takeoff.`,
+      `${this.pilotCallsign}, ground crew at ${baseIcao} completed rearm, refuel & repair (-${penaltyPts} PTS). Cleared for takeoff.`,
     );
   }
 

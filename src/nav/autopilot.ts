@@ -297,12 +297,13 @@ export class AutopilotController {
 
       const courseErrDeg = wrap180(groundTrackDeg - ilsStation.courseDeg);
 
-      // Compute physical turn radius at current speed & max AP bank angle
-      const bankRad = Math.max(12, maxBank) * DEG_TO_RAD;
-      const turnRadiusM = clamp((gsMps * gsMps) / (G * Math.tan(bankRad)), 380, 3200);
+      // Compute true physical turn radius at current groundspeed & intercept bank angle
+      const interceptBank = this.spec.fighter ? Math.max(maxBank, 38) : maxBank;
+      const bankRad = Math.max(12, interceptBank) * DEG_TO_RAD;
+      const turnRadiusM = clamp((gsMps * gsMps) / (G * Math.tan(bankRad)), 380, 12000);
 
       // Minimum distance before TDZ needed to cleanly complete the final turn onto the localizer
-      const minFinalM = Math.max(4000, 3.1 * turnRadiusM);
+      const minFinalM = Math.max(4500, 2.8 * turnRadiusM);
       const safeFloorFt = Math.ceil((ilsStation.elevationM * M_TO_FT + 1700) / 100) * 100;
       const gsTan = Math.tan(ilsStation.glideslopeDeg * DEG_TO_RAD);
       const gsAltAtAcM = ilsStation.elevationM + 15 + Math.max(0, distBeforeTdz) * gsTan;
@@ -320,20 +321,20 @@ export class AutopilotController {
       ) {
         this.state.aprPhase = 'FLARE';
       } else if (this.state.aprPhase !== 'GS' && this.state.aprPhase !== 'FLARE' && this.state.aprPhase !== 'ROLLOUT') {
-        const alreadyAligned = Math.abs(lateralOffsetM) < 420 && Math.abs(courseErrDeg) < 35;
-        const neededDistForDirect = minFinalM + Math.abs(lateralOffsetM) * 0.85;
+        const alreadyAligned = Math.abs(lateralOffsetM) < 480 && Math.abs(courseErrDeg) < 35;
+        const neededDistForDirect = minFinalM + Math.abs(lateralOffsetM) * 0.9;
 
         if (this.state.aprPhase === 'OUTBOUND') {
           // Stay outbound until we have plenty of room to turn back and intercept final cleanly
-          if (distBeforeTdz > Math.max(7500, 4.4 * turnRadiusM + Math.abs(lateralOffsetM) * 0.45)) {
+          if (distBeforeTdz > Math.max(8500, 3.6 * turnRadiusM + Math.abs(lateralOffsetM) * 0.45)) {
             this.state.aprPhase = 'INTERCEPT';
           }
         } else if (!alreadyAligned && distBeforeTdz < neededDistForDirect) {
           // Too close or behind threshold to make the final turn -> fly outbound at cruise level first!
           this.state.aprPhase = 'OUTBOUND';
         } else if (
-          Math.abs(lateralOffsetM) < Math.max(240, 0.045 * Math.max(1000, distBeforeTdz)) &&
-          Math.abs(courseErrDeg) < 22 &&
+          Math.abs(lateralOffsetM) < Math.max(280, 0.05 * Math.max(1000, distBeforeTdz)) &&
+          Math.abs(courseErrDeg) < 24 &&
           distBeforeTdz > 1200
         ) {
           this.state.aprPhase = 'LOC';
@@ -355,16 +356,17 @@ export class AutopilotController {
       if (this.state.aprPhase === 'OUTBOUND') {
         // Hold safe flight level and fly downwind away from runway with enough lateral spacing to turn back
         const side = lateralOffsetM >= 0 ? 1 : -1;
-        const desiredLatM = side * Math.max(2200, 2.2 * turnRadiusM);
+        const desiredLatM = side * Math.max(2600, 2.15 * turnRadiusM);
         const latDiff = desiredLatM - lateralOffsetM;
         const outboundCourse = wrap360(ilsStation.courseDeg + 180);
         // When facing outbound (opposite of course), +right is -ilsRight
-        const corrDeg = clamp(-latDiff / 60, -28, 28);
+        const corrDeg = clamp(-latDiff / 65, -28, 28);
         const desiredTrack = wrap360(outboundCourse + corrDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.8 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.35, -maxBank, maxBank);
+        targetBankDeg = clamp(hdgErr * 1.45, -interceptBank, interceptBank);
 
         targetAltFt = Math.max(this.state.altBugFt, safeFloorFt);
+        targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.45;
         this.state.cueText = 'Odlet na bod zachycení ILS';
       } else if (this.state.aprPhase === 'INTERCEPT') {
         // Hold flight level (clamped below GS capture altitude if user is way too high) and turn to intercept ILS cleanly
@@ -373,17 +375,17 @@ export class AutopilotController {
         const maxCaptureAltFt = Math.max(safeFloorFt, Math.round((gsAtAimFt - 150) / 100) * 100);
         targetAltFt = Math.max(safeFloorFt, Math.min(this.state.altBugFt, maxCaptureAltFt));
 
-        // Lead-turn lateral intercept: anticipate roll-out distance using lateral closure rate & turn radius
-        const leadSec = clamp((turnRadiusM / gsMps) * 0.65, 3.0, 14.0);
+        // Lead-turn lateral intercept: anticipate roll-out distance using true turn radius & lateral closure rate
+        const leadSec = clamp((turnRadiusM / gsMps) * 0.95, 4.0, 22.0);
         const predictedLatM = lateralOffsetM + vLatMps * leadSec;
-        const captureBandM = Math.max(1150, 1.55 * turnRadiusM);
-        // Max 42° intercept angle ensures smooth roll-in onto final without overshooting
-        const interceptDeg = clamp(-predictedLatM / captureBandM, -1, 1) * 42;
+        const captureBandM = Math.max(1250, 1.85 * turnRadiusM);
+        // Max 40° intercept angle ensures smooth roll-in onto final without overshooting
+        const interceptDeg = clamp(-predictedLatM / captureBandM, -1, 1) * 40;
         const desiredTrack = wrap360(ilsStation.courseDeg + interceptDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.85 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.4, -maxBank, maxBank);
+        targetBankDeg = clamp(hdgErr * 1.5, -interceptBank, interceptBank);
 
-        // Slow gently toward maneuvering/approach speed as we turn onto final
+        // Slow toward maneuvering/approach speed as we turn onto final
         targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.24;
         this.state.cueText = this.state.hasAutothrottle
           ? `Průsečík ILS (${Math.round(distBeforeTdz / 1852)} NM)`
@@ -393,11 +395,11 @@ export class AutopilotController {
         const aimCaptureFt = Math.max(safeFloorFt, Math.round((gsAltAtAcFt - 100) / 100) * 100);
         targetAltFt = Math.min(this.state.altBugFt, Math.max(safeFloorFt, aimCaptureFt));
 
-        const leadLat = lateralOffsetM + vLatMps * 4.5;
-        const corrDeg = clamp(-leadLat / 18, -22, 22);
+        const leadLat = lateralOffsetM + vLatMps * clamp((turnRadiusM / gsMps) * 0.55, 4.0, 10.0);
+        const corrDeg = clamp(-leadLat / 24, -22, 22);
         const desiredTrack = wrap360(ilsStation.courseDeg + corrDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.9 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.45, -Math.min(18, maxBank), Math.min(18, maxBank));
+        targetBankDeg = clamp(hdgErr * 1.45, -Math.min(22, interceptBank), Math.min(22, interceptBank));
 
         targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.15;
         this.state.cueText = this.state.hasAutothrottle
@@ -405,11 +407,11 @@ export class AutopilotController {
           : `Osa OK · zpomal na ~${Math.round(this.spec.speedsKt.approach * 1.1)} kt`;
       } else if (this.state.aprPhase === 'GS') {
         // Full ILS final: tight localizer + 3° glideslope tracking
-        const leadLat = lateralOffsetM + vLatMps * 3.8;
-        const corrDeg = clamp(-leadLat / Math.max(9, distBeforeTdz * 0.0025), -18, 18);
+        const leadLat = lateralOffsetM + vLatMps * 4.2;
+        const corrDeg = clamp(-leadLat / Math.max(10, distBeforeTdz * 0.0028), -18, 18);
         const desiredTrack = wrap360(ilsStation.courseDeg + corrDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.95 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.5, -Math.min(16, maxBank), Math.min(16, maxBank));
+        targetBankDeg = clamp(hdgErr * 1.5, -Math.min(18, interceptBank), Math.min(18, interceptBank));
 
         // Geometric 3° descent rate + altitude error correction
         const nominalDescentFpm = -gsMps * gsTan * MPS_TO_FPM;
@@ -536,6 +538,13 @@ export class AutopilotController {
       const spdErr = targetKt - telemetry.iasKt;
       this.thrIntegral = clamp(this.thrIntegral + spdErr * dt * 0.015, 0.08, 0.95);
       inputs.throttle = clamp(this.thrIntegral + spdErr * 0.028, 0.02, 1.0);
+      if (this.state.lateralMode === 'ILS' && this.spec.speedBrakes) {
+        if (spdErr < -30) {
+          inputs.speedBrakeMode = 'extended';
+        } else if (spdErr > -8 && inputs.speedBrakeMode === 'extended') {
+          inputs.speedBrakeMode = this.spec.speedBrakes.hasArmedMode ? 'armed' : 'retracted';
+        }
+      }
     }
   }
 }

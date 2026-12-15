@@ -610,6 +610,69 @@ export class MissionModalController {
     this.overlay.classList.add('open');
   }
 
+  showMissionStatus(
+    mission: MissionBriefing,
+    profile: PilotProfile,
+    stats: {
+      primaryDestroyed: boolean;
+      secondaryDestroyed: boolean;
+      groundKills: number;
+      airKills: number;
+      score: number;
+      rearmCount: number;
+      onResume: () => void;
+      onEndSortie: () => void;
+    },
+  ): void {
+    this.currentMission = mission;
+    this.profile = profile;
+    const activeTheaterMeta = THEATER_CATALOG.find((t) => t.id === mission.theaterId) ?? THEATER_CATALOG[0];
+
+    this.overlay.innerHTML = `
+      <div class="mission-card">
+        <div class="mission-top">
+          <div>
+            <div class="mission-kicker">${activeTheaterMeta.label.toUpperCase()} • IN-FLIGHT STATUS</div>
+            <h2 class="mission-title">OPERATION ${mission.codename}</h2>
+          </div>
+          <div class="pilot-badge">
+            <div class="pilot-rank">${getRankForScore(profile.careerScore)}</div>
+            <div class="pilot-stats">${profile.callsign} • +${stats.score.toLocaleString('en-US')} PTS</div>
+          </div>
+        </div>
+
+        <div class="debrief-rows">
+          <div class="d-row"><span>Primary (${mission.primary.name})</span><strong class="${stats.primaryDestroyed ? 'ok' : 'miss'}">${stats.primaryDestroyed ? '✓ DESTROYED' : 'ACTIVE'}</strong></div>
+          <div class="d-row"><span>Secondary (${mission.secondary.name})</span><strong class="${stats.secondaryDestroyed ? 'ok' : 'miss'}">${stats.secondaryDestroyed ? '✓ DESTROYED' : 'ACTIVE'}</strong></div>
+          <div class="d-row"><span>Recommended RTB Base</span><strong style="color:#22d3ee;">${mission.rtbBaseName} (${mission.rtbBaseIcao})</strong></div>
+          <div class="d-row"><span>Current Sortie Kills</span><strong>${stats.groundKills} A/G • ${stats.airKills} A/A</strong></div>
+          ${stats.rearmCount > 0 ? `<div class="d-row"><span>Base Rearms</span><strong class="miss">×${stats.rearmCount} (-${stats.rearmCount * 250} PTS)</strong></div>` : ''}
+        </div>
+
+        <div class="tgt-card" style="border-color:rgba(250,204,21,0.35);background:rgba(15,23,42,0.72);margin-top:8px;">
+          <div class="tgt-tag" style="color:#facc15;">TACTICAL BRIEFING &amp; RISKS</div>
+          <div style="font-size:12px;line-height:1.45;color:#e2e8f0;margin-top:3px;">${mission.briefingSummary}</div>
+          <div style="font-size:11.5px;line-height:1.4;color:#fca5a5;margin-top:5px;">⚠ ${mission.riskNotes}</div>
+        </div>
+
+        <div class="mission-actions" style="margin-top:12px;">
+          <button id="ms-end" class="m-btn m-btn-sec">End Sortie &amp; Debrief</button>
+          <button id="ms-resume" class="m-btn m-btn-go">▶ RESUME SORTIE</button>
+        </div>
+      </div>
+    `;
+
+    (this.overlay.querySelector('#ms-resume') as HTMLButtonElement).onclick = () => {
+      this.hide();
+      stats.onResume();
+    };
+    (this.overlay.querySelector('#ms-end') as HTMLButtonElement).onclick = () => {
+      stats.onEndSortie();
+    };
+
+    this.overlay.classList.add('open');
+  }
+
   showDebrief(summary: DebriefSummary, profile: PilotProfile): void {
     this.profile = profile;
     const promoted = summary.rankBefore !== summary.rankAfter;

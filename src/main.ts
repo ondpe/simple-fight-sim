@@ -1370,14 +1370,35 @@ async function bootstrap(): Promise<void> {
         missionUi.showBriefing(activeMission, pilotProfile);
         return;
       }
-      const nearFriendly =
-        fdm.onGround &&
-        airports.some(
-          (a) =>
-            (a.faction === 'coalition' || a.type === 'carrier') &&
-            Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
-        );
-      finishSortieDebrief(nearFriendly);
+      if (missionDebriefed) {
+        missionUi.showBriefing(activeMission, pilotProfile);
+        return;
+      }
+      paused = true;
+      audio.setPaused(true);
+      if (document.pointerLockElement) document.exitPointerLock?.();
+      missionUi.showMissionStatus(activeMission, pilotProfile, {
+        primaryDestroyed: avionics.destroyedIds.has(activeMission.primary.id),
+        secondaryDestroyed: avionics.destroyedIds.has(activeMission.secondary.id),
+        groundKills: combatWorld.targetsDestroyedCount,
+        airKills: sortieAirKills,
+        score: combatWorld.score,
+        rearmCount: sortieRearmCount,
+        onResume: () => {
+          paused = false;
+          audio.setPaused(false);
+        },
+        onEndSortie: () => {
+          const nearFriendly =
+            fdm.onGround &&
+            airports.some(
+              (a) =>
+                (a.faction === 'coalition' || a.type === 'carrier') &&
+                Math.hypot(a.x - fdm.position.x, a.z - fdm.position.z) < 4200,
+            );
+          finishSortieDebrief(nearFriendly);
+        },
+      });
     },
   });
 
@@ -1694,18 +1715,19 @@ async function bootstrap(): Promise<void> {
             commandRadioPanel.sync();
             finishSortieDebrief(true);
           } else if (agRem <= 0 || aaRem <= 0) {
-            // Winchester rearm & repair at friendly base with a slight score penalty
+            // Winchester rearm, refuel & repair at friendly base with a slight score penalty
             const REARM_PENALTY = 250;
             loadout = buildLoadoutFromPylons(activeMission.pylons ?? DEFAULT_PYLON_LOADOUT);
             playerHealthPct = 100;
             fdm.damageThrustScale = 1.0;
+            fdm.fuelKg = currentSpec.fighter?.maxFuelKg ?? fdm.fuelKg;
             sortieRearmCount += 1;
             sortieRearmPenalty += REARM_PENALTY;
-            logSortieEvent('rearm', `Rearmed at ${friendlyBase.icao} (-${REARM_PENALTY} PTS)`);
+            logSortieEvent('rearm', `Rearmed & refueled at ${friendlyBase.icao} (-${REARM_PENALTY} PTS)`);
             commandRadio.notifyRearmed(friendlyBase.icao, REARM_PENALTY);
             commandRadioPanel.sync();
             combatWorld.postMessage(
-              `REARMED & REPAIRED AT ${friendlyBase.icao} (-${REARM_PENALTY} PTS) • CLEARED FOR TAKEOFF`,
+              `REARMED, REFUELED & REPAIRED AT ${friendlyBase.icao} (-${REARM_PENALTY} PTS) • CLEARED FOR TAKEOFF`,
               4.5,
             );
           } else if (priDone || secDone) {
