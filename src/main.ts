@@ -23,10 +23,13 @@ import {
   loadPilotProfile,
   recordTheaterDestroyed,
   resetPilotProfile,
+  restoreMissionFromPending,
   savePilotProfile,
   setProfileSyncCallback,
   THEATER_CATALOG,
+  toPendingMissionState,
   type MissionBriefing,
+  type SavedSortieState,
   type SortieEvent,
   type SortieEventKind,
   type TheaterId,
@@ -1132,15 +1135,27 @@ async function bootstrap(): Promise<void> {
     'OEDR';
   const defaultAircraftId =
     ACTIVE_THEATER === 'nato-east-front' || ACTIVE_THEATER === 'taiwan-defense' ? 'f35a' : currentSpec.id;
-  let activeMission: MissionBriefing = generateMission(
-    targets,
-    airports,
-    defaultBaseIcao,
-    'pilot',
-    'balanced',
-    ACTIVE_THEATER,
-    defaultAircraftId,
-  );
+  const initialDestroyed = getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER);
+  const restoredInitial =
+    pilotProfile.pendingMission && pilotProfile.pendingMission.theaterId === ACTIVE_THEATER
+      ? restoreMissionFromPending(pilotProfile.pendingMission, targets, airports, initialDestroyed)
+      : null;
+  let activeMission: MissionBriefing =
+    restoredInitial ??
+    generateMission(
+      targets,
+      airports,
+      defaultBaseIcao,
+      'pilot',
+      'balanced',
+      ACTIVE_THEATER,
+      defaultAircraftId,
+      initialDestroyed,
+    );
+  if (!restoredInitial) {
+    pilotProfile.pendingMission = toPendingMissionState(activeMission);
+    savePilotProfile(pilotProfile, true);
+  }
   let missionWasAirborne = false;
   let missionDebriefed = false;
   let sortieAirKills = 0;
@@ -1150,6 +1165,8 @@ async function bootstrap(): Promise<void> {
   const startMission = (mission: MissionBriefing, callsign: string) => {
     activeMission = mission;
     pilotProfile.callsign = callsign;
+    pilotProfile.savedSortie = null;
+    pilotProfile.pendingMission = toPendingMissionState(mission);
     savePilotProfile(pilotProfile);
 
     // Randomize visual weather & time of day for each sortie (purely visual, no wind/turbulence)
@@ -1262,6 +1279,8 @@ async function bootstrap(): Promise<void> {
     audio.setPaused(true);
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (safeRtb) logSortieEvent('rtb', 'Safe RTB Landing');
+    pilotProfile.savedSortie = null;
+    pilotProfile.pendingMission = null;
     recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
     const summary = evaluateSortie(
       pilotProfile,
@@ -1295,6 +1314,8 @@ async function bootstrap(): Promise<void> {
     );
     const captured = !nearFriendly;
     logSortieEvent('eject', captured ? 'Ejected (POW -> CSAR Rescue)' : 'Ejected (Friendly SAR)');
+    pilotProfile.savedSortie = null;
+    pilotProfile.pendingMission = null;
     recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
     const summary = evaluateSortie(
       pilotProfile,
@@ -1324,9 +1345,99 @@ async function bootstrap(): Promise<void> {
     triggerEjection();
   });
 
+  const saveCurrentSortieCheckpoint = () => {
+    const t = fdm.getTelemetry(terrain, controls.state);
+    pilotProfile.savedSortie = {
+      mission: toPendingMissionState(activeMission),
+      posX: fdm.position.x,
+      posY: fdm.position.y,
+      posZ: fdm.position.z,
+      velX: fdm.velocity.x,
+      velY: fdm.velocity.y,
+      velZ: fdm.velocity.z,
+      headingDeg: t.headingDeg,
+      pitchDeg: t.pitchDeg,
+      rollDeg: t.rollDeg,
+      throttle: controls.state.throttle,
+      gearDown: controls.state.gearDown,
+      onGround: fdm.onGround,
+      fuelKg: fdm.fuelKg,
+      playerHealthPct,
+      damageThrustScale: fdm.damageThrustScale,
+      destroyedIds: [...avionics.destroyedIds],
+      userTargetIds: avionics.getUserTargetIds(),
+      loadout: JSON.parse(JSON.stringify(loadout)),
+      score: combatWorld.score,
+      groundKills: combatWorld.targetsDestroyedCount,
+      airKills: sortieAirKills,
+      rearmCount: sortieRearmCount,
+      rearmPenalty: sortieRearmPenalty,
+      sortieTimeSec,
+      savedAt: Date.now(),
+    };
+    savePilotProfile(pilotProfile);
+  };
+
+  const resumeSavedSortie = (saved: SavedSortieState) => {
+    const restored = restoreMissionFromPending(saved.mission, targets, airports);
+    const missionToUse = restored ?? activeMission;
+    if (!audio.enabled) {
+      const on = audio.toggle();
+      topBarHandle?.setAudioActive(on);
+    }
+    startMission(missionToUse, pilotProfile.callsign);
+
+    // Restore exact aircraft & combat state
+    const spd = Math.hypot(saved.velX, saved.velY, saved.velZ);
+    fdm.reset(
+      saved.posX,
+      saved.posY,
+      saved.posZ,
+      saved.headingDeg,
+      spd,
+      saved.pitchDeg,
+      saved.onGround,
+    );
+    fdm.velocity.set(saved.velX, saved.velY, saved.velZ);
+    fdm.fuelKg = saved.fuelKg;
+    fdm.damageThrustScale = saved.damageThrustScale;
+    controls.state.throttle = saved.throttle;
+    controls.state.gearDown = saved.gearDown;
+    playerHealthPct = saved.playerHealthPct;
+    loadout = JSON.parse(JSON.stringify(saved.loadout));
+    combatWorld.score = saved.score;
+    combatWorld.targetsDestroyedCount = saved.groundKills;
+    sortieAirKills = saved.airKills;
+    sortieRearmCount = saved.rearmCount;
+    sortieRearmPenalty = saved.rearmPenalty;
+    sortieTimeSec = saved.sortieTimeSec;
+    missionWasAirborne = !saved.onGround || saved.score > 0 || saved.sortieTimeSec > 5;
+
+    for (const id of saved.destroyedIds) {
+      avionics.destroyedIds.add(id);
+      targetComplexes.markTargetDestroyed(id);
+    }
+    for (const uid of saved.userTargetIds ?? []) {
+      if (!avionics.getUserTargetIds().includes(uid)) {
+        avionics.toggleUserTarget(uid);
+      }
+    }
+    navMap.setCombatTargets(
+      targets,
+      avionics.destroyedIds,
+      activeMission.primary.id,
+      activeMission.secondary.id,
+      avionics.getUserTargetIds(),
+    );
+    navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
+    combatWorld.postMessage(`RESUMED OPERATION ${activeMission.codename}`, 3.5);
+    paused = false;
+    audio.setPaused(false);
+  };
+
   const missionUi = new MissionModalController(pilotProfile, activeMission, airports, AIRCRAFT_LIST, {
-    onGenerateNew: (homeBaseIcao, difficulty, loadoutId, aircraftId) =>
-      generateMission(
+    onGenerateNew: (homeBaseIcao, difficulty, loadoutId, aircraftId) => {
+      const next = generateMission(
         targets,
         airports,
         homeBaseIcao,
@@ -1335,13 +1446,20 @@ async function bootstrap(): Promise<void> {
         ACTIVE_THEATER,
         aircraftId,
         getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
-      ),
+      );
+      pilotProfile.pendingMission = toPendingMissionState(next);
+      savePilotProfile(pilotProfile);
+      return next;
+    },
     onStartMission: (mission, callsign) => {
       if (!audio.enabled) {
         const on = audio.toggle();
         topBarHandle?.setAudioActive(on);
       }
       startMission(mission, callsign);
+    },
+    onResumeSavedSortie: (saved) => {
+      resumeSavedSortie(saved);
     },
     onNewCareer: () => {
       pilotProfile = resetPilotProfile(pilotProfile.callsign, pilotProfile.favoritePylons);
@@ -1377,6 +1495,8 @@ async function bootstrap(): Promise<void> {
       paused = true;
       audio.setPaused(true);
       if (document.pointerLockElement) document.exitPointerLock?.();
+      // Save current in-flight sortie checkpoint to profile (local + Firestore)
+      saveCurrentSortieCheckpoint();
       missionUi.showMissionStatus(activeMission, pilotProfile, {
         primaryDestroyed: avionics.destroyedIds.has(activeMission.primary.id),
         secondaryDestroyed: avionics.destroyedIds.has(activeMission.secondary.id),
@@ -1420,11 +1540,34 @@ async function bootstrap(): Promise<void> {
       if (cloudProfile) {
         pilotProfile = cloudProfile;
         savePilotProfile(pilotProfile, true);
+        // If still in Briefing and no explicit ?theater= was forced, switch to the cloud profile's active theater if needed
+        const hasUrlTheater = new URLSearchParams(window.location.search).has('theater');
+        const desiredTheater = getDefaultTheaterForProfile(pilotProfile);
+        if (!missionWasAirborne && !hasUrlTheater && desiredTheater !== ACTIVE_THEATER) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('theater', desiredTheater);
+          window.location.href = url.toString();
+          return;
+        }
+        if (!missionWasAirborne && pilotProfile.pendingMission?.theaterId === ACTIVE_THEATER) {
+          const restored = restoreMissionFromPending(
+            pilotProfile.pendingMission,
+            targets,
+            airports,
+            getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER),
+          );
+          if (restored) {
+            activeMission = restored;
+          }
+        }
       } else {
         // First-time sign-in: upload existing local profile to Firestore
         await saveCloudProfile(user.uid, pilotProfile);
       }
       missionUi.setCloudUser(user, pilotProfile);
+      if (!missionWasAirborne && missionUi.isOpen()) {
+        missionUi.showBriefing(activeMission, pilotProfile);
+      }
     })();
   });
 

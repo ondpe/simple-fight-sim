@@ -13,6 +13,7 @@ import {
   type LoadoutPresetId,
   type MissionBriefing,
   type PilotProfile,
+  type SavedSortieState,
   type TheaterId,
 } from '../mission/missionManager';
 import type { CloudUser } from '../cloud/firebaseSync';
@@ -27,6 +28,7 @@ export interface MissionUiCallbacks {
     aircraftId: string,
   ) => MissionBriefing;
   onStartMission: (mission: MissionBriefing, callsign: string) => void;
+  onResumeSavedSortie?: (saved: SavedSortieState) => void;
   onEndMissionDebrief: () => void;
   onTheaterChange: (theaterId: TheaterId) => void;
   onNewCareer?: () => PilotProfile;
@@ -162,6 +164,17 @@ export class MissionModalController {
         </div>
       `;
 
+    const savedSortie = profile.savedSortie;
+    const savedSortieBannerHtml =
+      savedSortie && savedSortie.mission?.theaterId === mission.theaterId
+        ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:6px;background:rgba(6,78,59,0.52);border:1px solid rgba(52,211,153,0.55);margin-bottom:8px;font-size:11.5px;">
+            <span style="color:#a7f3d0;font-weight:600;">⏸ SAVED SORTIE: OPERATION ${savedSortie.mission.codename} • +${savedSortie.score} PTS (${savedSortie.groundKills} A/G, ${savedSortie.airKills} A/A)</span>
+            <button id="m-resume-saved" type="button" style="background:rgba(16,185,129,0.32);border:1px solid #34d399;color:#ecfdf5;font:700 11px monospace;padding:4px 10px;border-radius:4px;cursor:pointer;flex-shrink:0;">▶ RESUME SORTIE</button>
+          </div>
+        `
+        : '';
+
     this.overlay.innerHTML = `
       <div class="mission-card">
         <div class="mission-top">
@@ -177,6 +190,7 @@ export class MissionModalController {
         </div>
 
         ${authBarHtml}
+        ${savedSortieBannerHtml}
         <div class="mission-medals">${medalsHtml}</div>
 
         <div class="mission-targets-grid">
@@ -316,6 +330,14 @@ export class MissionModalController {
       });
     };
     renderPylonSelects();
+
+    const resumeSavedBtn = this.overlay.querySelector('#m-resume-saved') as HTMLButtonElement | null;
+    if (resumeSavedBtn && savedSortie && this.callbacks.onResumeSavedSortie) {
+      resumeSavedBtn.onclick = () => {
+        this.hide();
+        this.callbacks.onResumeSavedSortie!(savedSortie);
+      };
+    }
 
     const signInBtn = this.overlay.querySelector('#m-google-signin') as HTMLButtonElement | null;
     if (signInBtn && this.callbacks.onSignIn) {

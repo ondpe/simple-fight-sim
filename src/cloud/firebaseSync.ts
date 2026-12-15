@@ -85,6 +85,8 @@ export async function saveCloudProfile(uid: string, profile: PilotProfile): Prom
       theaterDestroyed: profile.theaterDestroyed ?? {},
       theaterCleared: profile.theaterCleared ?? [],
       favoritePylons: profile.favoritePylons ?? {},
+      pendingMission: profile.pendingMission ? JSON.parse(JSON.stringify(profile.pendingMission)) : null,
+      savedSortie: profile.savedSortie ? JSON.parse(JSON.stringify(profile.savedSortie)) : null,
       updatedAt: serverTimestamp(),
     };
     if (profile.preferredAircraftId) {

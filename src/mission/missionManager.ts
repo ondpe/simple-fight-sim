@@ -82,6 +82,47 @@ export const LOADOUT_PRESETS: LoadoutPreset[] = [
   },
 ];
 
+export interface PendingMissionState {
+  theaterId: TheaterId;
+  codename: string;
+  difficulty: DifficultyId;
+  aircraftId: string;
+  homeBaseIcao: string;
+  loadoutId: LoadoutPresetId;
+  primaryId: string;
+  secondaryId: string;
+  pylons?: PylonLoadoutConfig;
+}
+
+export interface SavedSortieState {
+  mission: PendingMissionState;
+  posX: number;
+  posY: number;
+  posZ: number;
+  velX: number;
+  velY: number;
+  velZ: number;
+  headingDeg: number;
+  pitchDeg: number;
+  rollDeg: number;
+  throttle: number;
+  gearDown: boolean;
+  onGround: boolean;
+  fuelKg: number;
+  playerHealthPct: number;
+  damageThrustScale: number;
+  destroyedIds: string[];
+  userTargetIds: string[];
+  loadout: LoadoutState;
+  score: number;
+  groundKills: number;
+  airKills: number;
+  rearmCount: number;
+  rearmPenalty: number;
+  sortieTimeSec: number;
+  savedAt: number;
+}
+
 export interface PilotProfile {
   callsign: string;
   careerScore: number;
@@ -94,6 +135,8 @@ export interface PilotProfile {
   theaterCleared?: string[];
   favoritePylons?: Record<string, PylonLoadoutConfig>;
   preferredAircraftId?: string;
+  pendingMission?: PendingMissionState | null;
+  savedSortie?: SavedSortieState | null;
 }
 
 export type TheaterId =
@@ -205,6 +248,12 @@ export function getTheaterYear(theaterId: TheaterId): number {
 }
 
 export function getDefaultTheaterForProfile(profile: PilotProfile): TheaterId {
+  if (profile.savedSortie?.mission?.theaterId && THEATER_CATALOG.some((t) => t.id === profile.savedSortie!.mission.theaterId)) {
+    return profile.savedSortie.mission.theaterId;
+  }
+  if (profile.pendingMission?.theaterId && THEATER_CATALOG.some((t) => t.id === profile.pendingMission!.theaterId)) {
+    return profile.pendingMission.theaterId;
+  }
   const cleared = new Set(profile.theaterCleared ?? []);
   const next = THEATER_CATALOG.find((t) => !cleared.has(t.id));
   return next ? next.id : THEATER_CATALOG[THEATER_CATALOG.length - 1].id;
@@ -372,6 +421,62 @@ export function normalizePilotProfile(raw: Partial<PilotProfile> | null | undefi
     favoritePylons:
       parsed.favoritePylons && typeof parsed.favoritePylons === 'object' ? parsed.favoritePylons : {},
     preferredAircraftId: typeof parsed.preferredAircraftId === 'string' ? parsed.preferredAircraftId : undefined,
+    pendingMission:
+      parsed.pendingMission && typeof parsed.pendingMission === 'object' ? parsed.pendingMission : null,
+    savedSortie:
+      parsed.savedSortie && typeof parsed.savedSortie === 'object' ? parsed.savedSortie : null,
+  };
+}
+
+export function toPendingMissionState(mission: MissionBriefing): PendingMissionState {
+  return {
+    theaterId: mission.theaterId,
+    codename: mission.codename,
+    difficulty: mission.difficulty,
+    aircraftId: mission.aircraftId,
+    homeBaseIcao: mission.homeBaseIcao,
+    loadoutId: mission.loadoutId,
+    primaryId: mission.primary.id,
+    secondaryId: mission.secondary.id,
+    pylons: mission.pylons
+      ? {
+          aaPylons: [...mission.pylons.aaPylons] as [AaPylonOption, AaPylonOption],
+          agPylons: [...mission.pylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+        }
+      : undefined,
+  };
+}
+
+export function restoreMissionFromPending(
+  pending: PendingMissionState,
+  targets: MilitaryTargetData[],
+  airports: AirportData[],
+  destroyedIds?: Set<string>,
+): MissionBriefing | null {
+  const primary = targets.find((t) => t.id === pending.primaryId);
+  const secondary = targets.find((t) => t.id === pending.secondaryId);
+  if (!primary || !secondary) return null;
+  if (destroyedIds && (destroyedIds.has(primary.id) || destroyedIds.has(secondary.id))) return null;
+  const generated = generateMission(
+    targets,
+    airports,
+    pending.homeBaseIcao,
+    pending.difficulty,
+    pending.loadoutId,
+    pending.theaterId,
+    pending.aircraftId,
+    destroyedIds,
+  );
+  const home = airports.find((a) => a.icao === pending.homeBaseIcao) ?? airports[0];
+  const distNm = (ax: number, az: number, bx: number, bz: number) => Math.hypot(ax - bx, az - bz) * M_TO_NM;
+  return {
+    ...generated,
+    codename: pending.codename || generated.codename,
+    primary,
+    secondary,
+    primaryDistNm: home ? distNm(home.x, home.z, primary.x, primary.z) : generated.primaryDistNm,
+    secondaryDistNm: home ? distNm(home.x, home.z, secondary.x, secondary.z) : generated.secondaryDistNm,
+    pylons: pending.pylons ?? generated.pylons,
   };
 }
 
