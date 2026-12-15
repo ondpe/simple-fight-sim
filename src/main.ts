@@ -1250,7 +1250,14 @@ async function bootstrap(): Promise<void> {
     avionics.setMissionObjectives(mission.primary.id, mission.secondary.id);
     avionics.setMode('AG');
     avionics.selectTargetById(mission.primary.id);
-    navMap.setAirspaces(buildSamThreatRings(targets));
+    navMap.setCombatTargets(
+      targets,
+      avionics.destroyedIds,
+      mission.primary.id,
+      mission.secondary.id,
+      avionics.getUserTargetIds(),
+    );
+    navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !avionics.destroyedIds.has(x.id))));
     commandRadio.resetForMission(
       callsign,
       mission.homeBaseIcao,
@@ -1577,7 +1584,15 @@ async function bootstrap(): Promise<void> {
 
   // PHASE 2: Lightweight theater overview for 2D tactical chart + enemy SAM threat rings
   // (3D terrain z=12, roads, landcover & 3D OSM buildings z=14 are 100% live-streamed on the fly)
-  navMap.setAirspaces(buildSamThreatRings(targets));
+  const bootDestroyed = getTheaterDestroyedSet(pilotProfile, ACTIVE_THEATER);
+  navMap.setCombatTargets(
+    targets,
+    bootDestroyed,
+    activeMission.primary.id,
+    activeMission.secondary.id,
+    avionics.getUserTargetIds(),
+  );
+  navMap.setAirspaces(buildSamThreatRings(targets.filter((x) => !bootDestroyed.has(x.id))));
   void (async () => {
     try {
       loadPill.textContent = 'Loading tactical map…';
