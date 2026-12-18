@@ -769,7 +769,88 @@ export class F15MfdConsole {
       return;
     }
 
-    // === A/G & NAV MODE: Zoomed 3D ground target complex from player's viewpoint ===
+    // === NAV / RTB MODE: Zoomed 3D friendly airbase / carrier from player's viewpoint ===
+    if (combat.mode === 'NAV' && combat.rtbHudTarget) {
+      const rtb = combat.rtbHudTarget;
+      const ap = this.airports.find((a) => a.icao === rtb.icao);
+      const tx = ap ? ap.x : acX;
+      const ty = ap ? ap.elevationM : 0;
+      const tz = ap ? ap.z : acZ;
+      const distM = Math.max(80, rtb.rangeNm * 1852);
+      const zoomX = distM > 20000 ? 18 : distM > 8000 ? 10 : distM > 2500 ? 5 : 2;
+      const focalPx = Math.min(26000, Math.max(240, distM * 0.22));
+      const { projectLocal, horizonY } = makeProjector(tx, ty + 8, tz, focalPx);
+
+      // Subtle horizon
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, Math.max(18, Math.min(h - 32, horizonY)));
+      ctx.lineTo(w, Math.max(18, Math.min(h - 32, horizonY)));
+      ctx.stroke();
+
+      // Project runway or carrier deck oriented along real runway heading
+      const rwy = ap?.runways[0];
+      const hdgRad = ((rwy?.ends[0]?.headingDeg ?? 0) * Math.PI) / 180;
+      const fwdX = Math.sin(hdgRad);
+      const fwdZ = -Math.cos(hdgRad);
+      const rgtX = -fwdZ;
+      const rgtZ = fwdX;
+      const halfL = ap?.type === 'carrier' ? 160 : Math.min(1400, (rwy?.lengthM ?? 2400) * 0.45);
+      const halfW = ap?.type === 'carrier' ? 38 : Math.max(22, (rwy?.widthM ?? 45) * 0.55);
+      const toW = (u: number, v: number, y = 0): [number, number, number] => [
+        u * fwdX + v * rgtX,
+        y,
+        u * fwdZ + v * rgtZ,
+      ];
+
+      const rwySegs: [[number, number, number], [number, number, number]][] = [
+        [toW(-halfL, -halfW), toW(halfL, -halfW)],
+        [toW(halfL, -halfW), toW(halfL, halfW)],
+        [toW(halfL, halfW), toW(-halfL, halfW)],
+        [toW(-halfL, halfW), toW(-halfL, -halfW)],
+        // Centerline
+        [toW(-halfL * 0.9, 0), toW(halfL * 0.9, 0)],
+        // Control tower / island
+        [toW(0, halfW * 1.6, 0), toW(0, halfW * 1.6, 36)],
+        [toW(-24, halfW * 1.6, 36), toW(24, halfW * 1.6, 36)],
+      ];
+      drawSegs(projectLocal, rwySegs, '#22d3ee', 1.6);
+
+      // Cyan RTB corner brackets
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.2;
+      const b = 28;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * b, cy + sy * (b - 8));
+        ctx.lineTo(cx + sx * b, cy + sy * b);
+        ctx.lineTo(cx + sx * (b - 8), cy + sy * b);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(`RTB ${rtb.icao} ${(ap?.name ?? '').slice(0, 12).toUpperCase()}`, 8, 14);
+      ctx.fillStyle = '#a5f3fc';
+      ctx.font = '9px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${zoomX}×`, w - 8, 14);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#67e8f9';
+      ctx.font = '9.5px monospace';
+      const brgDeg = ((Math.atan2(tx - acX, -(tz - acZ)) * 180) / Math.PI + 360) % 360;
+      ctx.fillText(
+        `RNG ${rtb.rangeNm.toFixed(1)} NM   BRG ${String(Math.round(brgDeg) % 360).padStart(3, '0')}°`,
+        8,
+        h - 22,
+      );
+      ctx.fillText(`ELEV ${Math.round(ty * 3.28084)} FT   FRIENDLY BASE`, 8, h - 10);
+      return;
+    }
+
+    // === A/G MODE: Zoomed 3D ground target complex from player's viewpoint ===
     const lt = combat.lockedTarget;
     if (!lt) {
       ctx.strokeStyle = 'rgba(93, 255, 158, 0.45)';

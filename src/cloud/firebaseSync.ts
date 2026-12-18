@@ -92,6 +92,9 @@ export async function saveCloudProfile(uid: string, profile: PilotProfile): Prom
     if (profile.preferredAircraftId) {
       payload.preferredAircraftId = profile.preferredAircraftId;
     }
+    if (profile.lastTheaterId) {
+      payload.lastTheaterId = profile.lastTheaterId;
+    }
     await setDoc(ref, payload, { merge: true });
     return true;
   } catch (err) {

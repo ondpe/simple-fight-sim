@@ -224,7 +224,7 @@ export class MissionModalController {
                 <button id="bmap-fit" type="button" style="background:rgba(30,41,59,0.8);border:1px solid rgba(56,189,248,0.35);color:#67e8f9;font:700 10px monospace;padding:1px 6px;border-radius:3px;cursor:pointer;">FIT</button>
               </span>
             </div>
-            <canvas id="briefing-map" width="560" height="190" style="width:100%;height:auto;display:block;border-radius:4px;background:#040d14;cursor:grab;"></canvas>
+            <canvas id="briefing-map" style="width:100%;height:260px;display:block;border-radius:4px;background:#040d14;cursor:grab;"></canvas>
           </div>
         </div>
 
@@ -422,10 +422,19 @@ export class MissionModalController {
       this.callbacks.onStartMission(this.currentMission, callsignInput.value.trim() || 'STRIKE 1');
     };
 
+    this.overlay.classList.add('open');
+
     // Interactive Pre-Mission Strategic Planning Map (click alive target to mark/unmark USR priority target)
     const bCanvas = this.overlay.querySelector('#briefing-map') as HTMLCanvasElement | null;
     if (bCanvas) {
+      const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+      const rect0 = bCanvas.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect0.width || Math.min(1100, window.innerWidth * 0.86)));
+      const h = Math.max(180, Math.round(rect0.height || 260));
+      bCanvas.width = Math.round(w * dpr);
+      bCanvas.height = Math.round(h * dpr);
       const ctx = bCanvas.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const allTargets = this.callbacks.getTargets?.() ?? [];
       const destroyedSet = this.callbacks.getDestroyedIds?.() ?? new Set<string>();
       const homeAp = this.airports.find((a) => a.icao === mission.homeBaseIcao);
@@ -448,8 +457,6 @@ export class MissionModalController {
       const padZ = Math.max(18000, (maxZ - minZ) * 0.14);
       minX -= padX; maxX += padX; minZ -= padZ; maxZ += padZ;
 
-      const w = bCanvas.width;
-      const h = bCanvas.height;
       const spanX = Math.max(1, maxX - minX);
       const spanZ = Math.max(1, maxZ - minZ);
       const baseScale = Math.min((w - 24) / spanX, (h - 24) / spanZ);
@@ -465,6 +472,7 @@ export class MissionModalController {
 
       const drawBriefingMap = () => {
         if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const usrSet = new Set(this.callbacks.getUserTargetIds?.() ?? []);
         const sc = curScale();
         ctx.fillStyle = '#040d14';

@@ -606,7 +606,7 @@ async function bootstrap(): Promise<void> {
     topBarHandle.setNavMapActive(isOpen);
   };
 
-  const SIM_RATES = [1, 2, 4] as const;
+  const SIM_RATES = [1, 2, 4, 8] as const;
   let simRate: (typeof SIM_RATES)[number] = 1;
 
   const setSimRate = (rate: (typeof SIM_RATES)[number]) => {
@@ -1165,6 +1165,7 @@ async function bootstrap(): Promise<void> {
   const startMission = (mission: MissionBriefing, callsign: string) => {
     activeMission = mission;
     pilotProfile.callsign = callsign;
+    pilotProfile.lastTheaterId = mission.theaterId;
     pilotProfile.savedSortie = null;
     pilotProfile.pendingMission = toPendingMissionState(mission);
     savePilotProfile(pilotProfile);
@@ -1652,7 +1653,7 @@ async function bootstrap(): Promise<void> {
       controls.update(frameDt, fdm.onGround);
       accumulator += simDt;
       let subSteps = 0;
-      while (accumulator >= FIXED_DT && subSteps < 28) {
+      while (accumulator >= FIXED_DT && subSteps < 40) {
         if (flightPlan.updatePosition(fdm.position.x, fdm.position.z)) {
           syncFlightPlanUi();
         }
@@ -1681,20 +1682,27 @@ async function bootstrap(): Promise<void> {
             }
             if (activeIls) {
               const dmeNm = Math.hypot(activeIls.thrX - fdm.position.x, activeIls.thrZ - fdm.position.z) / 1852;
-              if (dmeNm > 14) {
-                // Hold current alt & speed while flying toward ILS intercept fix (8 NM out on extended centerline)
-                const fixX = activeIls.thrX - activeIls.dirX * (8 * 1852);
-                const fixZ = activeIls.thrZ - activeIls.dirZ * (8 * 1852);
+              // Latch ILS mode once inside 20 NM so OUTBOUND leg is never cancelled back into HDG
+              const alreadyInIls = autopilot.state.lateralMode === 'ILS';
+              if (!alreadyInIls && dmeNm > 20) {
+                // Fly toward 10 NM ILS intercept fix on extended centerline; start decelerating inside 28 NM
+                const fixX = activeIls.thrX - activeIls.dirX * (10 * 1852);
+                const fixZ = activeIls.thrZ - activeIls.dirZ * (10 * 1852);
                 const brgDeg = ((Math.atan2(fixX - fdm.position.x, -(fixZ - fdm.position.z)) * RAD_TO_DEG) + 360) % 360;
                 autopilot.state.lateralMode = 'HDG';
                 autopilot.state.hdgBugDeg = Math.round(brgDeg);
                 autopilot.state.atEngaged = true;
+                if (dmeNm < 28) {
+                  autopilot.state.spdBugKt = Math.min(autopilot.state.spdBugKt, 240);
+                }
               } else {
-                // Final approach phase: capture ILS localizer & glideslope, slow to approach speed, drop gear
-                autopilot.state.lateralMode = 'ILS';
+                // Final approach phase: properly initialize aprPhase when entering ILS, capture LOC & GS, drop gear
+                if (!alreadyInIls) {
+                  autopilot.setLateralMode('ILS', stepTel, activeIls, flightPlan.getActiveLeg(fdm.position.x, fdm.position.z));
+                }
                 autopilot.state.atEngaged = true;
-                autopilot.state.spdBugKt = dmeNm > 6 ? 175 : 148;
-                if (dmeNm < 6 && stepTel.iasKt < 220) {
+                autopilot.state.spdBugKt = dmeNm > 7 ? 175 : 148;
+                if (dmeNm < 6 && stepTel.iasKt < 225) {
                   controls.state.gearDown = true;
                 }
               }
@@ -1710,7 +1718,7 @@ async function bootstrap(): Promise<void> {
         accumulator -= FIXED_DT;
         subSteps++;
       }
-      if (subSteps >= 28) accumulator = 0;
+      if (subSteps >= 40) accumulator = 0;
     }
 
     // Trigger F-15 SE2 Debrief Replay Map, audio thud & brief camera shake once on impact

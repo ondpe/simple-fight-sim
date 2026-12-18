@@ -135,6 +135,7 @@ export interface PilotProfile {
   theaterCleared?: string[];
   favoritePylons?: Record<string, PylonLoadoutConfig>;
   preferredAircraftId?: string;
+  lastTheaterId?: TheaterId;
   pendingMission?: PendingMissionState | null;
   savedSortie?: SavedSortieState | null;
 }
@@ -250,6 +251,9 @@ export function getTheaterYear(theaterId: TheaterId): number {
 export function getDefaultTheaterForProfile(profile: PilotProfile): TheaterId {
   if (profile.savedSortie?.mission?.theaterId && THEATER_CATALOG.some((t) => t.id === profile.savedSortie!.mission.theaterId)) {
     return profile.savedSortie.mission.theaterId;
+  }
+  if (profile.lastTheaterId && THEATER_CATALOG.some((t) => t.id === profile.lastTheaterId)) {
+    return profile.lastTheaterId;
   }
   if (profile.pendingMission?.theaterId && THEATER_CATALOG.some((t) => t.id === profile.pendingMission!.theaterId)) {
     return profile.pendingMission.theaterId;
@@ -421,6 +425,10 @@ export function normalizePilotProfile(raw: Partial<PilotProfile> | null | undefi
     favoritePylons:
       parsed.favoritePylons && typeof parsed.favoritePylons === 'object' ? parsed.favoritePylons : {},
     preferredAircraftId: typeof parsed.preferredAircraftId === 'string' ? parsed.preferredAircraftId : undefined,
+    lastTheaterId:
+      typeof parsed.lastTheaterId === 'string' && THEATER_CATALOG.some((t) => t.id === parsed.lastTheaterId)
+        ? (parsed.lastTheaterId as TheaterId)
+        : undefined,
     pendingMission:
       parsed.pendingMission && typeof parsed.pendingMission === 'object' ? parsed.pendingMission : null,
     savedSortie:
