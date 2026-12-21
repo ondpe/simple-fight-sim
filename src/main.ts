@@ -1162,7 +1162,10 @@ async function bootstrap(): Promise<void> {
   let sortieRearmCount = 0;
   let sortieRearmPenalty = 0;
 
-  const startMission = (mission: MissionBriefing, callsign: string) => {
+  let sortieWeatherLevel = 0;
+  let sortieTimeHours = 11.0;
+
+  const startMission = (mission: MissionBriefing, callsign: string, preserveEnv = false) => {
     activeMission = mission;
     pilotProfile.callsign = callsign;
     pilotProfile.lastTheaterId = mission.theaterId;
@@ -1170,13 +1173,15 @@ async function bootstrap(): Promise<void> {
     pilotProfile.pendingMission = toPendingMissionState(mission);
     savePilotProfile(pilotProfile);
 
-    // Randomize visual weather & time of day for each sortie (purely visual, no wind/turbulence)
-    const wxChoices = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6];
-    const randWx = wxChoices[Math.floor(Math.random() * wxChoices.length)];
-    const timeChoices = [6.2, 8.5, 11.0, 14.5, 17.5, 19.3, 21.5];
-    const randTime = timeChoices[Math.floor(Math.random() * timeChoices.length)];
-    weather.setLevel(randWx);
-    weather.setTimeHours(randTime);
+    // Randomize visual weather & time of day for each fresh sortie (preserve on failed-mission restart)
+    if (!preserveEnv) {
+      const wxChoices = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6];
+      sortieWeatherLevel = wxChoices[Math.floor(Math.random() * wxChoices.length)];
+      const timeChoices = [6.2, 8.5, 11.0, 14.5, 17.5, 19.3, 21.5];
+      sortieTimeHours = timeChoices[Math.floor(Math.random() * timeChoices.length)];
+    }
+    weather.setLevel(sortieWeatherLevel);
+    weather.setTimeHours(sortieTimeHours);
     sortieTimeSec = 0;
     takeoffLogged = false;
     sortieEvents.length = 0;
@@ -1274,7 +1279,7 @@ async function bootstrap(): Promise<void> {
   resetActiveSortie = () => {
     hideCrashModal();
     missionUi.hide();
-    startMission(activeMission, pilotProfile.callsign);
+    startMission(activeMission, pilotProfile.callsign, true);
   };
 
   const finishSortieDebrief = (safeRtb: boolean) => {
@@ -1288,8 +1293,12 @@ async function bootstrap(): Promise<void> {
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (safeRtb) logSortieEvent('rtb', 'Safe RTB Landing');
     pilotProfile.savedSortie = null;
-    pilotProfile.pendingMission = null;
-    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
+    if (!fdm.crashed) {
+      pilotProfile.pendingMission = null;
+      recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
+    } else {
+      savePilotProfile(pilotProfile);
+    }
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,
@@ -1323,8 +1332,7 @@ async function bootstrap(): Promise<void> {
     const captured = !nearFriendly;
     logSortieEvent('eject', captured ? 'Ejected (POW -> CSAR Rescue)' : 'Ejected (Friendly SAR)');
     pilotProfile.savedSortie = null;
-    pilotProfile.pendingMission = null;
-    recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
+    savePilotProfile(pilotProfile);
     const summary = evaluateSortie(
       pilotProfile,
       activeMission,

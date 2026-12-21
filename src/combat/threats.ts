@@ -177,6 +177,8 @@ export class ThreatManager {
   private readonly samCooldowns = new Map<string, number>();
   private readonly smokePuffs: { mesh: THREE.Mesh; age: number }[] = [];
   private missileSeq = 1;
+  private fighterSeq = 1;
+  private scrambleTimer = 75;
 
   constructor(targets: MilitaryTargetData[], destroyedIds: Set<string>, events: ThreatEvents) {
     this.targets = targets;
@@ -185,19 +187,36 @@ export class ThreatManager {
     this.spawnInitialCap();
   }
 
-  private spawnInitialCap(): void {
-    // Spawn 4 enemy CAP fighters patrolling key Northern Gulf / Kuwait / Basra sectors
-    const anchorTargets = this.targets.filter(
-      (t) =>
-        t.id === 'tgt_kuwait_sam_n' ||
-        t.id === 'tgt_al_faw_radar' ||
-        t.id === 'tgt_basra_has' ||
-        t.id === 'tgt_al_jaber_has',
-    );
-    const anchors = anchorTargets.length >= 4 ? anchorTargets.slice(0, 4) : this.targets.slice(0, 4);
+  private getAliveEnemyAirbases(): MilitaryTargetData[] {
+    return this.targets.filter((t) => t.category === 'airbase_has' && !this.destroyedIds.has(t.id));
+  }
 
-    for (let i = 0; i < anchors.length; i++) {
-      const a = anchors[i];
+  private getMaxActiveFighters(): number {
+    const totalAirbases = this.targets.filter((t) => t.category === 'airbase_has').length;
+    if (totalAirbases <= 0) return 4;
+    const alive = this.getAliveEnemyAirbases().length;
+    if (alive <= 0) return 0;
+    return Math.min(4, Math.max(1, Math.ceil((alive / totalAirbases) * 4)));
+  }
+
+  private spawnInitialCap(): void {
+    this.fighterSeq = 1;
+    this.scrambleTimer = 75 + Math.random() * 25;
+    const maxCap = this.getMaxActiveFighters();
+    if (maxCap <= 0) return;
+
+    const aliveAirbases = this.getAliveEnemyAirbases();
+    const aliveTargets = this.targets.filter((t) => !this.destroyedIds.has(t.id));
+    const anchors =
+      aliveAirbases.length > 0
+        ? aliveAirbases
+        : aliveTargets.length > 0
+          ? aliveTargets
+          : this.targets;
+    if (anchors.length === 0) return;
+
+    for (let i = 0; i < maxCap; i++) {
+      const a = anchors[i % anchors.length];
       const spec = ENEMY_AIRCRAFT_SPECS[i % ENEMY_AIRCRAFT_SPECS.length];
       const altM = 2800 + i * 750;
       const patrolRadiusM = 14000 + i * 2500;
@@ -208,7 +227,7 @@ export class ThreatManager {
       this.group.add(mesh);
 
       this.fighters.push({
-        id: `bandit_${i + 1}`,
+        id: `bandit_${this.fighterSeq++}`,
         spec,
         mesh,
         pos,
@@ -224,6 +243,36 @@ export class ThreatManager {
         alive: true,
       });
     }
+  }
+
+  private scrambleFromAirbase(base: MilitaryTargetData): void {
+    const idx = this.fighterSeq++;
+    const spec = ENEMY_AIRCRAFT_SPECS[idx % ENEMY_AIRCRAFT_SPECS.length];
+    const patrolAltM = 2900 + (idx % 3) * 750;
+    const patrolRadiusM = 14000 + (idx % 3) * 2500;
+    const angle = Math.random() * Math.PI * 2;
+    const mesh = buildFighterMesh();
+    // Take off directly from the surviving enemy airbase and climb to patrol altitude
+    const pos = new THREE.Vector3(base.x, (base.elevationM ?? 20) + 85, base.z);
+    mesh.position.copy(pos);
+    this.group.add(mesh);
+
+    this.fighters.push({
+      id: `bandit_${idx}`,
+      spec,
+      mesh,
+      pos,
+      vel: new THREE.Vector3(Math.sin(angle) * spec.cruiseSpeedMps * 0.75, 22, -Math.cos(angle) * spec.cruiseSpeedMps * 0.75),
+      headingRad: angle,
+      pitchRad: 0.14,
+      bankRad: 0,
+      patrolCenter: new THREE.Vector3(base.x, patrolAltM, base.z),
+      patrolRadiusM,
+      patrolAltM,
+      patrolAngle: angle,
+      fireCooldown: 16,
+      alive: true,
+    });
   }
 
   getActiveFighters(): EnemyFighter[] {
@@ -365,7 +414,19 @@ export class ThreatManager {
       }
     }
 
-    // 2. Update Enemy CAP / Interceptor Fighters
+    // 2. Periodically scramble replacement interceptors from surviving enemy airbases
+    this.scrambleTimer -= dt;
+    if (this.scrambleTimer <= 0) {
+      this.scrambleTimer = 75 + Math.random() * 30;
+      const aliveAirbases = this.getAliveEnemyAirbases();
+      const maxCap = this.getMaxActiveFighters();
+      if (aliveAirbases.length > 0 && this.getActiveFighters().length < maxCap) {
+        const base = aliveAirbases[Math.floor(Math.random() * aliveAirbases.length)];
+        this.scrambleFromAirbase(base);
+      }
+    }
+
+    // 3. Update Enemy CAP / Interceptor Fighters
     const interceptRangeM = 48000 * Math.max(0.45, effRcsFactor);
     for (const f of this.fighters) {
       if (!f.alive) continue;

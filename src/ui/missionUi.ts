@@ -784,12 +784,11 @@ export class MissionModalController {
         <div class="mission-actions">
           ${
             summary.careerEnded
-              ? ''
+              ? '<button id="d-next" class="m-btn m-btn-go">★ NEW PILOT CAREER</button>'
               : summary.crashed || summary.ejected
-                ? '<button id="d-restart" class="m-btn m-btn-sec">↻ RESTART MISSION</button>'
-                : '<button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button>'
+                ? '<button id="d-restart" class="m-btn m-btn-go">↻ RESTART MISSION</button>'
+                : '<button id="d-resume" class="m-btn m-btn-sec">Back to Cockpit</button><button id="d-next" class="m-btn m-btn-go">▶ NEXT SORTIE</button>'
           }
-          <button id="d-next" class="m-btn m-btn-go">${summary.careerEnded ? '★ NEW PILOT CAREER' : '▶ NEXT SORTIE'}</button>
         </div>
       </div>
     `;
@@ -971,19 +970,22 @@ export class MissionModalController {
         this.callbacks.onRestartMission?.();
       };
     }
-    (this.overlay.querySelector('#d-next') as HTMLButtonElement).onclick = () => {
-      cancelAnimationFrame(replayRaf);
-      if (summary.careerEnded && this.callbacks.onNewCareer) {
-        this.profile = this.callbacks.onNewCareer();
-      }
-      const next = this.callbacks.onGenerateNew(
-        summary.mission.homeBaseIcao,
-        summary.mission.difficulty,
-        summary.mission.loadoutId,
-        summary.mission.aircraftId,
-      );
-      this.showBriefing(next, this.profile);
-    };
+    const nextBtn = this.overlay.querySelector('#d-next') as HTMLButtonElement | null;
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        cancelAnimationFrame(replayRaf);
+        if (summary.careerEnded && this.callbacks.onNewCareer) {
+          this.profile = this.callbacks.onNewCareer();
+        }
+        const next = this.callbacks.onGenerateNew(
+          summary.mission.homeBaseIcao,
+          summary.mission.difficulty,
+          summary.mission.loadoutId,
+          summary.mission.aircraftId,
+        );
+        this.showBriefing(next, this.profile);
+      };
+    }
 
     this.overlay.classList.add('open');
   }
