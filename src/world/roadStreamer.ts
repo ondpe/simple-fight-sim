@@ -640,6 +640,9 @@ export class CzechRoadStreamer {
     geom.computeBoundingSphere();
 
     const mat = createSmoothTerrainMaterial(this.seasonUniforms, { splatTex });
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -1.5;
+    mat.polygonOffsetUnits = -1.5;
     return { mesh: new THREE.Mesh(geom, mat), mat };
   }
 
