@@ -271,16 +271,7 @@ body.mobile-mode .start-item {
 }
 
 #instruments {
-  position: fixed;
-  left: 50%;
-  bottom: 214px;
-  transform: translateX(-50%);
-  z-index: 15;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  pointer-events: none;
+  display: none !important;
 }
 
 .status-strip {

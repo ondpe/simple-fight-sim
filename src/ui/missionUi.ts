@@ -397,7 +397,23 @@ export class MissionModalController {
       this.showBriefing(next, this.profile);
     };
 
-    baseSel.onchange = regenerate;
+    baseSel.onchange = () => {
+      this.profile.callsign = callsignInput.value.trim() || 'STRIKE 1';
+      this.currentMission.homeBaseIcao = baseSel.value;
+      const newHome = this.airports.find((a) => a.icao === baseSel.value);
+      if (newHome) {
+        const mToNm = 1 / 1852;
+        this.currentMission.primaryDistNm =
+          Math.hypot(this.currentMission.primary.x - newHome.x, this.currentMission.primary.z - newHome.z) * mToNm;
+        this.currentMission.secondaryDistNm =
+          Math.hypot(this.currentMission.secondary.x - newHome.x, this.currentMission.secondary.z - newHome.z) * mToNm;
+      }
+      this.currentMission.pylons = {
+        aaPylons: [...pylons.aaPylons] as [AaPylonOption, AaPylonOption],
+        agPylons: [...pylons.agPylons] as [AgPylonOption, AgPylonOption, AgPylonOption, AgPylonOption],
+      };
+      this.showBriefing(this.currentMission, this.profile);
+    };
     diffSel.onchange = regenerate;
     acSel.onchange = () => {
       this.currentMission.aircraftId = acSel.value;
