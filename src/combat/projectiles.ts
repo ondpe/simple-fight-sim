@@ -366,7 +366,26 @@ export class CombatWorldSystem {
         const spd = o.vel.length();
         _dir.copy(o.vel).normalize();
         if (o.targetPos) {
-          _toTgt.subVectors(o.targetPos, o.pos);
+          let aimX = o.targetPos.x;
+          let aimY = o.targetPos.y;
+          let aimZ = o.targetPos.z;
+          const horizDist = Math.hypot(aimX - o.pos.x, aimZ - o.pos.z);
+
+          // Lofted terrain-clearance cruise for HARM (arm) & Maverick (eo) so hilly terrain (e.g. Fulda Gap) never blocks the shot
+          if ((o.spec.guidance === 'arm' || o.spec.guidance === 'eo') && horizDist > 2800) {
+            const lookAhead = Math.min(2200, horizDist * 0.45);
+            const invH = 1 / Math.max(1, horizDist);
+            const sampleX = o.pos.x + (aimX - o.pos.x) * invH * lookAhead;
+            const sampleZ = o.pos.z + (aimZ - o.pos.z) * invH * lookAhead;
+            const groundAhead = Math.max(
+              terrain.sample(o.pos.x, o.pos.z).heightM,
+              terrain.sample(sampleX, sampleZ).heightM,
+            );
+            const loftM = o.spec.guidance === 'arm' ? Math.min(1800, horizDist * 0.12) : Math.min(650, horizDist * 0.06);
+            aimY = Math.max(aimY + loftM, groundAhead + 280);
+          }
+
+          _toTgt.set(aimX - o.pos.x, aimY - o.pos.y, aimZ - o.pos.z);
           const dist = _toTgt.length();
           if (dist > 10) {
             _toTgt.normalize();
@@ -398,8 +417,9 @@ export class CombatWorldSystem {
       // Check A/A proximity fuze against live enemy fighters
       let airKill = false;
       if (o.spec.domain === 'AA') {
+        const aaFuze = Math.max(45, o.spec.blastRadiusM * 1.8, o.vel.length() * dt * 0.85);
         for (const a of airTargets) {
-          if (o.pos.distanceTo(a.pos) < Math.max(45, o.spec.blastRadiusM * 1.8)) {
+          if (o.pos.distanceTo(a.pos) < aaFuze) {
             this.spawnExplosion(a.pos, 1.8);
             this.score += a.points;
             onAirTargetHit?.(a.id);
@@ -411,14 +431,19 @@ export class CombatWorldSystem {
       }
 
       const groundH = terrain.sample(o.pos.x, o.pos.z).heightM;
+      const proxRadius = Math.max(38, o.spec.blastRadiusM * 0.65, o.vel.length() * dt * 0.9);
       const hitTargetProximity =
         !o.airTargetId &&
         o.targetPos !== null &&
-        o.pos.distanceTo(o.targetPos) < Math.max(25, o.spec.blastRadiusM * 0.45);
+        o.pos.distanceTo(o.targetPos) < proxRadius;
       if (airKill || o.pos.y <= groundH + 1.2 || hitTargetProximity || o.ageSec >= o.maxLifeSec) {
         if (!airKill && (o.pos.y <= groundH + 1.2 || hitTargetProximity)) {
+          const detPos =
+            hitTargetProximity && o.targetPos
+              ? new THREE.Vector3(o.targetPos.x, Math.max(groundH + 2, o.targetPos.y), o.targetPos.z)
+              : new THREE.Vector3(o.pos.x, Math.max(groundH + 2, o.pos.y), o.pos.z);
           this.detonateAt(
-            new THREE.Vector3(o.pos.x, Math.max(groundH + 2, o.pos.y), o.pos.z),
+            detPos,
             o.spec.blastRadiusM,
             terrain,
             isBomb ? 1.5 : 1.25,

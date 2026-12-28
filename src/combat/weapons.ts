@@ -59,7 +59,7 @@ export const WEAPON_CATALOG: Record<string, WeaponSpec> = {
     maxRangeM: 42000,
     maxSpeedMps: 880,
     burnTimeSec: 22.0,
-    turnRateRadS: 1.25,
+    turnRateRadS: 2.2,
     blastRadiusM: 65,
     defaultCount: 2,
   },

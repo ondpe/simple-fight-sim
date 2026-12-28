@@ -122,15 +122,12 @@ async function loadCoreData(): Promise<{
     taxiRes.json() as Promise<AirportGroundData>,
     targetsRes.json() as Promise<{ targets: MilitaryTargetData[] }>,
   ]);
-  // Keep only paved runways on friendly/coalition airports (carriers always kept)
+  // Keep only paved runways on all non-carrier airports (both friendly and enemy); hide unpaved strips everywhere
   const filteredAirports: AirportData[] = airportsJson.airports
     .map((ap) => {
       if (ap.type === 'carrier') return ap;
       const pavedRunways = ap.runways.filter((r) => r.surface === 'paved');
-      if (ap.faction === 'coalition' || ap.faction !== 'enemy') {
-        return pavedRunways.length > 0 ? { ...ap, runways: pavedRunways } : null;
-      }
-      return ap;
+      return pavedRunways.length > 0 ? { ...ap, runways: pavedRunways } : null;
     })
     .filter((ap): ap is AirportData => ap !== null);
 
@@ -1920,20 +1917,13 @@ async function bootstrap(): Promise<void> {
         if (friendlyBase) {
           const priDone = avionics.destroyedIds.has(activeMission.primary.id);
           const secDone = avionics.destroyedIds.has(activeMission.secondary.id);
-          const agRem =
-            (loadout.counts.agm65 ?? 0) +
-            (loadout.counts.gbu12 ?? 0) +
-            (loadout.counts.agm88 ?? 0);
-          const aaRem =
-            (loadout.counts.aim9 ?? 0) +
-            (loadout.counts.aim120 ?? 0);
 
           if (priDone && secDone) {
             commandRadio.notifySafeRtb(friendlyBase.icao);
             commandRadioPanel.sync();
             finishSortieDebrief(true);
-          } else if (agRem <= 0 || aaRem <= 0) {
-            // Winchester rearm, refuel & repair at friendly base with a slight score penalty
+          } else {
+            // Incomplete objectives -> rearm, refuel & repair at friendly base with a slight score penalty, then wait for next takeoff
             const REARM_PENALTY = 250;
             loadout = buildLoadoutFromPylons(activeMission.pylons ?? DEFAULT_PYLON_LOADOUT);
             playerHealthPct = 100;
@@ -1941,6 +1931,7 @@ async function bootstrap(): Promise<void> {
             fdm.fuelKg = currentSpec.fighter?.maxFuelKg ?? fdm.fuelKg;
             sortieRearmCount += 1;
             sortieRearmPenalty += REARM_PENALTY;
+            missionWasAirborne = false;
             logSortieEvent('rearm', `Rearmed & refueled at ${friendlyBase.icao} (-${REARM_PENALTY} PTS)`);
             commandRadio.notifyRearmed(friendlyBase.icao, REARM_PENALTY);
             commandRadioPanel.sync();
@@ -1948,10 +1939,6 @@ async function bootstrap(): Promise<void> {
               `REARMED, REFUELED & REPAIRED AT ${friendlyBase.icao} (-${REARM_PENALTY} PTS) • CLEARED FOR TAKEOFF`,
               4.5,
             );
-          } else if (priDone || secDone) {
-            commandRadio.notifySafeRtb(friendlyBase.icao);
-            commandRadioPanel.sync();
-            finishSortieDebrief(true);
           }
         }
       }
