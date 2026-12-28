@@ -3,10 +3,16 @@ import type { BuildingMode } from './types';
 import type { TerrainQuery } from '../physics/terrainQuery';
 import { createSmoothTerrainMaterial, type TerrainSeasonUniforms } from './terrainShader';
 
-// z=12 tile mask covering all of Czechia (tx: 2184..2264, ty: 1362..1408) with generous border
-const MASK_TX_MIN = 2168;
-const MASK_TY_MIN = 1352;
-const MASK_SIZE = 128;
+// 256×256 z=12 GPU tile mask (~1200×1200 km) dynamically centered on each theater's origin
+const MASK_SIZE = 256;
+
+function lonLatToZ12Tile(lon: number, lat: number): [number, number] {
+  const n = 4096; // 2^12
+  const tx = Math.floor(((lon + 180) / 360) * n);
+  const latRad = (Math.max(-80, Math.min(80, lat)) * Math.PI) / 180;
+  const ty = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+  return [tx, ty];
+}
 
 export interface PerformanceStats {
   fps: number;
@@ -17,21 +23,27 @@ export interface PerformanceStats {
 }
 
 /**
- * Pure nationwide 1 km distant horizon terrain fallback (no pregenerated Prague/city overlays).
- * Shares the exact same smooth seasonal heatmap shader as streamed z=12 tiles, with a 128x128
- * GPU tile mask cutting out every loaded z=12 tile for zero overdraw.
+ * Distant horizon terrain fallback. Shares the exact same smooth seasonal heatmap shader as
+ * streamed z=12 tiles, with a 256×256 GPU tile mask centered on the active theater cutting out
+ * every loaded z=12 tile for zero overdraw and zero Z-fighting.
  */
 export class BaseTerrainWorld {
   readonly group = new THREE.Group();
 
   private readonly terrain: TerrainQuery;
   private readonly seasonUniforms: TerrainSeasonUniforms;
+  private readonly maskTxMin: number;
+  private readonly maskTyMin: number;
   private readonly maskBytes: Uint8Array;
   private readonly maskTex: THREE.DataTexture;
 
   constructor(terrain: TerrainQuery, seasonUniforms: TerrainSeasonUniforms) {
     this.terrain = terrain;
     this.seasonUniforms = seasonUniforms;
+
+    const [centerTx, centerTy] = lonLatToZ12Tile(terrain.meta.originLon, terrain.meta.originLat);
+    this.maskTxMin = centerTx - MASK_SIZE / 2;
+    this.maskTyMin = centerTy - MASK_SIZE / 2;
 
     this.maskBytes = new Uint8Array(MASK_SIZE * MASK_SIZE * 4);
     this.maskTex = new THREE.DataTexture(this.maskBytes, MASK_SIZE, MASK_SIZE, THREE.RGBAFormat);
@@ -46,8 +58,8 @@ export class BaseTerrainWorld {
 
   /** Toggle cutout for a z=12 tile once its high-res terrain & vector layers are ready/evicted */
   setDetailTileLoaded(tx: number, ty: number, loaded: boolean): void {
-    const mx = tx - MASK_TX_MIN;
-    const my = ty - MASK_TY_MIN;
+    const mx = tx - this.maskTxMin;
+    const my = ty - this.maskTyMin;
     if (mx < 0 || mx >= MASK_SIZE || my < 0 || my >= MASK_SIZE) return;
     const idx = (my * MASK_SIZE + mx) * 4;
     const val = loaded ? 255 : 0;
@@ -99,7 +111,7 @@ export class BaseTerrainWorld {
     const mat = createSmoothTerrainMaterial(this.seasonUniforms, {
       cutout: {
         uTileMask: { value: this.maskTex },
-        uMaskMin: { value: new THREE.Vector2(MASK_TX_MIN, MASK_TY_MIN) },
+        uMaskMin: { value: new THREE.Vector2(this.maskTxMin, this.maskTyMin) },
         uOriginLon: { value: this.terrain.meta.originLon },
         uOriginLat: { value: this.terrain.meta.originLat },
         uMPerLon: { value: mPerLon },

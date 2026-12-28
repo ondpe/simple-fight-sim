@@ -437,8 +437,11 @@ ${splatSampleCode}`,
   float tSnowStrength = mix(0.88, 0.28, tForestW) * mix(1.0, 0.45, max(tUrbanW, tIndW));
   tLandCol = mix(tLandCol, uSnowCol, tSnowW * tSnowStrength);
 
-  // 5. Water bodies, rivers & open sea (strictly below 0 m) draped flush on the terrain surface
-  float tSeaW = 1.0 - smoothstep(-0.35, -0.02, tElev);
+  // 5. Water bodies, rivers & open sea:
+  //    - On streamed z=12 tiles (hasSplat), trust authoritative MVT vector water polygons (plus deep bathymetry < -0.4 m)
+  //      so flat 0 m coastal desert never turns into water while ocean/rivers follow exact OSM coastlines.
+  //    - On distant base terrain (outside streamed z=12 radius), color sea-level horizon (<= 0.5 m) as ocean.
+  float tSeaW = ${hasSplat ? '1.0 - smoothstep(-1.0, -0.4, tElev)' : '1.0 - smoothstep(0.05, 0.55, tElev)'};
   float tFinalWaterW = max(tWaterW, tSeaW * (1.0 - tUrbanW * 0.85));
   vec3 tWaterFinal = uWaterCol * (0.95 + tDetailNoise * 0.08);
   diffuseColor.rgb = mix(tLandCol, tWaterFinal, tFinalWaterW);`,
@@ -447,12 +450,12 @@ ${splatSampleCode}`,
         '#include <specularmap_fragment>',
         `#include <specularmap_fragment>
   // Only water surfaces catch specular sun sheen; land stays velvet-matte
-  specularStrength = smoothstep(0.28, 0.75, tWaterW) * 0.85;`,
+  specularStrength = smoothstep(0.28, 0.75, tFinalWaterW) * 0.85;`,
       );
   };
 
   mat.customProgramCacheKey = () =>
-    `cz-smooth-terrain-v1-${hasSplat ? 'splat' : 'base'}-${hasCutout ? 'cutout' : 'full'}`;
+    `cz-smooth-terrain-v2-${hasSplat ? 'splat' : 'base'}-${hasCutout ? 'cutout' : 'full'}`;
 
   return mat;
 }
