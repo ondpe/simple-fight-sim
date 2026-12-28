@@ -43,6 +43,7 @@ import {
   type CloudUser,
 } from './cloud/firebaseSync';
 import { CommandRadioSystem } from './combat/commandRadio';
+import { buildApproachPattern, type ApproachPatternPlan } from './nav/approachPattern';
 import { AutopilotController } from './nav/autopilot';
 import { FlightPlanManager } from './nav/flightPlan';
 import { buildIlsStations, computeIlsReading } from './nav/ils';
@@ -1638,6 +1639,9 @@ async function bootstrap(): Promise<void> {
   const lookQuat = new THREE.Quaternion();
 
   const carrierAirports = airports.filter((a) => a.type === 'carrier');
+  let apPatternPlan: ApproachPatternPlan | null = null;
+  let apPatternIlsKey = '';
+  let apPatternWpIdx = 0;
 
   function frame(now: number): void {
     requestAnimationFrame(frame);
@@ -1693,27 +1697,43 @@ async function bootstrap(): Promise<void> {
               }
             }
             if (activeIls) {
+              const ilsKey = `${activeIls.icao}_${activeIls.runwayIdent}`;
+              if (!apPatternPlan || apPatternIlsKey !== ilsKey) {
+                apPatternPlan = buildApproachPattern(fdm.position.x, fdm.position.z, activeIls);
+                apPatternIlsKey = ilsKey;
+                apPatternWpIdx = 0;
+              }
               const dmeNm = Math.hypot(activeIls.thrX - fdm.position.x, activeIls.thrZ - fdm.position.z) / 1852;
-              // Latch ILS mode once inside 20 NM so OUTBOUND leg is never cancelled back into HDG
-              const alreadyInIls = autopilot.state.lateralMode === 'ILS';
-              if (!alreadyInIls && dmeNm > 20) {
-                // Fly toward 10 NM ILS intercept fix on extended centerline; start decelerating inside 28 NM
-                const fixX = activeIls.thrX - activeIls.dirX * (10 * 1852);
-                const fixZ = activeIls.thrZ - activeIls.dirZ * (10 * 1852);
-                const brgDeg = ((Math.atan2(fixX - fdm.position.x, -(fixZ - fdm.position.z)) * RAD_TO_DEG) + 360) % 360;
-                autopilot.state.lateralMode = 'HDG';
-                autopilot.state.hdgBugDeg = Math.round(brgDeg);
-                autopilot.state.atEngaged = true;
-                if (dmeNm < 28) {
-                  autopilot.state.spdBugKt = Math.min(autopilot.state.spdBugKt, 240);
+              const onFinalLeg = apPatternWpIdx >= apPatternPlan.waypoints.length - 1;
+
+              if (!onFinalLeg) {
+                const wp = apPatternPlan.waypoints[apPatternWpIdx];
+                const distToWpM = Math.hypot(wp.x - fdm.position.x, wp.z - fdm.position.z);
+                const isFaf = apPatternWpIdx === apPatternPlan.waypoints.length - 2;
+                // Lead turn distance: 1.8 NM for pattern turns, 2.3 NM for FAF -> straight-in ILS capture
+                const leadM = isFaf ? 2.3 * 1852 : 1.8 * 1852;
+                if (distToWpM < leadM) {
+                  apPatternWpIdx += 1;
+                } else {
+                  const brgDeg = ((Math.atan2(wp.x - fdm.position.x, -(wp.z - fdm.position.z)) * RAD_TO_DEG) + 360) % 360;
+                  autopilot.state.lateralMode = 'HDG';
+                  autopilot.state.hdgBugDeg = Math.round(brgDeg);
+                  autopilot.state.atEngaged = true;
+                  // Descend & slow down smoothly to pattern altitude & speed once within 24 NM of airport
+                  if (dmeNm < 24) {
+                    autopilot.state.altBugFt = wp.targetAltFt;
+                    autopilot.state.spdBugKt = wp.targetSpeedKt;
+                  }
                 }
-              } else {
-                // Final approach phase: properly initialize aprPhase when entering ILS, capture LOC & GS, drop gear
-                if (!alreadyInIls) {
+              }
+
+              if (apPatternWpIdx >= apPatternPlan.waypoints.length - 1) {
+                // On Long Final (10 NM FAF -> TDZ): engage ILS LOC + 3° GS + Flare + Rollout
+                if (autopilot.state.lateralMode !== 'ILS') {
                   autopilot.setLateralMode('ILS', stepTel, activeIls, flightPlan.getActiveLeg(fdm.position.x, fdm.position.z));
                 }
                 autopilot.state.atEngaged = true;
-                autopilot.state.spdBugKt = dmeNm > 7 ? 175 : 148;
+                autopilot.state.spdBugKt = dmeNm > 7 ? 165 : 148;
                 if (dmeNm < 6 && stepTel.iasKt < 225) {
                   controls.state.gearDown = true;
                 }
@@ -1725,6 +1745,10 @@ async function bootstrap(): Promise<void> {
           autopilot.update(FIXED_DT, fdm, stepTel, controls.state, activeIls, activeNavLeg);
           controls.stickRoll = controls.state.roll;
           controls.stickPitch = controls.state.pitch;
+        } else {
+          // Reset pattern plan whenever AP is disengaged so next engage recomputes fresh entry
+          apPatternPlan = null;
+          apPatternWpIdx = 0;
         }
         fdm.step(FIXED_DT, controls.state, terrain, wind, onCarrierDeck);
         accumulator -= FIXED_DT;

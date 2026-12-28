@@ -1,3 +1,4 @@
+import { buildApproachPattern } from '../nav/approachPattern';
 import { WAYPOINT_PASS_RADIUS_M } from '../nav/flightPlan';
 import { DEG_TO_RAD, M_TO_FT, M_TO_NM, RAD_TO_DEG } from '../physics/atmosphere';
 import type { TerrainQuery } from '../physics/terrainQuery';
@@ -927,13 +928,16 @@ export class NavMapPanel {
       );
     }
 
-    // 2) Friendly airports / carriers only -> Landing destination (RTB)
-    const friendlyNearby = nearby.filter((h) => h.airport.faction !== 'enemy');
+    // 2) Friendly airports / carriers only -> Landing destination (RTB, ILS ends preferred/only)
+    const allFriendly = nearby.filter((h) => h.airport.faction !== 'enemy');
+    const ilsFriendly = allFriendly.filter((h) => h.end.ils !== null);
+    const friendlyNearby = ilsFriendly.length > 0 ? ilsFriendly : allFriendly;
     if (friendlyNearby.length > 0) {
       addHeader(`${friendlyNearby[0].airport.icao} • ${friendlyNearby[0].airport.name}`);
       for (const hit of friendlyNearby) {
         const tag = `RWY ${hit.end.ident}`;
-        addItem(`🛬 Landing (RTB): ${tag}`, 'Friendly airbase', () => {
+        const sub = hit.end.ils ? `ILS ${hit.end.ils.freqMhz.toFixed(2)}` : 'Tactical ILS';
+        addItem(`🛬 Landing (RTB): ${tag}`, sub, () => {
           this.callbacks.onSetDestinationThreshold(hit.airport, hit.runway, hit.end);
         });
       }
@@ -1534,54 +1538,79 @@ export class NavMapPanel {
       }
       ctx.restore();
     } else if (this.destination) {
-      const [px, py] = this.worldToScreen(this.aircraftX, this.aircraftZ);
-      const [dx, dy] = this.worldToScreen(this.destination.x, this.destination.z);
       const rwyRad = (this.destination.headingDeg * Math.PI) / 180;
       const dirX = Math.sin(rwyRad);
       const dirZ = -Math.cos(rwyRad);
-      const fafDistM = 8 * 1852;
-      const fixX = this.destination.x - dirX * fafDistM;
-      const fixZ = this.destination.z - dirZ * fafDistM;
-      const [fx, fy] = this.worldToScreen(fixX, fixZ);
-      const acRad = (this.aircraftHeadingDeg * Math.PI) / 180;
-      const distPx = Math.hypot(fx - px, fy - py);
-      const ctrlLen = Math.min(90, distPx * 0.45);
-      const ctrlX = px + Math.sin(acRad) * ctrlLen;
-      const ctrlY = py - Math.cos(acRad) * ctrlLen;
+      const rightX = -dirZ;
+      const rightZ = dirX;
+      const pattern = buildApproachPattern(this.aircraftX, this.aircraftZ, {
+        runwayIdent: this.destination.runwayIdent,
+        thrX: this.destination.x,
+        thrZ: this.destination.z,
+        tdzX: this.destination.x,
+        tdzZ: this.destination.z,
+        elevationM: this.destination.elevationM,
+        dirX,
+        dirZ,
+        rightX,
+        rightZ,
+      });
+
+      const [px, py] = this.worldToScreen(this.aircraftX, this.aircraftZ);
+      const pts = pattern.waypoints.map((wp) => ({
+        wp,
+        scr: this.worldToScreen(wp.x, wp.z),
+      }));
 
       ctx.save();
-      // 1) Smooth curved intercept leg to 8 NM ILS fix
+      // 1) Dashed cyan pattern legs: Aircraft -> Entry (DW / BASE / FAF) -> ... -> FAF
       ctx.setLineDash([7, 5]);
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(px, py);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, fx, fy);
+      for (let i = 0; i < pts.length - 1; i++) {
+        ctx.lineTo(pts[i].scr[0], pts[i].scr[1]);
+      }
       ctx.stroke();
 
-      // 2) Straight ILS final descent leg (FAF -> runway threshold)
-      ctx.setLineDash([]);
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy);
-      ctx.lineTo(dx, dy);
-      ctx.stroke();
+      // 2) Solid bright cyan ILS final descent leg (FAF -> runway threshold)
+      if (pts.length >= 2) {
+        const faf = pts[pts.length - 2].scr;
+        const tdz = pts[pts.length - 1].scr;
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(faf[0], faf[1]);
+        ctx.lineTo(tdz[0], tdz[1]);
+        ctx.stroke();
 
-      // 3) ILS intercept diamond + runway threshold ring
-      ctx.fillStyle = '#22d3ee';
-      ctx.beginPath();
-      ctx.moveTo(fx, fy - 5);
-      ctx.lineTo(fx + 5, fy);
-      ctx.lineTo(fx, fy + 5);
-      ctx.lineTo(fx - 5, fy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(dx, dy, 8, 0, Math.PI * 2);
-      ctx.stroke();
+        // Threshold ring
+        ctx.beginPath();
+        ctx.arc(tdz[0], tdz[1], 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3) Pattern turn-point diamonds & labels (DW, BASE, FAF)
+      ctx.font = '700 10px monospace';
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [wx, wy] = pts[i].scr;
+        const isFaf = i === pts.length - 2;
+        ctx.fillStyle = isFaf ? '#22d3ee' : '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(wx, wy - 5);
+        ctx.lineTo(wx + 5, wy);
+        ctx.lineTo(wx, wy + 5);
+        ctx.lineTo(wx - 5, wy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+        ctx.lineWidth = 2.5;
+        const lbl = isFaf ? 'FAF 10NM' : pts[i].wp.label;
+        ctx.strokeText(lbl, wx + 8, wy - 5);
+        ctx.fillText(lbl, wx + 8, wy - 5);
+      }
       ctx.restore();
     }
 
