@@ -261,6 +261,8 @@ export class NavMapPanel {
       this.hideContextMenu();
       this.hoveredHit = null;
     } else {
+      this.viewX = this.aircraftX;
+      this.viewZ = this.aircraftZ;
       this.resizeCanvas();
       this.baseDirty = true;
       this.renderFrame(true);

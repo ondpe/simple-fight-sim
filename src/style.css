@@ -441,21 +441,23 @@ body.mobile-mode .start-item {
   display: none !important;
 }
 
-/* Left-side Navigation Map drawer (toggled with N) */
+/* Floating Tactical Map panel (toggled with M) */
 .nav-drawer {
   position: fixed;
-  top: 44px;
-  left: 0;
-  bottom: 0;
-  width: min(450px, 92vw);
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: min(560px, calc(100vw - 32px));
   z-index: 35;
   display: flex;
   flex-direction: column;
-  background: rgba(11, 16, 24, 0.92);
-  backdrop-filter: blur(10px);
-  border-right: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
-  transform: translateX(-105%);
+  background: rgba(11, 16, 24, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  transform: translateX(calc(-100% - 28px));
   transition: transform 0.22s ease;
 }
 
@@ -1445,15 +1447,16 @@ body.mobile-mode .ap-step {
   stroke: #f08a82 !important;
 }
 
-/* Compact floating COM1 Radio & ATC text panel */
+/* Compact floating COM1 Radio & Overlord AWACS panel */
 .atc-panel {
   position: fixed;
-  left: 12px;
-  bottom: 14px;
+  left: 14px;
+  bottom: 12px;
   z-index: 26;
-  width: min(335px, calc(100vw - 24px));
+  width: min(300px, calc(26vw));
+  min-width: 220px;
   background: rgba(10, 15, 24, 0.84);
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 10px;
   backdrop-filter: blur(8px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
@@ -1602,8 +1605,9 @@ body.mobile-mode .atc-confirm-btn {
 .f15-mfd-console {
   position: fixed;
   left: 50%;
-  bottom: 132px;
+  bottom: 12px;
   transform: translateX(-50%);
+  transform-origin: bottom center;
   display: flex;
   align-items: flex-end;
   gap: 10px;
@@ -1680,19 +1684,43 @@ body.mobile-mode .atc-confirm-btn {
   border-radius: 50%;
 }
 
+@media (max-width: 1200px), (max-height: 760px) {
+  .f15-mfd-console {
+    bottom: 10px;
+    transform: translateX(-50%) scale(0.86);
+  }
+}
+
+@media (max-width: 960px), (max-height: 640px) {
+  .f15-mfd-console {
+    bottom: 8px;
+    transform: translateX(-50%) scale(0.74);
+  }
+  .atc-panel {
+    width: 220px;
+    min-width: 190px;
+    font-size: 10px;
+  }
+}
+
 @media (max-width: 760px) {
   .f15-mfd-console {
-    bottom: 112px;
-    transform: translateX(-50%) scale(0.76);
-    transform-origin: bottom center;
+    bottom: 8px;
+    transform: translateX(-50%) scale(0.64);
+  }
+  .atc-panel {
+    bottom: auto;
+    top: 12px;
+    left: 12px;
+    width: min(260px, calc(100vw - 130px));
   }
 }
 
 /* === F-15 SE2 Mission Briefing & Debriefing Modal === */
 .mission-pill-btn {
   position: fixed;
-  top: 52px;
-  right: 12px;
+  top: 12px;
+  right: 14px;
   z-index: 25;
   background: rgba(12, 24, 18, 0.92);
   border: 1.5px solid rgba(93, 255, 158, 0.55);

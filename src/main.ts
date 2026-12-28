@@ -1095,7 +1095,7 @@ async function bootstrap(): Promise<void> {
   const simRateBadge = document.createElement('div');
   simRateBadge.id = 'simrate-badge';
   simRateBadge.style.cssText =
-    'position:fixed;top:12px;right:14px;z-index:45;padding:4px 10px;border-radius:6px;background:rgba(15,23,42,0.82);border:1px solid rgba(250,204,21,0.55);color:#facc15;font:700 12px monospace;letter-spacing:0.06em;pointer-events:none;display:none;';
+    'position:fixed;top:12px;right:112px;z-index:45;padding:5px 10px;border-radius:6px;background:rgba(15,23,42,0.86);border:1px solid rgba(250,204,21,0.55);color:#facc15;font:700 11px monospace;letter-spacing:0.06em;pointer-events:none;display:none;';
   document.body.appendChild(simRateBadge);
   syncApUi();
 

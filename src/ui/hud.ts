@@ -650,10 +650,10 @@ export class FlightHud {
       const ccipInHud =
         combat.ccip &&
         combat.ccip.valid &&
-        combat.ccip.hudX >= 140 &&
-        combat.ccip.hudX <= 660 &&
-        combat.ccip.hudY >= 100 &&
-        combat.ccip.hudY <= 520;
+        combat.ccip.hudX >= 250 &&
+        combat.ccip.hudX <= 950 &&
+        combat.ccip.hudY >= 110 &&
+        combat.ccip.hudY <= 570;
       if (combat.mode === 'AG' && (wg === 'ccip' || wg === 'lgb') && ccipInHud && combat.ccip) {
         this.ccipGroup.setAttribute('visibility', 'visible');
         this.ccipLine.setAttribute('x1', fpvX.toFixed(1));
