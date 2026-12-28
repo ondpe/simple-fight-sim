@@ -324,7 +324,7 @@ export class CombatWorldSystem {
   update(
     dt: number,
     terrain: TerrainQuery,
-    airTargets: { id: string; pos: THREE.Vector3; label: string; points: number }[] = [],
+    airTargets: { id: string; pos: THREE.Vector3; vel?: THREE.Vector3; label: string; points: number }[] = [],
     onAirTargetHit?: (id: string) => void,
   ): void {
     if (this.statusTimer > 0) this.statusTimer = Math.max(0, this.statusTimer - dt);
@@ -335,11 +335,13 @@ export class CombatWorldSystem {
       o.ageSec += dt;
       const isBomb = o.spec.burnTimeSec === 0;
 
-      // Refresh live position of moving air target
+      // Refresh live position & velocity of moving air target
+      let liveAirVel: THREE.Vector3 | null = null;
       if (o.airTargetId) {
         const liveAir = airTargets.find((a) => a.id === o.airTargetId);
         if (liveAir) {
           o.targetPos = liveAir.pos;
+          liveAirVel = liveAir.vel ?? null;
         } else {
           o.targetPos = null;
           o.airTargetId = null;
@@ -363,12 +365,22 @@ export class CombatWorldSystem {
         }
       } else {
         // Powered rocket missile (boost -> coast)
-        const spd = o.vel.length();
+        const spd = Math.max(120, o.vel.length());
         _dir.copy(o.vel).normalize();
         if (o.targetPos) {
           let aimX = o.targetPos.x;
           let aimY = o.targetPos.y;
           let aimZ = o.targetPos.z;
+          const rawDist = o.pos.distanceTo(o.targetPos);
+
+          // Lead-pursuit intercept for moving air targets (prevents tail-chase miss & endless orbiting)
+          if (o.spec.domain === 'AA' && liveAirVel && rawDist > 80) {
+            const tGo = Math.min(4.5, rawDist / Math.max(300, spd));
+            aimX += liveAirVel.x * tGo * 0.92;
+            aimY += liveAirVel.y * tGo * 0.92;
+            aimZ += liveAirVel.z * tGo * 0.92;
+          }
+
           const horizDist = Math.hypot(aimX - o.pos.x, aimZ - o.pos.z);
 
           // Lofted terrain-clearance cruise for HARM (arm) & Maverick (eo) so hilly terrain (e.g. Fulda Gap) never blocks the shot
@@ -387,10 +399,18 @@ export class CombatWorldSystem {
 
           _toTgt.set(aimX - o.pos.x, aimY - o.pos.y, aimZ - o.pos.z);
           const dist = _toTgt.length();
-          if (dist > 10) {
+          if (dist > 5) {
             _toTgt.normalize();
-            const steer = Math.min(1, o.spec.turnRateRadS * dt);
-            _dir.lerp(_toTgt, steer).normalize();
+            const dot = Math.max(-1, Math.min(1, _dir.dot(_toTgt)));
+            const angle = Math.acos(dot);
+            const turnBoost = o.spec.domain === 'AA' && rawDist < 2200 ? 1.7 : 1.0;
+            const maxStep = o.spec.turnRateRadS * turnBoost * dt;
+            if (angle <= maxStep || angle < 0.001) {
+              _dir.copy(_toTgt);
+            } else {
+              const frac = Math.min(1, maxStep / angle);
+              _dir.lerp(_toTgt, frac).normalize();
+            }
           }
         }
         let nextSpd = spd;
@@ -417,7 +437,7 @@ export class CombatWorldSystem {
       // Check A/A proximity fuze against live enemy fighters
       let airKill = false;
       if (o.spec.domain === 'AA') {
-        const aaFuze = Math.max(45, o.spec.blastRadiusM * 1.8, o.vel.length() * dt * 0.85);
+        const aaFuze = Math.max(58, o.spec.blastRadiusM * 2.1, o.vel.length() * dt * 0.95);
         for (const a of airTargets) {
           if (o.pos.distanceTo(a.pos) < aaFuze) {
             this.spawnExplosion(a.pos, 1.8);

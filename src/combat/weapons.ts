@@ -33,8 +33,8 @@ export const WEAPON_CATALOG: Record<string, WeaponSpec> = {
     maxRangeM: 18500,
     maxSpeedMps: 850,
     burnTimeSec: 5.2,
-    turnRateRadS: 2.2,
-    blastRadiusM: 22,
+    turnRateRadS: 4.8,
+    blastRadiusM: 24,
     defaultCount: 4,
   },
   aim120: {
@@ -46,8 +46,8 @@ export const WEAPON_CATALOG: Record<string, WeaponSpec> = {
     maxRangeM: 52000,
     maxSpeedMps: 1200,
     burnTimeSec: 8.5,
-    turnRateRadS: 1.6,
-    blastRadiusM: 28,
+    turnRateRadS: 3.8,
+    blastRadiusM: 30,
     defaultCount: 4,
   },
   agm88: {

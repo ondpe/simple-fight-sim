@@ -1869,6 +1869,7 @@ async function bootstrap(): Promise<void> {
     const airTargetRecords = activeFighters.map((f) => ({
       id: f.id,
       pos: f.pos,
+      vel: f.vel,
       label: `${f.spec.type} ${f.spec.natoName}`,
       speedMps: f.spec.cruiseSpeedMps,
       points: f.spec.points,
