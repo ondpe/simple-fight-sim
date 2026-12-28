@@ -810,6 +810,19 @@ async function bootstrap(): Promise<void> {
         activeMission?.primary.id === t.id ? '[PRI] ' : activeMission?.secondary.id === t.id ? '[SEC] ' : '';
       logSortieEvent('kill_ground', `${tag}Destroyed ${t.name}`, t.x, t.z);
       const homeAp = airports.find((a) => a.icao === activeMission?.homeBaseIcao);
+      if (activeMission?.secondary.id === t.id) {
+        const rtbAp =
+          airports.find((a) => a.icao === activeMission.rtbBaseIcao && a.runways.length > 0) ??
+          homeAp ??
+          airports.find((a) => (a.faction === 'coalition' || a.type === 'carrier') && a.runways.length > 0);
+        if (rtbAp && rtbAp.runways.length > 0) {
+          const rwy = rtbAp.runways[0];
+          const end = rwy.ends.find((e) => e.ils) ?? rwy.ends[0];
+          if (end) {
+            setDestinationFromThreshold(rtbAp, rwy, end, false);
+          }
+        }
+      }
       commandRadio.notifyTargetDestroyed(
         t,
         activeMission?.primary.id === t.id,

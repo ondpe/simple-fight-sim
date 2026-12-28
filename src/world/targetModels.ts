@@ -271,6 +271,13 @@ function buildTargetComplex(t: MilitaryTargetData, spinners: THREE.Object3D[]): 
   return g;
 }
 
+const matCarrierWaterline = new THREE.MeshLambertMaterial({ color: '#7f2424', flatShading: true });
+const matCarrierGlass = new THREE.MeshLambertMaterial({ color: '#102430', flatShading: true });
+const matCarrierYellow = new THREE.MeshBasicMaterial({ color: '#facc15' });
+const matCarrierWhite = new THREE.MeshBasicMaterial({ color: '#e2e8f0' });
+const matCarrierWake = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.38 });
+const matDeckJet = new THREE.MeshLambertMaterial({ color: '#64748b', flatShading: true });
+
 function buildCarrierHull(ap: AirportData, spinners: THREE.Object3D[]): THREE.Group {
   const rwy = ap.runways[0];
   const e0 = rwy.ends[0];
@@ -285,21 +292,90 @@ function buildCarrierHull(ap: AirportData, spinners: THREE.Object3D[]): THREE.Gr
   const deckY = rwy.elevationM;
   const len = rwy.lengthM;
   const wid = rwy.widthM;
+  const hullH = Math.max(8, deckY - 1.5);
 
-  // Lower steel hull
-  addBox(g, wid * 0.76, deckY - 1.5, len * 0.94, 0, (deckY - 1.5) * 0.5, 0, matCarrierHull);
-  // Wide flight deck overhang
+  // 1. Red anti-fouling waterline boot + main steel hull + tapered bow & stern
+  addBox(g, wid * 0.72, 2.2, len * 0.9, 0, 1.1, 0, matCarrierWaterline);
+  addBox(g, wid * 0.76, hullH - 1.2, len * 0.86, 0, hullH * 0.5 + 0.6, 0, matCarrierHull);
+  // Tapered bow (-Z) and transom stern (+Z)
+  addBox(g, wid * 0.5, hullH * 0.92, len * 0.14, 0, hullH * 0.48, -len * 0.46, matCarrierHull);
+  addBox(g, wid * 0.24, hullH * 0.86, len * 0.08, 0, hullH * 0.46, -len * 0.53, matCarrierHull);
+  addBox(g, wid * 0.64, hullH * 0.9, len * 0.1, 0, hullH * 0.48, len * 0.46, matCarrierHull);
+
+  // 2. Wide flight deck + port angled-deck sponson overhang + deck-edge aircraft elevators
   addBox(g, wid + 14, 2.2, len + 12, 0, deckY - 1.2, 0, matCarrierDeck);
-  // Starboard island superstructure (right side of flight deck)
-  addBox(g, 13, 24, 52, wid * 0.5 + 1.5, deckY + 12, 12, matCarrierHull);
-  addBox(g, 15, 6, 20, wid * 0.5 + 1.5, deckY + 25, 4, matLightSteel);
-  // Radar mast + spinning air-search radar
-  addCyl(g, 1.0, 2.0, 18, wid * 0.5 + 1.5, deckY + 35, 8, matDarkSteel, 6);
+  // Port angled-deck sponson (-X)
+  addBox(g, 16, 2.2, len * 0.58, -(wid * 0.5 + 11), deckY - 1.2, len * 0.06, matCarrierDeck);
+  // Starboard & port aircraft elevators
+  addBox(g, 12, 1.6, 22, wid * 0.5 + 10, deckY - 1.5, -len * 0.2, matDarkSteel);
+  addBox(g, 12, 1.6, 22, wid * 0.5 + 10, deckY - 1.5, len * 0.26, matDarkSteel);
+  addBox(g, 12, 1.6, 22, -(wid * 0.5 + 12), deckY - 1.5, len * 0.34, matDarkSteel);
+  // Hangar bay recesses along starboard side
+  addBox(g, 2, 7.5, 20, wid * 0.38, hullH * 0.55, -len * 0.2, matDarkSteel);
+  addBox(g, 2, 7.5, 20, wid * 0.38, hullH * 0.55, len * 0.26, matDarkSteel);
+
+  // 3. Flight deck markings (catapult tracks, yellow foul lines, arresting wires, jet blast deflectors)
+  addBox(g, 0.7, 0.08, len * 0.84, wid * 0.5 + 4, deckY + 0.05, 0, matCarrierYellow);
+  addBox(g, 0.7, 0.08, len * 0.84, -(wid * 0.5 + 4), deckY + 0.05, 0, matCarrierYellow);
+  // Bow catapult tracks
+  addBox(g, 0.6, 0.08, len * 0.34, -5, deckY + 0.06, -len * 0.27, matCarrierWhite);
+  addBox(g, 0.6, 0.08, len * 0.34, 7, deckY + 0.06, -len * 0.27, matCarrierWhite);
+  // 4 Arresting wires near stern (+Z)
+  for (let w = 0; w < 4; w++) {
+    addBox(g, wid * 0.85, 0.1, 0.45, 0, deckY + 0.06, len * 0.24 + w * 11, matDarkSteel);
+  }
+  // Jet blast deflectors behind bow catapults
+  addBox(g, 8, 1.8, 1.2, -5, deckY + 0.7, -len * 0.09, matLightSteel);
+  addBox(g, 8, 1.8, 1.2, 7, deckY + 0.7, -len * 0.09, matLightSteel);
+
+  // 4. Multi-tier starboard island superstructure + bridge windows + Pri-Fly + masts + SATCOM + radar
+  const ix = wid * 0.5 + 2.5;
+  const iz = 16;
+  addBox(g, 13, 18, 52, ix, deckY + 9, iz, matCarrierHull);
+  addBox(g, 11, 8, 34, ix, deckY + 22, iz - 2, matCarrierHull);
+  // Navigation bridge & Pri-Fly (air boss) glazed windows
+  addBox(g, 14.5, 4.2, 18, ix - 0.5, deckY + 21, iz - 10, matLightSteel);
+  addBox(g, 15.0, 2.2, 15, ix - 0.8, deckY + 21.4, iz - 10.5, matCarrierGlass);
+  addBox(g, 12.5, 4.0, 12, ix - 0.4, deckY + 28, iz - 4, matLightSteel);
+  addBox(g, 13.0, 2.0, 9.5, ix - 0.6, deckY + 28.3, iz - 4, matCarrierGlass);
+  // Main radar mast + spinning air-search radar dish
+  addCyl(g, 0.9, 2.0, 20, ix, deckY + 38, iz - 2, matDarkSteel, 6);
   const dish = new THREE.Group();
-  dish.position.set(wid * 0.5 + 1.5, deckY + 44, 8);
-  addBox(dish, 12, 3.2, 1.2, 0, 0, 0, matRadarWhite);
+  dish.position.set(ix, deckY + 48, iz - 2);
+  addBox(dish, 13, 3.2, 1.2, 0, 0, 0, matRadarWhite);
   g.add(dish);
   spinners.push(dish);
+  // Aft communications mast + white SATCOM radomes
+  addCyl(g, 0.6, 1.2, 15, ix, deckY + 33, iz + 14, matDarkSteel, 6);
+  const domeGeo = new THREE.SphereGeometry(2.3, 8, 6);
+  for (const dz of [-14, 18]) {
+    const dome = new THREE.Mesh(domeGeo, matRadarWhite);
+    dome.position.set(ix, deckY + 28, iz + dz);
+    g.add(dome);
+  }
+
+  // 5. Phalanx CIWS self-defense pods on bow & stern sponsons
+  for (const [cxp, czp] of [
+    [-(wid * 0.5 + 6), -len * 0.44],
+    [wid * 0.5 + 6, len * 0.44],
+  ]) {
+    addBox(g, 4.5, 2.5, 4.5, cxp, deckY - 1.0, czp, matCarrierHull);
+    addCyl(g, 1.0, 1.2, 3.4, cxp, deckY + 1.8, czp, matRadarWhite, 8);
+  }
+
+  // 6. Parked carrier jets on starboard apron (well clear of runway centerline)
+  for (let j = 0; j < 3; j++) {
+    const jx = wid * 0.5 + 2.5;
+    const jz = -len * 0.34 + j * 22;
+    addBox(g, 2.4, 1.8, 14, jx, deckY + 1.1, jz, matDeckJet);
+    addBox(g, 11, 0.45, 4.5, jx, deckY + 1.0, jz + 1.5, matDeckJet);
+    addBox(g, 0.4, 2.6, 2.8, jx - 1.1, deckY + 2.2, jz + 5.5, matDeckJet);
+    addBox(g, 0.4, 2.6, 2.8, jx + 1.1, deckY + 2.2, jz + 5.5, matDeckJet);
+  }
+
+  // 7. Subtle white foam wake trailing astern (+Z)
+  addBox(g, wid * 0.55, 0.15, len * 0.45, 0, 0.15, len * 0.72, matCarrierWake);
+  addBox(g, wid * 0.38, 0.12, len * 0.38, 0, 0.12, len * 1.1, matCarrierWake);
 
   return g;
 }
