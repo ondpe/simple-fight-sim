@@ -272,10 +272,26 @@ export class F15MfdConsole {
 
     // Draw airports & carrier with REAL runway orientation relative to player heading
     ctx.font = '9px monospace';
+    const isEnemyAirbaseDestroyed = (apX: number, apZ: number) =>
+      this.targets.some(
+        (t) =>
+          t.category === 'airbase_has' &&
+          destroyedIds.has(t.id) &&
+          Math.hypot(t.x - apX, t.z - apZ) < 2500,
+      );
+
     for (const ap of this.airports) {
       const [sx, sy] = toScreen(ap.x, ap.z);
       if (sx < -10 || sx > w + 10 || sy < -10 || sy > h + 10) continue;
-      const color = ap.type === 'carrier' ? '#38bdf8' : ap.faction === 'enemy' ? '#f87171' : '#22d3ee';
+      const deadEnemy = ap.faction === 'enemy' && isEnemyAirbaseDestroyed(ap.x, ap.z);
+      const color =
+        ap.type === 'carrier'
+          ? '#38bdf8'
+          : deadEnemy
+            ? '#475569'
+            : ap.faction === 'enemy'
+              ? '#f87171'
+              : '#22d3ee';
       const rwyHdg = ap.runways[0]?.ends[0]?.headingDeg ?? 0;
       const relAngleRad = ((rwyHdg - headingDeg) * Math.PI) / 180;
       ctx.save();
@@ -283,7 +299,7 @@ export class F15MfdConsole {
       ctx.rotate(relAngleRad);
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = deadEnemy ? 1.1 : 1.6;
       if (ap.type === 'carrier') {
         // Aircraft carrier deck aligned with true deck heading
         ctx.beginPath();
@@ -323,6 +339,16 @@ export class F15MfdConsole {
       const isLocked = t.id === lockedId;
       const isObj = t.id === objId;
       const isUsr = userSet.has(t.id);
+      // Unify airbase_has target with its runway icon: skip duplicate square unless highlighted
+      if (
+        t.category === 'airbase_has' &&
+        !isLocked &&
+        !isObj &&
+        !isUsr &&
+        this.airports.some((ap) => ap.faction === 'enemy' && Math.hypot(ap.x - t.x, ap.z - t.z) < 2500)
+      ) {
+        continue;
+      }
       const isRadarOrSam =
         t.category === 'radar_site' ||
         t.category === 'sam_site' ||

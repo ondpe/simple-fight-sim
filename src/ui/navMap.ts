@@ -1287,11 +1287,20 @@ export class NavMapPanel {
     }
 
     // 5. Airports, runways, ILS feathers & thresholds
+    const isEnemyBaseDestroyed = (apX: number, apZ: number) =>
+      this.militaryTargets.some(
+        (t) =>
+          t.category === 'airbase_has' &&
+          this.destroyedTargetIds.has(t.id) &&
+          Math.hypot(t.x - apX, t.z - apZ) < 2500,
+      );
+
     for (const ap of this.airports) {
       const [ax, ay] = this.worldToScreen(ap.x, ap.z);
       if (ax < -80 || ax > w + 80 || ay < -80 || ay > h + 80) continue;
 
-      const hasIls = ap.runways.some((r) => r.ends.some((e) => e.ils !== null));
+      const deadEnemyBase = ap.faction === 'enemy' && isEnemyBaseDestroyed(ap.x, ap.z);
+      const hasIls = !deadEnemyBase && ap.runways.some((r) => r.ends.some((e) => e.ils !== null));
       const hasPaved = ap.runways.some((r) => r.surface === 'paved');
 
       for (const rwy of ap.runways) {
@@ -1299,46 +1308,54 @@ export class NavMapPanel {
         const [x0, y0] = this.worldToScreen(e0.x, e0.z);
         const [x1, y1] = this.worldToScreen(e1.x, e1.z);
 
-        for (const end of rwy.ends) {
-          if (!end.ils) continue;
-          const rad = end.headingDeg * DEG_TO_RAD;
-          const backX = -Math.sin(rad);
-          const backZ = Math.cos(rad);
-          const rightX = Math.cos(rad);
-          const rightZ = Math.sin(rad);
-          const featherLen = 8 * 1852;
-          const halfSpread = featherLen * Math.tan(2.5 * DEG_TO_RAD);
+        if (!deadEnemyBase) {
+          for (const end of rwy.ends) {
+            if (!end.ils) continue;
+            const rad = end.headingDeg * DEG_TO_RAD;
+            const backX = -Math.sin(rad);
+            const backZ = Math.cos(rad);
+            const rightX = Math.cos(rad);
+            const rightZ = Math.sin(rad);
+            const featherLen = 8 * 1852;
+            const halfSpread = featherLen * Math.tan(2.5 * DEG_TO_RAD);
 
-          const [tx, ty] = this.worldToScreen(end.x, end.z);
-          const [fxL, fyL] = this.worldToScreen(
-            end.x + backX * featherLen - rightX * halfSpread,
-            end.z + backZ * featherLen - rightZ * halfSpread,
-          );
-          const [fxR, fyR] = this.worldToScreen(
-            end.x + backX * featherLen + rightX * halfSpread,
-            end.z + backZ * featherLen + rightZ * halfSpread,
-          );
+            const [tx, ty] = this.worldToScreen(end.x, end.z);
+            const [fxL, fyL] = this.worldToScreen(
+              end.x + backX * featherLen - rightX * halfSpread,
+              end.z + backZ * featherLen - rightZ * halfSpread,
+            );
+            const [fxR, fyR] = this.worldToScreen(
+              end.x + backX * featherLen + rightX * halfSpread,
+              end.z + backZ * featherLen + rightZ * halfSpread,
+            );
 
-          ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(fxL, fyL);
-          ctx.lineTo(fxR, fyR);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(232, 121, 249, 0.13)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(fxL, fyL);
+            ctx.lineTo(fxR, fyR);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(232, 121, 249, 0.13)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
         }
 
-        ctx.strokeStyle = rwy.surface === 'paved' ? '#f8fafc' : '#86efac';
+        ctx.strokeStyle = deadEnemyBase
+          ? '#475569'
+          : ap.faction === 'enemy'
+            ? '#f87171'
+            : rwy.surface === 'paved'
+              ? '#f8fafc'
+              : '#86efac';
         ctx.lineWidth = Math.max(2.2, rwy.widthM * this.pxPerM);
         ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
         ctx.stroke();
 
-        if (this.pxPerM >= 0.008) {
+        if (!deadEnemyBase && this.pxPerM >= 0.008) {
           for (const end of rwy.ends) {
             const [ex, ey] = this.worldToScreen(end.x, end.z);
             ctx.fillStyle = end.ils ? '#f0abfc' : '#6df5a0';
