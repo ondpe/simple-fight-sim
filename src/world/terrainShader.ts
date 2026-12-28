@@ -437,8 +437,8 @@ ${splatSampleCode}`,
   float tSnowStrength = mix(0.88, 0.28, tForestW) * mix(1.0, 0.45, max(tUrbanW, tIndW));
   tLandCol = mix(tLandCol, uSnowCol, tSnowW * tSnowStrength);
 
-  // 5. Water bodies, rivers & open sea (y <= 0.12 m) draped flush on the terrain surface
-  float tSeaW = 1.0 - smoothstep(-0.15, 0.12, tElev);
+  // 5. Water bodies, rivers & open sea (strictly below 0 m) draped flush on the terrain surface
+  float tSeaW = 1.0 - smoothstep(-0.35, -0.02, tElev);
   float tFinalWaterW = max(tWaterW, tSeaW * (1.0 - tUrbanW * 0.85));
   vec3 tWaterFinal = uWaterCol * (0.95 + tDetailNoise * 0.08);
   diffuseColor.rgb = mix(tLandCol, tWaterFinal, tFinalWaterW);`,

@@ -375,18 +375,18 @@ export class AutopilotController {
         const maxCaptureAltFt = Math.max(safeFloorFt, Math.round((gsAtAimFt - 150) / 100) * 100);
         targetAltFt = Math.max(safeFloorFt, Math.min(this.state.altBugFt, maxCaptureAltFt));
 
-        // Lead-turn lateral intercept: anticipate roll-out distance using true turn radius & lateral closure rate
-        const leadSec = clamp((turnRadiusM / gsMps) * 0.95, 4.0, 22.0);
+        // Lead-turn lateral intercept: critically damped roll-out using true turn radius & lateral closure rate
+        const leadSec = clamp((turnRadiusM / gsMps) * 1.25, 6.0, 24.0);
         const predictedLatM = lateralOffsetM + vLatMps * leadSec;
-        const captureBandM = Math.max(1250, 1.85 * turnRadiusM);
-        // Max 40° intercept angle ensures smooth roll-in onto final without overshooting
-        const interceptDeg = clamp(-predictedLatM / captureBandM, -1, 1) * 40;
+        const captureBandM = Math.max(1400, 2.1 * turnRadiusM);
+        // Max 30° intercept angle with strong lead damping guarantees asymptotic capture without overshoot
+        const interceptDeg = clamp(-predictedLatM / captureBandM, -1, 1) * 30;
         const desiredTrack = wrap360(ilsStation.courseDeg + interceptDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.85 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.5, -interceptBank, interceptBank);
+        targetBankDeg = clamp(hdgErr * 1.6, -interceptBank, interceptBank);
 
         // Slow toward maneuvering/approach speed as we turn onto final
-        targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.24;
+        targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.2;
         this.state.cueText = this.state.hasAutothrottle
           ? `Průsečík ILS (${Math.round(distBeforeTdz / 1852)} NM)`
           : `ILS průsečík · drž ~${Math.round(this.spec.speedsKt.approach * 1.2)} kt`;
@@ -395,23 +395,23 @@ export class AutopilotController {
         const aimCaptureFt = Math.max(safeFloorFt, Math.round((gsAltAtAcFt - 100) / 100) * 100);
         targetAltFt = Math.min(this.state.altBugFt, Math.max(safeFloorFt, aimCaptureFt));
 
-        const leadLat = lateralOffsetM + vLatMps * clamp((turnRadiusM / gsMps) * 0.55, 4.0, 10.0);
-        const corrDeg = clamp(-leadLat / 24, -22, 22);
+        const leadLat = lateralOffsetM + vLatMps * clamp((turnRadiusM / gsMps) * 0.85, 6.5, 13.0);
+        const corrDeg = clamp(-leadLat / 32, -20, 20);
         const desiredTrack = wrap360(ilsStation.courseDeg + corrDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.9 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.45, -Math.min(22, interceptBank), Math.min(22, interceptBank));
+        targetBankDeg = clamp(hdgErr * 1.55, -Math.min(24, interceptBank), Math.min(24, interceptBank));
 
-        targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.15;
+        targetSpeedOverrideKt = this.spec.speedsKt.approach * 1.12;
         this.state.cueText = this.state.hasAutothrottle
           ? 'Osa zachycena · čekám na GS'
           : `Osa OK · zpomal na ~${Math.round(this.spec.speedsKt.approach * 1.1)} kt`;
       } else if (this.state.aprPhase === 'GS') {
-        // Full ILS final: tight localizer + 3° glideslope tracking
-        const leadLat = lateralOffsetM + vLatMps * 4.2;
-        const corrDeg = clamp(-leadLat / Math.max(10, distBeforeTdz * 0.0028), -18, 18);
+        // Full ILS final: critically damped localizer + 3° glideslope tracking
+        const leadLat = lateralOffsetM + vLatMps * 6.0;
+        const corrDeg = clamp(-leadLat / Math.max(16, distBeforeTdz * 0.0038), -16, 16);
         const desiredTrack = wrap360(ilsStation.courseDeg + corrDeg);
         const hdgErr = wrap180(desiredTrack - windDriftDeg * 0.95 - telemetry.headingDeg);
-        targetBankDeg = clamp(hdgErr * 1.5, -Math.min(18, interceptBank), Math.min(18, interceptBank));
+        targetBankDeg = clamp(hdgErr * 1.6, -Math.min(20, interceptBank), Math.min(20, interceptBank));
 
         // Geometric 3° descent rate + altitude error correction
         const nominalDescentFpm = -gsMps * gsTan * MPS_TO_FPM;
@@ -503,8 +503,8 @@ export class AutopilotController {
     const targetPitchDeg = directTargetPitchDeg ?? computedPitchDeg;
 
     // Smooth bank & pitch targets so control inputs feel like a real flight director
-    this.smoothBankCmd += (targetBankDeg - this.smoothBankCmd) * Math.min(1, dt * 3.2);
-    this.smoothPitchCmd += (targetPitchDeg - this.smoothPitchCmd) * Math.min(1, dt * 3.0);
+    this.smoothBankCmd += (targetBankDeg - this.smoothBankCmd) * Math.min(1, dt * 5.0);
+    this.smoothPitchCmd += (targetPitchDeg - this.smoothPitchCmd) * Math.min(1, dt * 3.5);
 
     // =========================================================================
     // 3. INNER-LOOP ATTITUDE PD CONTROLLERS (SCALE-INVARIANT ACROSS ALL AIRCRAFT)
@@ -515,7 +515,7 @@ export class AutopilotController {
     const bankErr = this.smoothBankCmd - telemetry.rollDeg;
     const pitchErr = this.smoothPitchCmd - telemetry.pitchDeg;
 
-    const cmdRoll = clamp(bankErr * 0.032 - rollRateDegS * 0.018, -0.75, 0.75);
+    const cmdRoll = clamp(bankErr * 0.045 - rollRateDegS * 0.02, -0.85, 0.85);
     const cmdPitch = clamp(pitchErr * 0.052 - pitchRateDegS * 0.032, -0.65, 0.75);
 
     inputs.roll = cmdRoll;

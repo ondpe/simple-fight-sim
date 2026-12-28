@@ -346,7 +346,11 @@ async function bootstrap(): Promise<void> {
   const ilsStations = buildIlsStations(airports);
   const presets = buildPresets(meta, airports, ilsStations);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({
+    antialias: !isTouch,
+    powerPreference: 'high-performance',
+    logarithmicDepthBuffer: true,
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
