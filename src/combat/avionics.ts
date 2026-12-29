@@ -236,6 +236,7 @@ export class CombatAvionics {
     radarOnly = false,
     headingDeg?: number,
   ): void {
+    const maxHsdRangeM = this.radarRangeNm / M_TO_NM;
     const alive: { idx: number; dist: number; inFront: boolean }[] = [];
     const hdgRad = headingDeg !== undefined ? (headingDeg * Math.PI) / 180 : null;
     const fwdX = hdgRad !== null ? Math.sin(hdgRad) : 0;
@@ -248,6 +249,7 @@ export class CombatAvionics {
       const dx = t.x - acX;
       const dz = t.z - acZ;
       const dist = Math.hypot(dx, dz);
+      if (dist > maxHsdRangeM) continue;
       let inFront = true;
       if (hdgRad !== null && dist > 1) {
         const dot = (dx * fwdX + dz * fwdZ) / dist;
@@ -416,7 +418,11 @@ export class CombatAvionics {
       this.lockedAirId = null;
       return;
     }
-    let pool = [...airTargets];
+    const maxHsdRangeM = this.radarRangeNm / M_TO_NM;
+    let pool = acPos
+      ? airTargets.filter((a) => !a.pos || Math.hypot(a.pos.x - acPos.x, a.pos.z - acPos.z) <= maxHsdRangeM)
+      : [...airTargets];
+    if (pool.length === 0) return;
     if (acPos && headingDeg !== undefined) {
       const hdgRad = (headingDeg * Math.PI) / 180;
       const fwdX = Math.sin(hdgRad);
