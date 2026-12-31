@@ -120,6 +120,8 @@ export function buildAirportsWorld(
   const greenLights: number[] = [];
   const redLights: number[] = [];
   const edgeLights: number[] = [];
+  const cautionEdgeLights: number[] = [];
+  const centerlineLights: number[] = [];
   const approachLights: number[] = [];
   const taxiLights: number[] = [];
   const apronLights: number[] = [];
@@ -359,29 +361,53 @@ export function buildAirportsWorld(
             }
           }
 
-          const lightBucket = endSign === 1 ? greenLights : redLights;
-          for (let i = -3; i <= 3; i++) {
-            const lx = (i / 3) * (halfW - 1);
-            toWorld(lx, 0.6, endSign * (halfL + 1.5), lightBucket);
+          // Green threshold bar across width + outer green wingbars at BOTH ends
+          for (let i = -4; i <= 4; i++) {
+            const lx = (i / 4) * (halfW - 0.8);
+            toWorld(lx, 0.75, endSign * (halfL + 0.5), greenLights);
+          }
+          for (const side of [-1, 1]) {
+            toWorld(side * (halfW + 4.5), 0.75, endSign * (halfL + 0.5), greenLights);
+            toWorld(side * (halfW + 8.5), 0.75, endSign * (halfL + 0.5), greenLights);
           }
 
-          // Approach lead-in centerline lights extending 300 m before paved threshold
-          if (rwy.lengthM >= 1200) {
-            for (let d = 60; d <= 300; d += 60) {
-              toWorld(0, 0.9, endSign * (halfL + d), approachLights);
-              if (d === 180) {
-                toWorld(-10, 0.9, endSign * (halfL + d), approachLights);
-                toWorld(10, 0.9, endSign * (halfL + d), approachLights);
+          // Red runway-end bar just beyond threshold
+          for (let i = -3; i <= 3; i++) {
+            const lx = (i / 3) * (halfW - 1.5);
+            toWorld(lx, 0.75, endSign * (halfL + 5.0), redLights);
+          }
+
+          // Approach Lighting System (ALS) extending up to 600 m before paved threshold
+          const alsLen = rwy.lengthM >= 1200 ? 600 : 300;
+          for (let d = 50; d <= alsLen; d += 50) {
+            toWorld(0, 1.05, endSign * (halfL + d), approachLights);
+            toWorld(-3.2, 1.05, endSign * (halfL + d), approachLights);
+            toWorld(3.2, 1.05, endSign * (halfL + d), approachLights);
+            if (d === 150) {
+              for (const ox of [-10, -6.5, 6.5, 10]) {
+                toWorld(ox, 1.05, endSign * (halfL + d), approachLights);
+              }
+            } else if (d === 300) {
+              for (const ox of [-18, -12, -6.5, 6.5, 12, 18]) {
+                toWorld(ox, 1.05, endSign * (halfL + d), approachLights);
               }
             }
           }
         }
 
-        // Runway edge lights along length (every 60 m for crisp night outline)
-        for (let z = -halfL + 40; z <= halfL - 40; z += 60) {
+        // Runway edge lights along length (every 50 m; last 500 m amber caution zone)
+        const cautionSpan = Math.min(500, rwy.lengthM * 0.25);
+        for (let z = -halfL + 30; z <= halfL - 30; z += 50) {
+          const distFromEnd = halfL - Math.abs(z);
+          const bucket = distFromEnd < cautionSpan ? cautionEdgeLights : edgeLights;
           for (const side of [-1, 1]) {
-            toWorld(side * (halfW + 2.5), 0.55, z, edgeLights);
+            toWorld(side * (halfW + 2.2), 0.75, z, bucket);
           }
+        }
+
+        // Runway centerline lights down the middle (every 30 m)
+        for (let z = -halfL + 30; z <= halfL - 30; z += 30) {
+          toWorld(0, 0.35, z, centerlineLights);
         }
       } else {
         // Grass runway
@@ -540,10 +566,14 @@ export function buildAirportsWorld(
       float dist = max(1.0, -mvPos.z);
       gl_Position = projectionMatrix * mvPos;
       #include <logdepthbuf_vertex>
-      float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
-      float ptSize = (aSize * 300.0 * uPixelRatio) / dist;
+      #ifdef USE_LOGDEPTHBUF
+        // Tiny forward depth bias so low-mounted runway/centerline lights never clip into polygonOffset runways
+        vFragDepth = max(1.0, 1.0 + gl_Position.w * 0.9985);
+      #endif
+      float distFade = 1.0 - smoothstep(uMaxRange * 0.55, uMaxRange, dist);
+      float ptSize = (aSize * 340.0 * uPixelRatio) / dist;
       float active = step(0.01, aSize) * step(0.005, distFade);
-      gl_PointSize = clamp(ptSize, 2.4 * uPixelRatio, 28.0 * uPixelRatio) * active;
+      gl_PointSize = clamp(ptSize, 2.6 * uPixelRatio, 30.0 * uPixelRatio) * active;
       vColor = aColor;
       vAlpha = distFade * active;
     }
@@ -561,23 +591,31 @@ export function buildAirportsWorld(
       if (r2 > 0.25) discard;
       float r = sqrt(r2) * 2.0;
       float core = exp(-r * r * 18.0);
-      float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.62;
-      float intensity = (core + halo) * 1.25;
+      float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.65;
+      float intensity = (core + halo) * 1.35;
       vec3 col = mix(vColor, vec3(1.0, 0.98, 0.94), core * 0.36);
       gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
     }
   `;
 
-  // Emit unified THREE.Points additive optical shader for runway threshold/end/edge/approach + blue taxiway + apron lights
+  // Emit unified THREE.Points additive optical shader for runway threshold/end/edge/centerline/approach + blue taxiway + apron lights
   const rwyLightCount = Math.floor(
-    (greenLights.length + redLights.length + edgeLights.length + approachLights.length + taxiLights.length + apronLights.length) / 3,
+    (greenLights.length +
+      redLights.length +
+      edgeLights.length +
+      cautionEdgeLights.length +
+      centerlineLights.length +
+      approachLights.length +
+      taxiLights.length +
+      apronLights.length) /
+      3,
   );
   if (rwyLightCount > 0) {
     const lPos = new Float32Array(rwyLightCount * 3);
     const lCol = new Float32Array(rwyLightCount * 3);
     const lSize = new Float32Array(rwyLightCount);
     let ptr = 0;
-    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number, yBoost = 0.55) => {
+    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number, yBoost = 0.35) => {
       for (let i = 0; i + 2 < arr.length; i += 3) {
         lPos[ptr * 3] = arr[i];
         lPos[ptr * 3 + 1] = arr[i + 1] + yBoost;
@@ -589,12 +627,14 @@ export function buildAirportsWorld(
         ptr++;
       }
     };
-    pushLights(greenLights, 0.22, 1.0, 0.52, 26.0);
-    pushLights(redLights, 1.0, 0.24, 0.24, 26.0);
-    pushLights(edgeLights, 1.0, 0.92, 0.68, 22.0);
-    pushLights(approachLights, 1.0, 0.96, 0.85, 25.0);
-    pushLights(taxiLights, 0.16, 0.52, 1.0, 15.0, 0.1);
-    pushLights(apronLights, 1.0, 0.78, 0.44, 18.0, 0.2);
+    pushLights(greenLights, 0.18, 1.0, 0.48, 28.0);
+    pushLights(redLights, 1.0, 0.20, 0.20, 28.0);
+    pushLights(edgeLights, 1.0, 0.94, 0.78, 24.0);
+    pushLights(cautionEdgeLights, 1.0, 0.72, 0.18, 24.0);
+    pushLights(centerlineLights, 0.96, 0.98, 1.0, 17.0, 0.20);
+    pushLights(approachLights, 1.0, 0.96, 0.86, 27.0);
+    pushLights(taxiLights, 0.16, 0.54, 1.0, 16.0, 0.15);
+    pushLights(apronLights, 1.0, 0.78, 0.44, 18.0, 0.25);
 
     const rwyLightGeom = new THREE.BufferGeometry();
     rwyLightGeom.setAttribute('position', new THREE.BufferAttribute(lPos, 3));

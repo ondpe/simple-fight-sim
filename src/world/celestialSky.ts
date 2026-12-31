@@ -379,7 +379,7 @@ export class CelestialSky {
           float d = length(gl_PointCoord - vec2(0.5));
           if (d > 0.5) discard;
           // Crisp steady planetary disc + soft atmospheric halo (no twinkle)
-          float disc = smoothstep(0.24, 0.08, d);
+          float disc = 1.0 - smoothstep(0.08, 0.24, d);
           float halo = exp(-d * d * 10.0) * 0.55;
           float a = clamp(disc + halo, 0.0, 1.0) * uAlpha * horiz;
           if (a < 0.01) discard;
@@ -420,7 +420,7 @@ export class CelestialSky {
         void main() {
           float d = length(vUv - vec2(0.5)) * 2.0;
           if (d > 1.0) discard;
-          float disc = smoothstep(0.14, 0.09, d);
+          float disc = 1.0 - smoothstep(0.09, 0.14, d);
           float innerGlow = exp(-d * d * 9.0) * 0.65;
           float outerCorona = exp(-d * 3.2) * 0.35 * (1.0 - d);
           vec3 col = mix(uGlowColor, uColor, clamp(disc + innerGlow * 0.6, 0.0, 1.0));

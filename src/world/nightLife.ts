@@ -69,7 +69,7 @@ const LIGHT_VERTEX_SHADER = /* glsl */ `
     #include <logdepthbuf_vertex>
 
     // Smoothly attenuate to zero at realistic uMaxRange so distant lights never pop or flicker
-    float distFade = smoothstep(uMaxRange, uMaxRange * 0.56, dist);
+    float distFade = 1.0 - smoothstep(uMaxRange * 0.56, uMaxRange, dist);
     float ptSize = (aSize * uScale * uPixelRatio) / dist;
     gl_PointSize = clamp(ptSize, uMinPx * uPixelRatio, uMaxPx * uPixelRatio) * step(0.005, distFade);
 
@@ -122,7 +122,7 @@ const BEACON_VERTEX_SHADER = /* glsl */ `
     gl_Position = projectionMatrix * mvPos;
     #include <logdepthbuf_vertex>
 
-    float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
+    float distFade = 1.0 - smoothstep(uMaxRange * 0.55, uMaxRange, dist);
     float pulse = 0.28 + 0.72 * pow(0.5 + 0.5 * sin(uTime * 2.4 + aPhase), 2.2);
     float ptSize = (aSize * 320.0 * uPixelRatio) / dist;
     gl_PointSize = clamp(ptSize, 2.5 * uPixelRatio, 22.0 * uPixelRatio) * step(0.005, distFade);
