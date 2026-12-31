@@ -126,6 +126,20 @@ export class CommandRadioSystem {
     );
   }
 
+  notifyFriendlySamLaunch(baseName: string, samName: string, banditLabel: string): void {
+    this.push(
+      'awacs',
+      `${baseName} Air Defense launching ${samName} at ${banditLabel} — covering your six!`,
+    );
+  }
+
+  notifyFriendlySamKill(baseName: string, samName: string, banditLabel: string): void {
+    this.push(
+      'bda',
+      `Splash one ${banditLabel}! ${baseName} ${samName} defense battery neutralized the bandit.`,
+    );
+  }
+
   requestPicture(px: number, pz: number, fighters: EnemyFighter[]): void {
     this.push('pilot', `${this.awacsName}, ${this.pilotCallsign}, request picture.`);
     const alive = fighters.filter((f) => f.alive);

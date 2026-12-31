@@ -882,6 +882,23 @@ async function bootstrap(): Promise<void> {
       commandRadio.notifyAirKill(`${fighter.spec.type} ${fighter.spec.natoName}`);
       commandRadioPanel?.sync();
     },
+    onFriendlySamLaunched: (baseName, samName, banditLabel) => {
+      combatWorld.postMessage(`🛡 ${baseName} LAUNCHING ${samName.toUpperCase()} AT ${banditLabel.toUpperCase()}`, 3.2);
+      commandRadio.notifyFriendlySamLaunch(baseName, samName, banditLabel);
+      commandRadioPanel?.sync();
+    },
+    onFriendlySamKill: (fighter, baseName, samName) => {
+      combatWorld.spawnExplosion(fighter.pos.clone(), 1.6);
+      combatAudio.playExplosion(true);
+      logSortieEvent(
+        'kill_air',
+        `${baseName} ${samName} shot down ${fighter.spec.type} ${fighter.spec.natoName}`,
+        fighter.pos.x,
+        fighter.pos.z,
+      );
+      commandRadio.notifyFriendlySamKill(baseName, samName, `${fighter.spec.type} ${fighter.spec.natoName}`);
+      commandRadioPanel?.sync();
+    },
     onPlayerHit: (dmg, missileName, _launcher) => {
       combatAudio.playExplosion(true);
       playerHealthPct = Math.max(0, playerHealthPct - dmg);
@@ -895,18 +912,54 @@ async function bootstrap(): Promise<void> {
       commandRadioPanel?.sync();
     },
   });
+  threats.setFriendlyBases(
+    airports
+      .filter((a) => (a.faction === 'coalition' || a.type === 'carrier') && a.runways.length > 0)
+      .map((a) => ({
+        icao: a.icao,
+        name: a.name,
+        x: a.x,
+        y: a.elevationM ?? terrain.sampleRawHeight(a.x, a.z),
+        z: a.z,
+        isCarrier: a.type === 'carrier',
+      })),
+  );
   scene.add(threats.group);
   const mfdConsole = new F15MfdConsole(airports, targets, {
     onModeCycle: () => avionics.cycleMode(),
     onTargetCycle: (dir) => {
-      if (avionics.mode === 'AA') avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position);
-      else {
+      const curHdg = fdm.getTelemetry(terrain, controls.state).headingDeg;
+      if (avionics.mode === 'AA') {
+        avionics.cycleAirTarget(threats.getActiveFighters(), dir, fdm.position, curHdg);
+      } else {
         const harmSelected = avionics.mode === 'AG' && loadout.selectedAgId === 'agm88';
-        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected);
+        avionics.cycleTargetByDistance(fdm.position.x, fdm.position.z, dir, harmSelected, curHdg);
       }
     },
     onTargetNearest: () => avionics.selectNearestTarget(fdm.position.x, fdm.position.z),
     onRadarRangeCycle: (dir) => avionics.cycleRadarRange(dir),
+    onHsdSelect: (sel) => {
+      if (sel.kind === 'fighter') {
+        avionics.setMode('AA');
+        avionics.selectAirTargetById(sel.id);
+        combatWorld.postMessage(`A/A LOCK: ${sel.label.toUpperCase()}`, 1.8);
+      } else if (sel.kind === 'target') {
+        avionics.setMode('AG');
+        avionics.selectTargetById(sel.id);
+        combatWorld.postMessage(`TGT LOCK: ${sel.label.toUpperCase()}`, 1.8);
+      } else if (sel.kind === 'friendly_base') {
+        const ap = airports.find((a) => a.icao === sel.icao);
+        if (ap && ap.runways.length > 0) {
+          const rwy = ap.runways[0];
+          const end = rwy.ends.find((e) => e.ils) ?? rwy.ends[0];
+          if (end) {
+            setDestinationFromThreshold(ap, rwy, end, true);
+            avionics.setMode('NAV');
+            combatWorld.postMessage(`RTB BASE: ${ap.icao} RWY ${end.ident}`, 2.0);
+          }
+        }
+      }
+    },
   });
   controls.setAircraftCapabilities(
     currentSpec.flapDetentsDeg.length,
@@ -2109,7 +2162,10 @@ async function bootstrap(): Promise<void> {
         guidance: m.guidance,
         spoofed: m.spoofed,
       })),
-      combatWorld.getActiveOrdnancePositions().map((o) => ({ x: o.pos.x, z: o.pos.z })),
+      [
+        ...combatWorld.getActiveOrdnancePositions().map((o) => ({ x: o.pos.x, z: o.pos.z })),
+        ...threats.friendlySamMissiles.map((fm) => ({ x: fm.pos.x, z: fm.pos.z })),
+      ],
       activeIls,
     );
     if (!paused && autoSwitchTargetTimer > 0) {

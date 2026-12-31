@@ -108,11 +108,40 @@ export interface IncomingMissile {
   smokeAccum: number;
 }
 
+export interface FriendlyBaseDefense {
+  icao: string;
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+  isCarrier: boolean;
+  rangeM: number;
+  cooldownSec: number;
+}
+
+export interface FriendlySamMissile {
+  id: string;
+  name: string;
+  baseName: string;
+  targetId: string;
+  mesh: THREE.Mesh;
+  pos: THREE.Vector3;
+  vel: THREE.Vector3;
+  maxSpeedMps: number;
+  turnRateRadS: number;
+  ageSec: number;
+  burnSec: number;
+  maxLifeSec: number;
+  smokeAccum: number;
+}
+
 export interface ThreatEvents {
   onPlayerHit: (damagePct: number, missileName: string, launcherName: string) => void;
   onMissileLaunched: (missileName: string, launcherName: string) => void;
   onMissileEvaded: (missileName: string) => void;
   onEnemyFighterDestroyed: (fighter: EnemyFighter) => void;
+  onFriendlySamLaunched?: (baseName: string, samName: string, banditLabel: string) => void;
+  onFriendlySamKill?: (fighter: EnemyFighter, baseName: string, samName: string) => void;
 }
 
 const matBanditBody = new THREE.MeshLambertMaterial({ color: '#6b7280', flatShading: true });
@@ -120,6 +149,8 @@ const matBanditWing = new THREE.MeshLambertMaterial({ color: '#4b5563', flatShad
 const matBanditCanopy = new THREE.MeshLambertMaterial({ color: '#1e293b', flatShading: true });
 const matSamMissile = new THREE.MeshBasicMaterial({ color: '#ff5252' });
 const matSamTrail = new THREE.MeshBasicMaterial({ color: '#fca5a5', transparent: true, opacity: 0.55 });
+const matFriendlySamMissile = new THREE.MeshBasicMaterial({ color: '#22d3ee' });
+const matFriendlySamTrail = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.62 });
 const geoSamMissile = new THREE.CylinderGeometry(0.28, 0.34, 4.8, 6);
 geoSamMissile.rotateX(Math.PI / 2);
 const geoSamPuff = new THREE.DodecahedronGeometry(1.3, 0);
@@ -169,10 +200,12 @@ export class ThreatManager {
   readonly group = new THREE.Group();
   readonly fighters: EnemyFighter[] = [];
   readonly incomingMissiles: IncomingMissile[] = [];
+  readonly friendlySamMissiles: FriendlySamMissile[] = [];
 
   private readonly targets: MilitaryTargetData[];
   private readonly destroyedIds: Set<string>;
   private readonly events: ThreatEvents;
+  private readonly friendlyBases: FriendlyBaseDefense[] = [];
   private readonly samLockTimers = new Map<string, number>();
   private readonly samCooldowns = new Map<string, number>();
   private readonly smokePuffs: { mesh: THREE.Mesh; age: number }[] = [];
@@ -185,6 +218,19 @@ export class ThreatManager {
     this.destroyedIds = destroyedIds;
     this.events = events;
     this.spawnInitialCap();
+  }
+
+  setFriendlyBases(
+    bases: { icao: string; name: string; x: number; y: number; z: number; isCarrier: boolean }[],
+  ): void {
+    this.friendlyBases.length = 0;
+    for (const b of bases) {
+      this.friendlyBases.push({
+        ...b,
+        rangeM: b.isCarrier ? 20000 : 22000,
+        cooldownSec: 0,
+      });
+    }
   }
 
   private getAliveEnemyAirbases(): MilitaryTargetData[] {
@@ -614,7 +660,105 @@ export class ThreatManager {
       }
     }
 
-    // 4. Update enemy missile smoke puffs
+    // 4. Friendly Base Air Defense (MIM-104 Patriot / Carrier RIM-7 Sea Sparrow) protecting coalition bases
+    for (const base of this.friendlyBases) {
+      if (base.cooldownSec > 0) {
+        base.cooldownSec = Math.max(0, base.cooldownSec - dt);
+        continue;
+      }
+      // Find closest alive hostile fighter inside friendly SAM umbrella that isn't already engaged
+      let bestBandit: EnemyFighter | null = null;
+      let bestDist = base.rangeM;
+      for (const f of this.fighters) {
+        if (!f.alive) continue;
+        const d = Math.hypot(f.pos.x - base.x, f.pos.z - base.z);
+        if (d > bestDist) continue;
+        if (this.friendlySamMissiles.some((fm) => fm.targetId === f.id)) continue;
+        bestDist = d;
+        bestBandit = f;
+      }
+      if (bestBandit) {
+        base.cooldownSec = 14;
+        const samName = base.isCarrier ? 'RIM-7 Sea Sparrow' : 'MIM-104 Patriot';
+        const origin = new THREE.Vector3(base.x, base.y + 16, base.z);
+        const aim = bestBandit.pos.clone().sub(origin).normalize();
+        const mesh = new THREE.Mesh(geoSamMissile, matFriendlySamMissile);
+        mesh.position.copy(origin);
+        this.group.add(mesh);
+        this.friendlySamMissiles.push({
+          id: `fsam_${this.missileSeq++}`,
+          name: samName,
+          baseName: base.icao || base.name,
+          targetId: bestBandit.id,
+          mesh,
+          pos: origin,
+          vel: aim.multiplyScalar(320),
+          maxSpeedMps: 980,
+          turnRateRadS: 4.8,
+          ageSec: 0,
+          burnSec: 20,
+          maxLifeSec: 36,
+          smokeAccum: 0,
+        });
+        this.events.onFriendlySamLaunched?.(
+          base.icao || base.name,
+          samName,
+          `${bestBandit.spec.type} ${bestBandit.spec.natoName}`,
+        );
+      }
+    }
+
+    // 4b. Update Friendly Base SAM Interceptors
+    for (let i = this.friendlySamMissiles.length - 1; i >= 0; i--) {
+      const fm = this.friendlySamMissiles[i];
+      fm.ageSec += dt;
+      const target = this.fighters.find((f) => f.id === fm.targetId && f.alive);
+      const spd = fm.vel.length();
+      _dir.copy(fm.vel).normalize();
+
+      if (target) {
+        const distToTarget = fm.pos.distanceTo(target.pos);
+        const leadT = Math.min(2.2, distToTarget / Math.max(300, spd));
+        _toPlayer.copy(target.pos).addScaledVector(target.vel, leadT * 0.78).sub(fm.pos).normalize();
+        _dir.lerp(_toPlayer, Math.min(1, fm.turnRateRadS * dt)).normalize();
+      }
+
+      const nextSpd =
+        fm.ageSec < fm.burnSec
+          ? Math.min(fm.maxSpeedMps, spd + 380 * dt)
+          : Math.max(220, spd - 30 * dt);
+      fm.vel.copy(_dir).multiplyScalar(nextSpd);
+      fm.pos.addScaledVector(fm.vel, dt);
+      fm.mesh.position.copy(fm.pos);
+      _lookAt.copy(fm.pos).add(fm.vel);
+      fm.mesh.lookAt(_lookAt);
+
+      if (fm.ageSec < fm.burnSec) {
+        fm.smokeAccum += dt;
+        if (fm.smokeAccum >= 0.055 && this.smokePuffs.length < 180) {
+          fm.smokeAccum = 0;
+          const puff = new THREE.Mesh(geoSamPuff, matFriendlySamTrail);
+          puff.position.copy(fm.pos);
+          this.group.add(puff);
+          this.smokePuffs.push({ mesh: puff, age: 0 });
+        }
+      }
+
+      const groundH = terrain.sample(fm.pos.x, fm.pos.z).heightM;
+      if (target && fm.pos.distanceTo(target.pos) < 65) {
+        // Direct intercept kill!
+        target.alive = false;
+        target.mesh.visible = false;
+        this.events.onFriendlySamKill?.(target, fm.baseName, fm.name);
+        this.group.remove(fm.mesh);
+        this.friendlySamMissiles.splice(i, 1);
+      } else if (!target || fm.pos.y <= groundH + 1 || fm.ageSec >= fm.maxLifeSec) {
+        this.group.remove(fm.mesh);
+        this.friendlySamMissiles.splice(i, 1);
+      }
+    }
+
+    // 5. Update missile smoke puffs
     for (let i = this.smokePuffs.length - 1; i >= 0; i--) {
       const p = this.smokePuffs[i];
       p.age += dt;
@@ -644,11 +788,14 @@ export class ThreatManager {
 
   reset(): void {
     for (const m of this.incomingMissiles) this.group.remove(m.mesh);
+    for (const fm of this.friendlySamMissiles) this.group.remove(fm.mesh);
     for (const p of this.smokePuffs) this.group.remove(p.mesh);
     this.incomingMissiles.length = 0;
+    this.friendlySamMissiles.length = 0;
     this.smokePuffs.length = 0;
     this.samLockTimers.clear();
     this.samCooldowns.clear();
+    for (const b of this.friendlyBases) b.cooldownSec = 0;
     for (const f of this.fighters) {
       f.alive = true;
       f.mesh.visible = true;

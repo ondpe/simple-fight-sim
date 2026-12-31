@@ -236,7 +236,8 @@ export class CombatAvionics {
     radarOnly = false,
     headingDeg?: number,
   ): void {
-    const maxHsdRangeM = this.radarRangeNm / M_TO_NM;
+    // Match rectangular HSD visible envelope (~1.18x nominal radius in upper corners)
+    const maxHsdRangeM = (this.radarRangeNm / M_TO_NM) * 1.18;
     const alive: { idx: number; dist: number; inFront: boolean }[] = [];
     const hdgRad = headingDeg !== undefined ? (headingDeg * Math.PI) / 180 : null;
     const fwdX = hdgRad !== null ? Math.sin(hdgRad) : 0;
@@ -259,13 +260,19 @@ export class CombatAvionics {
     }
     if (alive.length === 0) return;
 
-    const frontOnly = alive.filter((a) => a.inFront);
-    const pool = frontOnly.length > 0 ? frontOnly : alive;
-    pool.sort((a, b) => a.dist - b.dist);
+    // Unified pool: ±45° forward targets first (nearest -> farthest), followed by remaining HSD-visible targets
+    // Quantize distance to 250 m bands + stable index tie-break so fast flight never jitters cycling order
+    alive.sort((a, b) => {
+      if (a.inFront !== b.inFront) return a.inFront ? -1 : 1;
+      const da = Math.round(a.dist / 250);
+      const db = Math.round(b.dist / 250);
+      if (da !== db) return da - db;
+      return a.idx - b.idx;
+    });
 
-    const curPos = pool.findIndex((a) => a.idx === this.lockedIndex);
-    const nextPos = curPos === -1 ? 0 : (curPos + dir + pool.length) % pool.length;
-    this.lockedIndex = pool[nextPos].idx;
+    const curPos = alive.findIndex((a) => a.idx === this.lockedIndex);
+    const nextPos = curPos === -1 ? 0 : (curPos + dir + alive.length) % alive.length;
+    this.lockedIndex = alive[nextPos].idx;
   }
 
   toggleUserTarget(targetId: string): boolean {
@@ -418,30 +425,38 @@ export class CombatAvionics {
       this.lockedAirId = null;
       return;
     }
-    const maxHsdRangeM = this.radarRangeNm / M_TO_NM;
-    let pool = acPos
-      ? airTargets.filter((a) => !a.pos || Math.hypot(a.pos.x - acPos.x, a.pos.z - acPos.z) <= maxHsdRangeM)
-      : [...airTargets];
+    const maxHsdRangeM = (this.radarRangeNm / M_TO_NM) * 1.18;
+    const hdgRad = headingDeg !== undefined ? (headingDeg * Math.PI) / 180 : null;
+    const fwdX = hdgRad !== null ? Math.sin(hdgRad) : 0;
+    const fwdZ = hdgRad !== null ? -Math.cos(hdgRad) : -1;
+
+    const pool: { id: string; dist: number; inFront: boolean }[] = [];
+    for (const a of airTargets) {
+      const dist = acPos && a.pos ? Math.hypot(a.pos.x - acPos.x, a.pos.z - acPos.z) : 0;
+      if (acPos && a.pos && dist > maxHsdRangeM) continue;
+      let inFront = true;
+      if (acPos && a.pos && hdgRad !== null && dist > 1) {
+        const dot = ((a.pos.x - acPos.x) * fwdX + (a.pos.z - acPos.z) * fwdZ) / dist;
+        inFront = dot > 0.707;
+      }
+      pool.push({ id: a.id, dist, inFront });
+    }
     if (pool.length === 0) return;
-    if (acPos && headingDeg !== undefined) {
-      const hdgRad = (headingDeg * Math.PI) / 180;
-      const fwdX = Math.sin(hdgRad);
-      const fwdZ = -Math.cos(hdgRad);
-      const front = pool.filter((a) => {
-        if (!a.pos) return true;
-        const dx = a.pos.x - acPos.x;
-        const dz = a.pos.z - acPos.z;
-        const d = Math.hypot(dx, dz);
-        return d <= 1 || (dx * fwdX + dz * fwdZ) / d > 0.707;
-      });
-      if (front.length > 0) pool = front;
-    }
-    if (acPos) {
-      pool.sort((a, b) => (a.pos ? a.pos.distanceTo(acPos) : Infinity) - (b.pos ? b.pos.distanceTo(acPos) : Infinity));
-    }
+
+    pool.sort((a, b) => {
+      if (a.inFront !== b.inFront) return a.inFront ? -1 : 1;
+      const da = Math.round(a.dist / 250);
+      const db = Math.round(b.dist / 250);
+      if (da !== db) return da - db;
+      return a.id.localeCompare(b.id);
+    });
     const idx = pool.findIndex((a) => a.id === this.lockedAirId);
     const next = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length;
     this.lockedAirId = pool[next].id;
+  }
+
+  selectAirTargetById(id: string): void {
+    this.lockedAirId = id;
   }
 
   getLockedAirTargetId(): string | null {

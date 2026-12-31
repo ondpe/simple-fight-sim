@@ -3,11 +3,17 @@ import { DEG_TO_RAD, M_TO_NM } from '../physics/atmosphere';
 import type { AircraftTelemetry } from '../physics/fdm';
 import type { AirportData, MilitaryTargetData } from '../world/types';
 
+export type HsdClickSelection =
+  | { kind: 'fighter'; id: string; label: string }
+  | { kind: 'target'; id: string; label: string }
+  | { kind: 'friendly_base'; icao: string; label: string };
+
 export interface MfdPanelCallbacks {
   onModeCycle: () => void;
   onTargetCycle: (dir: 1 | -1) => void;
   onTargetNearest: () => void;
   onRadarRangeCycle: (dir: 1 | -1) => void;
+  onHsdSelect?: (selection: HsdClickSelection) => void;
 }
 
 export class F15MfdConsole {
@@ -23,6 +29,7 @@ export class F15MfdConsole {
 
   private readonly airports: AirportData[];
   private readonly targets: MilitaryTargetData[];
+  private readonly hsdHitTargets: (HsdClickSelection & { sx: number; sy: number; priority: number })[] = [];
   private sweepAngle = 0;
 
   constructor(airports: AirportData[], targets: MilitaryTargetData[], callbacks: MfdPanelCallbacks) {
@@ -65,7 +72,32 @@ export class F15MfdConsole {
     this.hsdCanvas.width = 188;
     this.hsdCanvas.height = 172;
     this.hsdCanvas.className = 'mfd-screen';
+    this.hsdCanvas.style.cursor = 'crosshair';
+    this.hsdCanvas.title = 'Click any target, bandit, or friendly base on HSD to lock';
     this.hsdCtx = this.hsdCanvas.getContext('2d')!;
+    this.hsdCanvas.addEventListener('pointerdown', (ev) => {
+      ev.stopPropagation();
+      if (!callbacks.onHsdSelect || this.hsdHitTargets.length === 0) return;
+      const rect = this.hsdCanvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const px = ((ev.clientX - rect.left) / rect.width) * this.hsdCanvas.width;
+      const py = ((ev.clientY - rect.top) / rect.height) * this.hsdCanvas.height;
+      let best: (HsdClickSelection & { sx: number; sy: number; priority: number }) | null = null;
+      let bestScore = Infinity;
+      for (const item of this.hsdHitTargets) {
+        const d = Math.hypot(item.sx - px, item.sy - py);
+        if (d > 16) continue;
+        // Slight preference for fighters/targets over bases if nearly overlapping
+        const score = d - item.priority * 2.5;
+        if (score < bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      }
+      if (best) {
+        callbacks.onHsdSelect(best);
+      }
+    });
     leftBezel.append(leftHdr, this.hsdCanvas);
 
     // === CENTER: RWR TEWS Scope ===
@@ -177,6 +209,7 @@ export class F15MfdConsole {
     const maxR = h * 0.54;
     const rangeM = combat.radarRangeNm / M_TO_NM;
     const pxPerM = maxR / rangeM;
+    this.hsdHitTargets.length = 0;
 
     ctx.fillStyle = '#04120b';
     ctx.fillRect(0, 0, w, h);
@@ -216,7 +249,7 @@ export class F15MfdConsole {
       return [cx + right * pxPerM, cy - fwd * pxPerM];
     };
 
-    // Draw SAM threat rings
+    // Draw enemy SAM threat rings (red) & friendly base air-defense umbrellas (cyan)
     ctx.save();
     ctx.setLineDash([3, 3]);
     for (const t of this.targets) {
@@ -227,6 +260,16 @@ export class F15MfdConsole {
       ctx.strokeStyle = 'rgba(255, 82, 82, 0.45)';
       ctx.beginPath();
       ctx.arc(sx, sy, Math.max(3, sr), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (const ap of this.airports) {
+      if (ap.faction !== 'coalition' && ap.type !== 'carrier') continue;
+      const [sx, sy] = toScreen(ap.x, ap.z);
+      const sr = (ap.type === 'carrier' ? 20000 : 22000) * pxPerM;
+      if (sx + sr < -10 || sx - sr > w + 10 || sy + sr < -10 || sy - sr > h + 10) continue;
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(4, sr), 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -325,6 +368,9 @@ export class F15MfdConsole {
         ctx.fillStyle = color;
         ctx.fillText(ap.icao, sx + 7, sy + 3);
       }
+      if ((ap.faction === 'coalition' || ap.type === 'carrier') && ap.runways.length > 0) {
+        this.hsdHitTargets.push({ kind: 'friendly_base', icao: ap.icao, label: ap.icao, sx, sy, priority: 0 });
+      }
     }
 
     // Draw military targets with distinct F-15 SE2 category icons (radar/SAM vs ships vs ground buildings)
@@ -336,6 +382,7 @@ export class F15MfdConsole {
       if (destroyedIds.has(t.id)) continue;
       const [sx, sy] = toScreen(t.x, t.z);
       if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+      this.hsdHitTargets.push({ kind: 'target', id: t.id, label: t.name, sx, sy, priority: 1 });
       const isLocked = t.id === lockedId;
       const isObj = t.id === objId;
       const isUsr = userSet.has(t.id);
@@ -423,6 +470,7 @@ export class F15MfdConsole {
     for (const f of fighters) {
       const [sx, sy] = toScreen(f.x, f.z);
       if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+      this.hsdHitTargets.push({ kind: 'fighter', id: f.id, label: f.label, sx, sy, priority: 2 });
       const isLocked = combat.mode === 'AA' && f.id === lockedAirId;
       const altDiffM = f.y - acY;
       const fCol = altDiffM < -300 ? '#ff4d4d' : altDiffM > 300 ? '#facc15' : '#f472b6';
