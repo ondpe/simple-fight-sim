@@ -5,6 +5,7 @@ import type { AirportData, MilitaryTargetData } from './types';
 
 export interface TargetComplexHandle {
   group: THREE.Group;
+  beaconPositions: [number, number, number][];
   update: (dt: number) => void;
   resnapToTerrain: () => void;
   markTargetDestroyed: (targetId: string) => void;
@@ -273,8 +274,8 @@ function buildTargetComplex(t: MilitaryTargetData, spinners: THREE.Object3D[]): 
 
 const matCarrierWaterline = new THREE.MeshLambertMaterial({ color: '#7f2424', flatShading: true });
 const matCarrierGlass = new THREE.MeshLambertMaterial({ color: '#102430', flatShading: true });
-const matCarrierYellow = new THREE.MeshBasicMaterial({ color: '#facc15' });
-const matCarrierWhite = new THREE.MeshBasicMaterial({ color: '#e2e8f0' });
+const matCarrierYellow = new THREE.MeshLambertMaterial({ color: '#facc15', flatShading: true });
+const matCarrierWhite = new THREE.MeshLambertMaterial({ color: '#e2e8f0', flatShading: true });
 const matCarrierWake = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.38 });
 const matDeckJet = new THREE.MeshLambertMaterial({ color: '#64748b', flatShading: true });
 
@@ -400,20 +401,50 @@ export function buildTheaterTargetsAndCarriers(
     destroyed: boolean;
   }[] = [];
   const byId = new Map<string, (typeof placed)[number]>();
+  const beaconPositions: [number, number, number][] = [];
 
   for (const t of targets) {
     const complex = buildTargetComplex(t, spinners);
     const y = t.category === 'naval_vessel' ? 0 : terrain.sample(t.x, t.z).heightM;
     complex.position.set(t.x, y, t.z);
+    complex.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
     group.add(complex);
     const rec = { id: t.id, mesh: complex, ruins: null, smokePuffs: [], t, destroyed: false };
     placed.push(rec);
     byId.set(t.id, rec);
+
+    // Tall military structures get red aviation obstruction beacons
+    if (t.category === 'comms_tower') {
+      beaconPositions.push([t.x, y + 98, t.z]);
+    } else if (t.category === 'power_plant') {
+      beaconPositions.push([t.x - 24, y + 52, t.z - 18], [t.x + 24, y + 52, t.z - 18]);
+    } else if (t.category === 'oil_refinery') {
+      beaconPositions.push([t.x, y + 48, t.z]);
+    } else if (t.category === 'radar_site' || t.category === 'sam_site') {
+      beaconPositions.push([t.x, y + 26, t.z]);
+    }
   }
 
   for (const ap of airports) {
     if (ap.type === 'carrier' && ap.runways.length > 0) {
-      group.add(buildCarrierHull(ap, spinners));
+      const hull = buildCarrierHull(ap, spinners);
+      hull.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      group.add(hull);
+      const rwy = ap.runways[0];
+      const [e0, e1] = rwy.ends;
+      const cx = (e0.x + e1.x) * 0.5;
+      const cz = (e0.z + e1.z) * 0.5;
+      beaconPositions.push([cx, rwy.elevationM + 50, cz]);
     }
   }
 
@@ -421,6 +452,7 @@ export function buildTheaterTargetsAndCarriers(
 
   return {
     group,
+    beaconPositions,
     update(dt: number) {
       smokePhase += dt;
       for (let i = 0; i < spinners.length; i++) {

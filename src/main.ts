@@ -67,6 +67,7 @@ import { buildTheaterTargetsAndCarriers } from './world/targetModels';
 import { BaseTerrainWorld } from './world/terrainMesh';
 import { applyTerrainSeason, createTerrainSeasonUniforms } from './world/terrainShader';
 import { CelestialSky } from './world/celestialSky';
+import { LandingLightsSystem } from './world/landingLights';
 import { WeatherSystem } from './world/weather';
 import type {
   AirportData,
@@ -351,6 +352,8 @@ async function bootstrap(): Promise<void> {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   viewport.appendChild(renderer.domElement);
@@ -367,7 +370,20 @@ async function bootstrap(): Promise<void> {
 
   const sunLight = new THREE.DirectionalLight('#fff6e3', 1.35);
   sunLight.position.set(28000, 36000, 22000);
+  sunLight.castShadow = true;
+  const shadowRes = isTouch ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(shadowRes, shadowRes);
+  sunLight.shadow.camera.near = 20;
+  sunLight.shadow.camera.far = 1400;
+  const shadowSpan = 360;
+  sunLight.shadow.camera.left = -shadowSpan;
+  sunLight.shadow.camera.right = shadowSpan;
+  sunLight.shadow.camera.top = shadowSpan;
+  sunLight.shadow.camera.bottom = -shadowSpan;
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.05;
   scene.add(sunLight);
+  scene.add(sunLight.target);
 
   // Unit-scaled sky dome adjusted dynamically to stay inside camera.far
   const baseSkyRadius = 100000;
@@ -398,11 +414,24 @@ async function bootstrap(): Promise<void> {
   const airportsWorld = buildAirportsWorld(airports, airportGround);
   scene.add(airportsWorld.group);
 
-  const dynamicBuildings = new DynamicCzechBuildingsStreamer(terrain, isTouch);
+  const nightWorld = new NightWorldSystem(terrain, renderer.getPixelRatio(), isTouch);
+  nightWorld.registerObstructionBeacons('targets', targetComplexes.beaconPositions);
+  scene.add(nightWorld.group);
+
+  const dynamicBuildings = new DynamicCzechBuildingsStreamer(terrain, isTouch, {
+    onTileNightData: (tileKey, localStreets, tallBeacons) => {
+      nightWorld.registerLocalStreetLamps(tileKey, localStreets);
+      nightWorld.registerObstructionBeacons(`bldg_${tileKey}`, tallBeacons);
+    },
+    onTileEvicted: (tileKey) => {
+      nightWorld.unregisterLocalStreetLamps(tileKey);
+      nightWorld.unregisterObstructionBeacons(`bldg_${tileKey}`);
+    },
+  });
   scene.add(dynamicBuildings.group);
 
-  const nightWorld = new NightWorldSystem(terrain, renderer.getPixelRatio(), isTouch);
-  scene.add(nightWorld.group);
+  const landingLights = new LandingLightsSystem();
+  scene.add(landingLights.group);
 
   let navMap!: NavMapPanel;
   const roadStreamer = new CzechRoadStreamer(terrain, seasonUniforms, isTouch, {
@@ -1179,6 +1208,7 @@ async function bootstrap(): Promise<void> {
 
   let sortieWeatherLevel = 0;
   let sortieTimeHours = 11.0;
+  let sortieSeason: 'spring' | 'summer' | 'autumn' | 'winter' = 'summer';
 
   const startMission = (mission: MissionBriefing, callsign: string, preserveEnv = false) => {
     activeMission = mission;
@@ -1188,13 +1218,16 @@ async function bootstrap(): Promise<void> {
     pilotProfile.pendingMission = toPendingMissionState(mission);
     savePilotProfile(pilotProfile);
 
-    // Randomize visual weather & time of day for each fresh sortie (preserve on failed-mission restart)
+    // Randomize visual weather, season & time of day for each fresh sortie (preserve on failed-mission restart)
     if (!preserveEnv) {
       const wxChoices = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6];
       sortieWeatherLevel = wxChoices[Math.floor(Math.random() * wxChoices.length)];
       const timeChoices = [6.2, 8.5, 11.0, 14.5, 17.5, 19.3, 21.5];
       sortieTimeHours = timeChoices[Math.floor(Math.random() * timeChoices.length)];
+      const seasonChoices: ('spring' | 'summer' | 'autumn' | 'winter')[] = ['spring', 'summer', 'autumn', 'winter'];
+      sortieSeason = seasonChoices[Math.floor(Math.random() * seasonChoices.length)];
     }
+    applyTerrainSeason(seasonUniforms, sortieSeason, theaterBiome);
     weather.setLevel(sortieWeatherLevel);
     weather.setTimeHours(sortieTimeHours);
     sortieTimeSec = 0;
@@ -1800,21 +1833,43 @@ async function bootstrap(): Promise<void> {
     skyDome.position.copy(eyePos);
 
     weather.update(simDt, eyePos, fdm.velocity);
+    const solar = weather.getSolarPosition();
     celestialSky.update(
       eyePos,
       currentCameraFar * 0.9,
-      weather.getSolarPosition(),
+      solar,
       weather.preset.cloudDarkness,
       weather.getSimTimeSec(),
     );
+    // Keep directional sun shadow frustum tightly framed around the aircraft & nearby ground
+    sunLight.castShadow = solar.elevRad > 0.03;
+    if (sunLight.castShadow) {
+      const snapX = Math.round(fdm.position.x / 4) * 4;
+      const snapZ = Math.round(fdm.position.z / 4) * 4;
+      const snapY = terrain.sample(snapX, snapZ).heightM;
+      sunLight.target.position.set(snapX, snapY, snapZ);
+      sunLight.position.set(snapX + solar.dirX * 520, snapY + Math.max(40, solar.dirY * 520), snapZ + solar.dirZ * 520);
+      sunLight.target.updateMatrixWorld();
+    }
     const nightFactor = weather.getNightFactor();
+    const fogDensity = weather.getFogDensity();
     hud.setNightMode(nightFactor >= 0.35);
     airportsWorld.updatePapi(fdm.position);
     airportsWorld.updateWindsocks(fdm.position, wind.fromDeg, wind.speedKt, now * 0.001);
     targetComplexes.update(simDt);
     const effVisM = weather.getEffectiveVisibilityM();
+    dynamicBuildings.setNightFactor(nightFactor);
     dynamicBuildings.update(rawDt, eyePos, aglM, effVisM, fdm.velocity.x, fdm.velocity.z);
-    nightWorld.update(simDt, eyePos, nightFactor, weather.getFogDensity());
+    nightWorld.update(simDt, eyePos, nightFactor, fogDensity);
+    landingLights.update(
+      fdm.position,
+      fdm.orientation,
+      aglM,
+      nightFactor,
+      fogDensity,
+      controls.state.gearDown,
+      terrain,
+    );
     roadStreamer.update(fdm.position.x, fdm.position.z, fdm.velocity.x, fdm.velocity.z);
 
     const telemetry = fdm.getTelemetry(terrain, controls.state, wind);

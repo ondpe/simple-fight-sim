@@ -56,6 +56,7 @@ const LIGHT_VERTEX_SHADER = /* glsl */ `
   uniform float uMinPx;
   uniform float uMaxPx;
   uniform float uScale;
+  uniform float uMaxRange;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -64,14 +65,15 @@ const LIGHT_VERTEX_SHADER = /* glsl */ `
     float dist = max(1.0, -mvPos.z);
     gl_Position = projectionMatrix * mvPos;
 
+    // Smoothly attenuate to zero at realistic uMaxRange so distant lights never pop or flicker
+    float distFade = smoothstep(uMaxRange, uMaxRange * 0.56, dist);
     float ptSize = (aSize * uScale * uPixelRatio) / dist;
-    gl_PointSize = clamp(ptSize, uMinPx * uPixelRatio, uMaxPx * uPixelRatio);
+    gl_PointSize = clamp(ptSize, uMinPx * uPixelRatio, uMaxPx * uPixelRatio) * step(0.005, distFade);
 
     float fogArg = uFogDensity * dist;
     float fogVis = exp(-fogArg * fogArg * 0.72);
-    float distAtten = clamp(1.12 - dist / 48000.0, 0.22, 1.0);
     vColor = aColor;
-    vAlpha = uNightFactor * fogVis * distAtten;
+    vAlpha = uNightFactor * fogVis * distFade;
   }
 `;
 
@@ -87,11 +89,41 @@ const LIGHT_FRAGMENT_SHADER = /* glsl */ `
     float r2 = dot(p, p);
     if (r2 > 0.25) discard;
     float r = sqrt(r2) * 2.0;
+    // Sharp incandescent core + smooth atmospheric scatter halo
     float core = exp(-r * r * uCoreSharpness);
-    float halo = pow(max(0.0, 1.0 - r), 2.2) * 0.42;
+    float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.55;
     float intensity = (core + halo) * uGain;
-    vec3 col = mix(vColor, vec3(1.0, 0.96, 0.88), core * 0.25);
+    vec3 col = mix(vColor, vec3(1.0, 0.96, 0.88), core * 0.28);
     gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
+  }
+`;
+
+const BEACON_VERTEX_SHADER = /* glsl */ `
+  attribute float aSize;
+  attribute float aPhase;
+  uniform float uPixelRatio;
+  uniform float uFogDensity;
+  uniform float uNightFactor;
+  uniform float uTime;
+  uniform float uMaxRange;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    float dist = max(1.0, -mvPos.z);
+    gl_Position = projectionMatrix * mvPos;
+
+    float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
+    float pulse = 0.28 + 0.72 * pow(0.5 + 0.5 * sin(uTime * 2.4 + aPhase), 2.2);
+    float ptSize = (aSize * 320.0 * uPixelRatio) / dist;
+    gl_PointSize = clamp(ptSize, 2.5 * uPixelRatio, 22.0 * uPixelRatio) * step(0.005, distFade);
+
+    float fogArg = uFogDensity * dist;
+    float fogVis = exp(-fogArg * fogArg * 0.65);
+    vColor = vec3(1.0, 0.14, 0.10);
+    // Obstruction beacons stay subtly visible even in dusk/overcast, full intensity at night
+    vAlpha = max(0.35, uNightFactor) * pulse * fogVis * distFade;
   }
 `;
 
@@ -100,8 +132,9 @@ function createLightShaderMaterial(
   minPx: number,
   maxPx: number,
   gain: number,
-  coreSharpness = 3.2,
+  coreSharpness = 18.0,
   scale = 340.0,
+  maxRange = 22000.0,
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: LIGHT_VERTEX_SHADER,
@@ -115,6 +148,26 @@ function createLightShaderMaterial(
       uScale: { value: scale },
       uGain: { value: gain },
       uCoreSharpness: { value: coreSharpness },
+      uMaxRange: { value: maxRange },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+}
+
+function createBeaconShaderMaterial(pixelRatio: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: BEACON_VERTEX_SHADER,
+    fragmentShader: LIGHT_FRAGMENT_SHADER,
+    uniforms: {
+      uPixelRatio: { value: pixelRatio },
+      uFogDensity: { value: 0.000024 },
+      uNightFactor: { value: 0.0 },
+      uTime: { value: 0.0 },
+      uMaxRange: { value: 26000.0 },
+      uGain: { value: 1.25 },
+      uCoreSharpness: { value: 18.0 },
     },
     transparent: true,
     depthWrite: false,
@@ -160,12 +213,14 @@ export class NightWorldSystem {
   private readonly lampGroup = new THREE.Group();
   private readonly dynamicLampGroup = new THREE.Group();
   private readonly dynamicGlowGroup = new THREE.Group();
+  private readonly beaconGroup = new THREE.Group();
 
   private readonly lampMat: THREE.ShaderMaterial;
   private readonly cityGlowMat: THREE.ShaderMaterial;
   private readonly carMat: THREE.ShaderMaterial;
+  private readonly beaconMat: THREE.ShaderMaterial;
 
-  // Compact 400m urban occupancy mask covering the 510×310 km Czechia grid
+  // Compact 400m urban occupancy mask covering the theater grid
   private readonly gridW: number;
   private readonly gridH: number;
   private readonly urbanMask: Uint8Array;
@@ -177,6 +232,8 @@ export class NightWorldSystem {
   private readonly roadCells = new Map<string, RoadPath[]>();
   private readonly dynamicTilePoints = new Map<string, THREE.Points>();
   private readonly dynamicTileGlows = new Map<string, THREE.Points>();
+  private readonly localStreetPoints = new Map<string, THREE.Points>();
+  private readonly beaconPointsByKey = new Map<string, THREE.Points>();
 
   // Fixed-pool animated vehicles (zero per-frame allocations)
   private readonly maxCars: number;
@@ -191,6 +248,7 @@ export class NightWorldSystem {
 
   private readonly ptsPerCar = 5; // 2 headlights + 1 road cone glow + 2 taillights
   private lastNightFactor = -1;
+  private beaconTime = 0;
 
   constructor(terrain: TerrainQuery, pixelRatio: number, isTouch: boolean) {
     this.terrain = terrain;
@@ -198,14 +256,16 @@ export class NightWorldSystem {
     this.gridH = Math.ceil((terrain.meta.halfSizeZ * 2) / URBAN_GRID_CELL_M) + 2;
     this.urbanMask = new Uint8Array(this.gridW * this.gridH);
 
-    // Calm, steady street lamps (wider minPx & softer gain prevent sub-pixel strobing)
-    this.lampMat = createLightShaderMaterial(pixelRatio, 2.3, 8.5, 0.28, 2.4, 290.0);
-    // Wide, understated, completely steady warm amber skyglow over cities & towns
-    this.cityGlowMat = createLightShaderMaterial(pixelRatio, 22.0, 128.0, 0.055, 2.6, 620.0);
-    // Crisp moving headlights & taillights on roads
-    this.carMat = createLightShaderMaterial(pixelRatio, 1.9, 11.5, 0.82, 5.8, 340.0);
+    // Calm, steady paired street lamps with crisp core + atmospheric scatter & 20 km smooth falloff
+    this.lampMat = createLightShaderMaterial(pixelRatio, 2.2, 9.0, 0.34, 18.0, 290.0, 20000.0);
+    // Wide, completely steady warm gold-white atmospheric city haze visible to 65 km (zero pulsing)
+    this.cityGlowMat = createLightShaderMaterial(pixelRatio, 22.0, 128.0, 0.058, 2.8, 620.0, 65000.0);
+    // Crisp moving headlights & taillights on roads (14 km smooth falloff)
+    this.carMat = createLightShaderMaterial(pixelRatio, 1.9, 11.5, 0.85, 18.0, 340.0, 14000.0);
+    // Pulsing red aviation obstruction beacons on tall structures, chimneys, towers & carriers
+    this.beaconMat = createBeaconShaderMaterial(pixelRatio);
 
-    this.group.add(this.lampGroup, this.dynamicGlowGroup, this.dynamicLampGroup);
+    this.group.add(this.lampGroup, this.dynamicGlowGroup, this.dynamicLampGroup, this.beaconGroup);
 
     this.maxCars = isTouch ? 135 : 230;
     const totalPts = this.maxCars * this.ptsPerCar;
@@ -451,7 +511,6 @@ export class NightWorldSystem {
     const n = Math.floor(flat.length / 2);
     if (n < 2) return;
     let carry = spacingM * 0.5;
-    let side = 1;
 
     for (let i = 0; i < n - 1; i++) {
       const x0 = flat[i * 2];
@@ -472,13 +531,15 @@ export class NightWorldSystem {
         const px = x0 + dx * t;
         const pz = z0 + dz * t;
         if (allowFn(px, pz)) {
-          const lx = px + nx * sideOffsetM * side;
-          const lz = pz + nz * sideOffsetM * side;
-          const ly = this.terrain.sampleRawHeight(lx, lz) + 8.8;
-          const seed = hash2(lx * 0.011, lz * 0.013);
-          const [r, g, b] = pickStreetLampColor(seed);
-          emit(lx, ly, lz, r, g, b, 11.5 + seed * 5.0);
-          side = -side;
+          // Paired sodium streetlamps on BOTH sides of the roadway at pole height (+7.8 m)
+          for (const side of [-1, 1]) {
+            const lx = px + nx * sideOffsetM * side;
+            const lz = pz + nz * sideOffsetM * side;
+            const ly = this.terrain.sampleRawHeight(lx, lz) + 7.8;
+            const seed = hash2(lx * 0.011, lz * 0.013);
+            const [r, g, b] = pickStreetLampColor(seed);
+            emit(lx, ly, lz, r, g, b, 10.5 + seed * 4.0);
+          }
         }
         d += spacingM;
       }
@@ -590,8 +651,8 @@ export class NightWorldSystem {
       if (rd.c !== 'l') {
         this.indexRoadPath(rd.c, rd.p, tileKey);
       }
-      const spacing = rd.c === 'm' || rd.c === 't' ? 130 : rd.c === 'p' ? 120 : rd.c === 's' ? 110 : 100;
-      const sideOffset = rd.c === 'm' ? 15 : rd.c === 't' ? 12 : rd.c === 'p' ? 9 : rd.c === 's' ? 7 : 5.5;
+      const spacing = rd.c === 'm' || rd.c === 't' ? 78 : rd.c === 'p' ? 66 : rd.c === 's' ? 60 : 56;
+      const sideOffset = rd.c === 'm' ? 14 : rd.c === 't' ? 11 : rd.c === 'p' ? 8.5 : rd.c === 's' ? 6.8 : 5.2;
       this.appendRoadLampsToBucket(rd.p, spacing, sideOffset, (x, z) => this.isNearUrban(x, z), (x, y, z, r, g, b, sz) => {
         pos.push(x, y, z);
         col.push(r, g, b);
@@ -608,6 +669,71 @@ export class NightWorldSystem {
     if (glows) {
       this.dynamicGlowGroup.add(glows);
       this.dynamicTileGlows.set(tileKey, glows);
+    }
+  }
+
+  /** Register paired warm sodium streetlamps along z=14 residential/local urban streets */
+  registerLocalStreetLamps(tileKey: string, polylines: number[][]): void {
+    this.unregisterLocalStreetLamps(tileKey);
+    if (polylines.length === 0) return;
+    const pos: number[] = [];
+    const col: number[] = [];
+    const size: number[] = [];
+    for (let i = 0; i < polylines.length; i++) {
+      this.appendRoadLampsToBucket(polylines[i], 54, 4.8, () => true, (x, y, z, r, g, b, sz) => {
+        pos.push(x, y, z);
+        col.push(r, g, b);
+        size.push(sz * 0.88);
+      });
+    }
+    const pts = buildPointsFromBuffers(pos, col, size, this.lampMat);
+    if (pts) {
+      this.dynamicLampGroup.add(pts);
+      this.localStreetPoints.set(tileKey, pts);
+    }
+  }
+
+  unregisterLocalStreetLamps(tileKey: string): void {
+    const pts = this.localStreetPoints.get(tileKey);
+    if (pts) {
+      this.dynamicLampGroup.remove(pts);
+      pts.geometry.dispose();
+      this.localStreetPoints.delete(tileKey);
+    }
+  }
+
+  /** Register pulsing red aviation obstruction beacons on towers, chimneys, tall buildings & carriers */
+  registerObstructionBeacons(key: string, coords: [number, number, number][]): void {
+    this.unregisterObstructionBeacons(key);
+    if (coords.length === 0) return;
+    const pos = new Float32Array(coords.length * 3);
+    const sz = new Float32Array(coords.length);
+    const phase = new Float32Array(coords.length);
+    for (let i = 0; i < coords.length; i++) {
+      const [x, y, z] = coords[i];
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+      sz[i] = 22.0;
+      phase[i] = hash2(x * 0.017, z * 0.021) * Math.PI * 2;
+    }
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geom.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    geom.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+    const pts = new THREE.Points(geom, this.beaconMat);
+    pts.frustumCulled = false;
+    pts.renderOrder = 11;
+    this.beaconGroup.add(pts);
+    this.beaconPointsByKey.set(key, pts);
+  }
+
+  unregisterObstructionBeacons(key: string): void {
+    const pts = this.beaconPointsByKey.get(key);
+    if (pts) {
+      this.beaconGroup.remove(pts);
+      pts.geometry.dispose();
+      this.beaconPointsByKey.delete(key);
     }
   }
 
@@ -737,8 +863,17 @@ export class NightWorldSystem {
 
   /** Update night visibility uniforms and advance moving vehicle lights near the aircraft */
   update(dt: number, cameraPos: THREE.Vector3, nightFactor: number, fogDensity: number): void {
+    this.beaconTime += dt;
+    this.beaconMat.uniforms.uTime.value = this.beaconTime;
+    this.beaconMat.uniforms.uNightFactor.value = nightFactor;
+    this.beaconMat.uniforms.uFogDensity.value = fogDensity;
+
     const active = nightFactor > 0.02;
-    this.group.visible = active;
+    this.lampGroup.visible = active;
+    this.dynamicGlowGroup.visible = active;
+    this.dynamicLampGroup.visible = active;
+    this.carPoints.visible = active;
+    this.beaconGroup.visible = true;
     if (!active) return;
 
     if (Math.abs(nightFactor - this.lastNightFactor) > 0.002) {

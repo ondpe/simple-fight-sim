@@ -73,15 +73,32 @@ export class BaseTerrainWorld {
     const { halfSizeX, halfSizeZ, gridX, gridZ, stepX, stepZ } = this.terrain.meta;
     const vertCount = gridX * gridZ;
     const positions = new Float32Array(vertCount * 3);
+    const normals = new Float32Array(vertCount * 3);
 
     for (let iz = 0; iz < gridZ; iz++) {
       const z = -halfSizeZ + iz * stepZ;
+      const iz0 = Math.max(0, iz - 1);
+      const iz1 = Math.min(gridZ - 1, iz + 1);
+      const dzSpan = Math.max(1e-3, (iz1 - iz0) * stepZ);
       for (let ix = 0; ix < gridX; ix++) {
         const x = -halfSizeX + ix * stepX;
+        const ix0 = Math.max(0, ix - 1);
+        const ix1 = Math.min(gridX - 1, ix + 1);
+        const dxSpan = Math.max(1e-3, (ix1 - ix0) * stepX);
         const idx = iz * gridX + ix;
         positions[idx * 3] = x;
         positions[idx * 3 + 1] = this.terrain.heights[idx];
         positions[idx * 3 + 2] = z;
+
+        const dhdx = (this.terrain.heights[iz * gridX + ix1] - this.terrain.heights[iz * gridX + ix0]) / dxSpan;
+        const dhdz = (this.terrain.heights[iz1 * gridX + ix] - this.terrain.heights[iz0 * gridX + ix]) / dzSpan;
+        const nx = -dhdx;
+        const ny = 1;
+        const nz = -dhdz;
+        const invL = 1 / Math.hypot(nx, ny, nz);
+        normals[idx * 3] = nx * invL;
+        normals[idx * 3 + 1] = ny * invL;
+        normals[idx * 3 + 2] = nz * invL;
       }
     }
 
@@ -104,11 +121,12 @@ export class BaseTerrainWorld {
 
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
     geom.setIndex(new THREE.BufferAttribute(indices, 1));
-    geom.computeVertexNormals();
 
     const mPerLon = 111320 * Math.cos((this.terrain.meta.originLat * Math.PI) / 180);
     const mat = createSmoothTerrainMaterial(this.seasonUniforms, {
+      originLat: this.terrain.meta.originLat,
       cutout: {
         uTileMask: { value: this.maskTex },
         uMaskMin: { value: new THREE.Vector2(this.maskTxMin, this.maskTyMin) },
@@ -120,6 +138,8 @@ export class BaseTerrainWorld {
       },
     });
 
-    return new THREE.Mesh(geom, mat);
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.receiveShadow = true;
+    return mesh;
   }
 }

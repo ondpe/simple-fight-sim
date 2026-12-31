@@ -270,6 +270,7 @@ export function createSmoothTerrainMaterial(
   options: {
     splatTex?: THREE.DataTexture;
     cutout?: TileMaskCutoutConfig;
+    originLat?: number;
   } = {},
 ): THREE.MeshPhongMaterial {
   const hasSplat = Boolean(options.splatTex);
@@ -297,6 +298,8 @@ export function createSmoothTerrainMaterial(
     shader.uniforms.uWaterCol = seasonUniforms.uWaterCol;
     shader.uniforms.uSnowCol = seasonUniforms.uSnowCol;
     shader.uniforms.uSnowLineM = seasonUniforms.uSnowLineM;
+    shader.uniforms.uOriginLat = { value: options.cutout?.uOriginLat.value ?? options.originLat ?? 49.0 };
+    shader.uniforms.uMPerLat = { value: options.cutout?.uMPerLat.value ?? 111320.0 };
 
     if (options.splatTex) {
       shader.uniforms.uSplatMap = { value: options.splatTex };
@@ -305,9 +308,7 @@ export function createSmoothTerrainMaterial(
       shader.uniforms.uTileMask = options.cutout.uTileMask;
       shader.uniforms.uMaskMin = options.cutout.uMaskMin;
       shader.uniforms.uOriginLon = options.cutout.uOriginLon;
-      shader.uniforms.uOriginLat = options.cutout.uOriginLat;
       shader.uniforms.uMPerLon = options.cutout.uMPerLon;
-      shader.uniforms.uMPerLat = options.cutout.uMPerLat;
     }
 
     shader.vertexShader = shader.vertexShader
@@ -332,9 +333,7 @@ ${hasSplat ? 'vTerrainUv = uv;' : ''}`,
 uniform sampler2D uTileMask;
 uniform vec2 uMaskMin;
 uniform float uOriginLon;
-uniform float uOriginLat;
 uniform float uMPerLon;
-uniform float uMPerLat;
 `
       : '';
 
@@ -385,6 +384,8 @@ uniform vec3 uCliffRockCol;
 uniform vec3 uWaterCol;
 uniform vec3 uSnowCol;
 uniform float uSnowLineM;
+uniform float uOriginLat;
+uniform float uMPerLat;
 ${hasSplat ? 'uniform sampler2D uSplatMap;\nvarying vec2 vTerrainUv;' : ''}
 varying vec3 vTerrainWorldPos;
 varying vec3 vTerrainWorldNormal;
@@ -406,12 +407,18 @@ ${splatSampleCode}`,
   float tMacroNoise = tFbm(vTerrainWorldPos.xz * 0.00055);
   float tDetailNoise = tNoise(vTerrainWorldPos.xz * 0.0024);
   float tPatch = tFieldPatch(vTerrainWorldPos.xz);
+  float tLatDeg = clamp(uOriginLat - vTerrainWorldPos.z / uMPerLat, -80.0, 80.0);
+  // Climate belt gradient: cooler lush greens in higher latitudes, warmer golden-ochre tones further south
+  float tLatWarm = clamp((48.0 - abs(tLatDeg)) / 22.0, -0.35, 1.0);
 
-  // 1. Base countryside heatmap: smooth elevation + abstract agricultural field patchwork
+  // 1. Base countryside heatmap: smooth elevation + latitude climate + abstract agricultural field patchwork
   vec3 tFieldCol = mix(uFieldACol, uFieldBCol, smoothstep(0.28, 0.76, tPatch));
   vec3 tBaseCol = mix(uValleyCol, tFieldCol, smoothstep(0.02, 0.24, tElevT));
   tBaseCol = mix(tBaseCol, uUplandCol, smoothstep(0.26, 0.62, tElevT));
   tBaseCol = mix(tBaseCol, uMountainCol, smoothstep(0.62, 0.96, tElevT));
+  vec3 tWarmTint = vec3(1.06, 1.00, 0.88);
+  vec3 tCoolTint = vec3(0.93, 1.04, 0.95);
+  tBaseCol *= mix(tCoolTint, tWarmTint, clamp(tLatWarm * 0.55 + 0.35, 0.0, 1.0));
   tBaseCol *= 0.94 + tMacroNoise * 0.12;
 
   // 2. Draped semantic landcover (forests, residential, industrial)

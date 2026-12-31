@@ -11,6 +11,11 @@ const BLDG_TILE_ZOOM = 14;
 const MAX_CONCURRENT_BLDG_FETCHES = 8;
 const MAX_STREAM_AGL_M = 4200;
 
+export interface BuildingStreamerCallbacks {
+  onTileNightData?: (tileKey: string, localStreets: number[][], tallBeacons: [number, number, number][]) => void;
+  onTileEvicted?: (tileKey: string) => void;
+}
+
 interface LoadedBldgTile {
   key: string;
   tx: number;
@@ -18,10 +23,47 @@ interface LoadedBldgTile {
   cx: number;
   cz: number;
   mesh: THREE.InstancedMesh | null;
+  glowMesh: THREE.InstancedMesh | null;
   infraGroup: THREE.Group | null;
   totalCount: number;
   hasDetailDem: boolean;
   lastUsedMs: number;
+}
+
+/**
+ * Hollow rectangular perimeter apron around a unit building footprint ([-0.5..0.5]).
+ * Completely open/transparent inside the roof footprint so roofs NEVER glow at night;
+ * warm amber light spills strictly outward from facades into streets and courtyards.
+ */
+function buildHollowPerimeterRingGeometry(): THREE.BufferGeometry {
+  const inner = 0.5;
+  const outer = 0.86;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const pushQuad = (
+    ix0: number, iz0: number, ix1: number, iz1: number,
+    ox0: number, oz0: number, ox1: number, oz1: number,
+  ) => {
+    // Two upward-facing triangles
+    pos.push(
+      ix0, 0, iz0, ox0, 0, oz0, ox1, 0, oz1,
+      ix0, 0, iz0, ox1, 0, oz1, ix1, 0, iz1,
+    );
+    uv.push(
+      0, 0, 0, 1, 1, 1,
+      0, 0, 1, 1, 1, 0,
+    );
+  };
+  // 4 outward sides around the hollow building footprint
+  pushQuad(-inner, -inner, inner, -inner, -outer, -outer, outer, -outer); // North
+  pushQuad(inner, -inner, inner, inner, outer, -outer, outer, outer);     // East
+  pushQuad(inner, inner, -inner, inner, outer, outer, -outer, outer);     // South
+  pushQuad(-inner, inner, -inner, -inner, -outer, outer, -outer, -outer); // West
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return geom;
 }
 
 interface RawBldg {
@@ -155,6 +197,42 @@ export class DynamicCzechBuildingsStreamer {
   private readonly failed = new Set<string>();
   private readonly queue: { tx: number; ty: number; key: string; cx: number; cz: number; score: number }[] = [];
 
+  private readonly glowGroup = new THREE.Group();
+  private readonly glowGeo = buildHollowPerimeterRingGeometry();
+  private readonly glowMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uNightFactor: { value: 0.0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uNightFactor;
+      varying vec2 vUv;
+      void main() {
+        if (uNightFactor <= 0.01) discard;
+        // vUv.y = 0 at building facade, 1 at outer street spill edge; interior roof is completely hollow
+        float spill = pow(max(0.0, 1.0 - vUv.y), 1.9);
+        float alpha = spill * 0.42 * uNightFactor;
+        vec3 col = mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.84, 0.48), spill * 0.6);
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    polygonOffset: true,
+    polygonOffsetFactor: -6.0,
+    polygonOffsetUnits: -6.0,
+  });
+  private readonly callbacks?: BuildingStreamerCallbacks;
+
   private tileTemplate: string | null = null;
   private activeFetches = 0;
   private lastCenterKey = '';
@@ -167,8 +245,9 @@ export class DynamicCzechBuildingsStreamer {
   private activeBuildings = 0;
   private totalCachedBuildings = 0;
 
-  constructor(terrain: TerrainQuery, isTouch: boolean) {
+  constructor(terrain: TerrainQuery, isTouch: boolean, callbacks?: BuildingStreamerCallbacks) {
     this.terrain = terrain;
+    this.callbacks = callbacks;
     this.mPerLon = 111320 * Math.cos((terrain.meta.originLat * Math.PI) / 180);
     // Aggressive ahead-loading: 7×7 (~10.5 km) on mobile, 9×9 (~13.5 km) on desktop
     this.radiusTiles = isTouch ? 3 : 4;
@@ -178,8 +257,15 @@ export class DynamicCzechBuildingsStreamer {
     this.maxInfraRadiusM = isTouch ? 10500 : 14500;
     this.adaptiveRadiusM = isTouch ? 11500 : 15500;
 
+    this.glowGroup.visible = false;
     this.group.add(this.infraGroup);
+    this.group.add(this.glowGroup);
     this.group.add(this.buildingGroup);
+  }
+
+  setNightFactor(nightFactor: number): void {
+    this.glowMat.uniforms.uNightFactor.value = nightFactor;
+    this.glowGroup.visible = nightFactor > 0.02;
   }
 
   setTileTemplate(template: string): void {
@@ -247,6 +333,10 @@ export class DynamicCzechBuildingsStreamer {
       this.buildingGroup.remove(tile.mesh);
       tile.mesh.dispose();
     }
+    if (tile.glowMesh) {
+      this.glowGroup.remove(tile.glowMesh);
+      tile.glowMesh.dispose();
+    }
     if (tile.infraGroup) {
       this.infraGroup.remove(tile.infraGroup);
       tile.infraGroup.traverse((obj) => {
@@ -255,6 +345,7 @@ export class DynamicCzechBuildingsStreamer {
         }
       });
     }
+    this.callbacks?.onTileEvicted?.(tile.key);
   }
 
   private latLonToXZ(lat: number, lon: number): [number, number] {
@@ -550,12 +641,18 @@ export class DynamicCzechBuildingsStreamer {
       }
 
       let mesh: THREE.InstancedMesh | null = null;
+      let glowMesh: THREE.InstancedMesh | null = null;
       let keptCount = 0;
+      const tallBeacons: [number, number, number][] = [];
+      const localStreetPolys: number[][] = [];
 
       if (rawBuildings.length > 0) {
         rawBuildings.sort((a, b) => b.score - a.score);
         keptCount = Math.min(rawBuildings.length, this.capPerTile);
         mesh = new THREE.InstancedMesh(this.boxGeo, this.mat, keptCount);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        glowMesh = new THREE.InstancedMesh(this.glowGeo, this.glowMat, keptCount);
 
         let minY = Infinity;
         let maxY = -Infinity;
@@ -573,6 +670,17 @@ export class DynamicCzechBuildingsStreamer {
           this.dummy.scale.set(b.w, totalH, b.d);
           this.dummy.updateMatrix();
           mesh.setMatrixAt(k, this.dummy.matrix);
+
+          // Hollow perimeter night glow around building base (no glowing roof!)
+          this.dummy.position.set(b.cx, b.minGroundY + 0.55, b.cz);
+          this.dummy.rotation.set(0, -b.yaw, 0);
+          this.dummy.scale.set(b.w, 1, b.d);
+          this.dummy.updateMatrix();
+          glowMesh.setMatrixAt(k, this.dummy.matrix);
+
+          if (b.h >= 26) {
+            tallBeacons.push([b.cx, b.baseY + b.h + 1.8, b.cz]);
+          }
 
           const hHash = Math.abs(Math.round(b.cx * 31 + b.cz * 17)) % 100;
           if (b.h > 40) {
@@ -594,12 +702,19 @@ export class DynamicCzechBuildingsStreamer {
 
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-        mesh.boundingSphere = new THREE.Sphere(
+        const bSphere = new THREE.Sphere(
           new THREE.Vector3(item.cx, (minY + maxY) * 0.5, item.cz),
           1400,
         );
+        mesh.boundingSphere = bSphere;
         mesh.frustumCulled = true;
         this.buildingGroup.add(mesh);
+
+        glowMesh.instanceMatrix.needsUpdate = true;
+        glowMesh.boundingSphere = bSphere.clone();
+        glowMesh.frustumCulled = true;
+        glowMesh.renderOrder = 8;
+        this.glowGroup.add(glowMesh);
       }
 
       // 2. COMPLETE surface local streets (minor/residential, service), tramways & rail station yards/sidings
@@ -651,6 +766,7 @@ export class DynamicCzechBuildingsStreamer {
             if (isServiceRoad && polylineLengthM(flat) < 48) continue;
 
             if (isMinor) {
+              localStreetPolys.push(flat);
               appendSmoothRibbon(flat, 3.1, (x, z) => this.terrain.sampleRawHeight(x, z) + 0.54, minorPos, 0, 10, 95);
             } else if (isServiceRoad) {
               appendSmoothRibbon(flat, 2.2, (x, z) => this.terrain.sampleRawHeight(x, z) + 0.50, servicePos, 0, 12, 95);
@@ -682,6 +798,10 @@ export class DynamicCzechBuildingsStreamer {
         }
       }
 
+      if (localStreetPolys.length > 0 || tallBeacons.length > 0) {
+        this.callbacks?.onTileNightData?.(item.key, localStreetPolys, tallBeacons);
+      }
+
       this.loaded.set(item.key, {
         key: item.key,
         tx: item.tx,
@@ -689,6 +809,7 @@ export class DynamicCzechBuildingsStreamer {
         cx: item.cx,
         cz: item.cz,
         mesh,
+        glowMesh,
         infraGroup: tileInfraGroup,
         totalCount: keptCount,
         hasDetailDem,

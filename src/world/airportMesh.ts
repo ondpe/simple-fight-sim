@@ -182,7 +182,7 @@ export function buildAirportsWorld(
 
     const taxiLineMesh = makeMergedMesh(
       taxiLinePos,
-      new THREE.MeshBasicMaterial({
+      new THREE.MeshLambertMaterial({
         color: '#eab308',
         side: THREE.DoubleSide,
         polygonOffset: true,
@@ -191,7 +191,10 @@ export function buildAirportsWorld(
       }),
       4,
     );
-    if (taxiLineMesh) group.add(taxiLineMesh);
+    if (taxiLineMesh) {
+      taxiLineMesh.receiveShadow = true;
+      group.add(taxiLineMesh);
+    }
   }
 
   // 1. Merged geometry buckets for all 126 airports' runways, TDZ wear zones, markings & lights
@@ -449,22 +452,15 @@ export function buildAirportsWorld(
     }
   }
 
-  // Emit 9 merged runway surface/marking meshes (9 draw calls for all 126 airports!)
-  const makePolyMat = (color: string, factor: number, basic = false) =>
-    basic
-      ? new THREE.MeshBasicMaterial({
-          color,
-          polygonOffset: true,
-          polygonOffsetFactor: factor,
-          polygonOffsetUnits: factor,
-        })
-      : new THREE.MeshLambertMaterial({
-          color,
-          flatShading: true,
-          polygonOffset: true,
-          polygonOffsetFactor: factor,
-          polygonOffsetUnits: factor,
-        });
+  // Emit 9 merged runway surface/marking meshes (all lit MeshLambertMaterial so painted lines never self-glow at night)
+  const makePolyMat = (color: string, factor: number) =>
+    new THREE.MeshLambertMaterial({
+      color,
+      flatShading: true,
+      polygonOffset: true,
+      polygonOffsetFactor: factor,
+      polygonOffsetUnits: factor,
+    });
 
   const mergedLayers: [number[], THREE.Material, number][] = [
     [bPaved, makePolyMat('#676e77', -8), 5],
@@ -475,21 +471,91 @@ export function buildAirportsWorld(
     [bGrassMow, makePolyMat('#96c466', -9), 6],
     [bGrassTdzOut, makePolyMat('#9a8c57', -10), 6],
     [bGrassTdzCore, makePolyMat('#856e43', -11), 6],
-    [bMarking, makePolyMat('#f2f4f7', -12, true), 7],
+    [bMarking, makePolyMat('#f2f4f7', -12), 7],
   ];
   for (const [pos, mat, order] of mergedLayers) {
     const m = makeMergedMesh(pos, mat, order);
-    if (m) group.add(m);
+    if (m) {
+      m.receiveShadow = true;
+      group.add(m);
+    }
   }
 
-  // Emit 3 instanced meshes for all runway lights + 1 instanced mesh for all windsock poles
-  const lightSphereGeom = new THREE.SphereGeometry(1.1, 6, 5);
-  const gLightMesh = makeInstancedSpheres(greenLights, lightSphereGeom, new THREE.MeshBasicMaterial({ color: '#39ff7a' }));
-  const rLightMesh = makeInstancedSpheres(redLights, lightSphereGeom, new THREE.MeshBasicMaterial({ color: '#ff3b3b' }));
-  const eLightMesh = makeInstancedSpheres(edgeLights, lightSphereGeom, new THREE.MeshBasicMaterial({ color: '#ffe599' }));
-  if (gLightMesh) group.add(gLightMesh);
-  if (rLightMesh) group.add(rLightMesh);
-  if (eLightMesh) group.add(eLightMesh);
+  // Emit unified THREE.Points additive optical shader for all runway threshold/end/edge lights (no glowing spheres!)
+  const rwyLightCount = Math.floor((greenLights.length + redLights.length + edgeLights.length) / 3);
+  if (rwyLightCount > 0) {
+    const lPos = new Float32Array(rwyLightCount * 3);
+    const lCol = new Float32Array(rwyLightCount * 3);
+    const lSize = new Float32Array(rwyLightCount);
+    let ptr = 0;
+    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number) => {
+      for (let i = 0; i + 2 < arr.length; i += 3) {
+        lPos[ptr * 3] = arr[i];
+        lPos[ptr * 3 + 1] = arr[i + 1] + 0.55;
+        lPos[ptr * 3 + 2] = arr[i + 2];
+        lCol[ptr * 3] = r;
+        lCol[ptr * 3 + 1] = g;
+        lCol[ptr * 3 + 2] = b;
+        lSize[ptr] = sz;
+        ptr++;
+      }
+    };
+    pushLights(greenLights, 0.22, 1.0, 0.52, 24.0);
+    pushLights(redLights, 1.0, 0.24, 0.24, 24.0);
+    pushLights(edgeLights, 1.0, 0.90, 0.62, 19.0);
+
+    const rwyLightGeom = new THREE.BufferGeometry();
+    rwyLightGeom.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+    rwyLightGeom.setAttribute('aColor', new THREE.BufferAttribute(lCol, 3));
+    rwyLightGeom.setAttribute('aSize', new THREE.BufferAttribute(lSize, 1));
+    const rwyLightMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
+        uMaxRange: { value: 22000.0 },
+      },
+      vertexShader: /* glsl */ `
+        attribute float aSize;
+        attribute vec3 aColor;
+        uniform float uPixelRatio;
+        uniform float uMaxRange;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          float dist = max(1.0, -mvPos.z);
+          gl_Position = projectionMatrix * mvPos;
+          float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
+          float ptSize = (aSize * 290.0 * uPixelRatio) / dist;
+          gl_PointSize = clamp(ptSize, 2.2 * uPixelRatio, 26.0 * uPixelRatio) * step(0.005, distFade);
+          vColor = aColor;
+          vAlpha = distFade;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          if (vAlpha <= 0.005) discard;
+          vec2 p = gl_PointCoord - vec2(0.5);
+          float r2 = dot(p, p);
+          if (r2 > 0.25) discard;
+          float r = sqrt(r2) * 2.0;
+          float core = exp(-r * r * 18.0);
+          float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.58;
+          float intensity = (core + halo) * 1.15;
+          vec3 col = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.35);
+          gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const rwyLightPoints = new THREE.Points(rwyLightGeom, rwyLightMat);
+    rwyLightPoints.frustumCulled = false;
+    rwyLightPoints.renderOrder = 10;
+    group.add(rwyLightPoints);
+  }
 
   const poleGeom = new THREE.CylinderGeometry(0.16, 0.24, 9.5, 6);
   const poleMesh = makeInstancedSpheres(
