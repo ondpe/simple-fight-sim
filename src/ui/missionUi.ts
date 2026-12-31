@@ -1,8 +1,10 @@
 import {
   DEFAULT_PYLON_LOADOUT,
   DIFFICULTIES,
+  formatTheaterClock,
   getFavoritePylons,
   getRankForScore,
+  getTheaterClock,
   savePilotProfile,
   setFavoritePylons,
   THEATER_CATALOG,
@@ -180,7 +182,7 @@ export class MissionModalController {
       <div class="mission-card">
         <div class="mission-top">
           <div>
-            <div class="mission-kicker">${activeTheaterMeta.label.toUpperCase()}</div>
+            <div class="mission-kicker">${activeTheaterMeta.label.toUpperCase()} • ${formatTheaterClock(getTheaterClock(profile, mission.theaterId))}</div>
             <h2 class="mission-title">OPERATION ${mission.codename}</h2>
           </div>
           <div class="pilot-badge">

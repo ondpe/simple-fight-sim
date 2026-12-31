@@ -123,6 +123,11 @@ export interface SavedSortieState {
   savedAt: number;
 }
 
+export interface TheaterClockState {
+  timeHours: number;
+  dayOfYear: number;
+}
+
 export interface PilotProfile {
   callsign: string;
   careerScore: number;
@@ -133,6 +138,7 @@ export interface PilotProfile {
   captures: number;
   theaterDestroyed?: Record<string, string[]>;
   theaterCleared?: string[];
+  theaterClocks?: Record<string, TheaterClockState>;
   favoritePylons?: Record<string, PylonLoadoutConfig>;
   preferredAircraftId?: string;
   lastTheaterId?: TheaterId;
@@ -156,6 +162,9 @@ export interface TheaterOption {
   label: string;
   era: string;
   year: number;
+  startDayOfYear: number;
+  durationDays: number;
+  startHour: number;
   subtitle: string;
   situation: string;
 }
@@ -166,6 +175,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '1972 — Vietnam: Rolling Thunder / Linebacker',
     era: '1972',
     year: 1972,
+    startDayOfYear: 130, // May 10, 1972 (Operation Linebacker)
+    durationDays: 165,
+    startHour: 6.5,
     subtitle: 'Yankee Station (CVA-64 / CVA-43) vs. Hanoi, Haiphong, Paul Doumer & Dragon’s Jaw',
     situation:
       'US Navy & Air Force strike packages launch from Yankee Station carriers in the Gulf of Tonkin against North Vietnamese (NVA) logistics, rail bridges, and airfields around Hanoi and Haiphong. Dense SA-2 Guideline SAM belts and MiG-21 interceptors defend the Red River Delta.',
@@ -175,6 +187,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '1986 — Libya: Gulf of Sidra / El Dorado Canyon',
     era: '1986',
     year: 1986,
+    startDayOfYear: 82, // Mar 23, 1986 (Gulf of Sidra -> Apr 15 El Dorado Canyon)
+    durationDays: 25,
+    startHour: 22.0,
     subtitle: 'USS Saratoga CV-60 & USS America CV-66 vs. Tripoli, Sirte SA-5 & Ras Lanuf',
     situation:
       'US Sixth Fleet carrier battle groups confront Gaddafi’s Libyan Arab Air Force across the "Line of Death" in the Gulf of Sidra. Long-range SA-5 Gammon radar sites at Sirte and coastal airbases protect Tripoli command complexes and oil infrastructure.',
@@ -184,6 +199,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '1988 — Central Europe: Fulda Gap',
     era: '1988',
     year: 1988,
+    startDayOfYear: 278, // Oct 5, 1988 (Autumn offensive into Winter)
+    durationDays: 95,
+    startHour: 6.0,
     subtitle: 'Ramstein AB & West Germany vs. Warsaw Pact SAMs & Armor',
     situation:
       'Cold War goes hot: Warsaw Pact armored divisions push westward through the Fulda Gap toward Frankfurt. NATO air wings operate from West German bases to smash Soviet tank columns, forward supply depots, and layered Buk/S-300 air defenses.',
@@ -193,6 +211,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '1991 — Persian Gulf: Operation Desert Storm',
     era: '1991',
     year: 1991,
+    startDayOfYear: 17, // Jan 17, 1991 -> Feb 28, 1991 (42 days)
+    durationDays: 42,
+    startHour: 22.5,
     subtitle: 'Dhahran / USS Ranger CV-61 vs. Iraq & Kuwait',
     situation:
       'Following Iraq’s invasion of Kuwait, Coalition air forces launch a massive air campaign from Saudi Arabia and Persian Gulf carriers. Objectives include Iraqi Scud launchers, Republican Guard airbases, command bunkers, and oil-terminal defenses.',
@@ -202,6 +223,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '1999 — Serbia & Balkans: Operation Allied Force',
     era: '1999',
     year: 1999,
+    startDayOfYear: 83, // Mar 24, 1999 -> Jun 10, 1999 (78 days, Spring -> Summer)
+    durationDays: 78,
+    startHour: 21.5,
     subtitle: 'Gioia del Colle / USS Theodore Roosevelt CVN-71 / Tuzla vs. Belgrade, Batajnica & SA-3',
     situation:
       'NATO air forces conduct precision strikes against Yugoslav (Serbian) military infrastructure, bridges, airbases, and mobile SA-3 / SA-6 air-defense batteries from Italian bases and Adriatic carriers. Night stealth strikes are vital over Belgrade.',
@@ -211,6 +235,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '2026 — Persian Gulf / Iran: Strait of Hormuz Strike',
     era: 'Modern',
     year: 2026,
+    startDayOfYear: 105, // Apr 15
+    durationDays: 45,
+    startHour: 22.0,
     subtitle: 'USS Abraham Lincoln CVN-72 & UAE vs. Strait of Hormuz / Bandar Abbas',
     situation:
       'Escalation in the Strait of Hormuz: US carrier air wings and allied Gulf bases strike Iranian IRGC naval bases, coastal anti-ship missile batteries, drone hubs, and S-300/Bavar-373 air defenses along Bandar Abbas and Qeshm Island.',
@@ -220,6 +247,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '2026 — Ukraine Defense: Deep Rear Refinery Strikes',
     era: 'Modern',
     year: 2026,
+    startDayOfYear: 55, // Feb 24 (Late Winter -> Spring -> Summer -> Autumn)
+    durationDays: 300,
+    startHour: 5.5,
     subtitle: 'Kharkiv / Dnipro / Chuhuiv vs. Russian Rear Refineries & S-400',
     situation:
       'Ukrainian Air Force fighters fly low-level penetration sorties from forward eastern airfields to cripple Russian war-sustaining oil refineries, fuel depots, and logistics hubs deep behind the front, threading through overlapping S-400 SAM umbrellas.',
@@ -229,6 +259,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '2026 — NATO Defense: CZ & PL vs. RU / SK / HU',
     era: 'Hypothetical',
     year: 2026,
+    startDayOfYear: 295, // Oct 22 (Autumn -> Deep Winter -> Early Spring)
+    durationDays: 120,
+    startHour: 6.0,
     subtitle: 'Ostrava / Brno / Čáslav / Kraków vs. Sliač, Malacky, Slovnaft & S-400',
     situation:
       'Hypothetical Eastern Flank crisis: Russia launches an offensive into Central Europe with collaborating regimes in Slovakia and Hungary. Czechia and Poland hold the line from Čáslav, Ostrava, Brno, and Kraków, striking forward airbases, S-400 batteries, and enemy command centers.',
@@ -238,6 +271,9 @@ export const THEATER_CATALOG: TheaterOption[] = [
     label: '2026 — Taiwan Defense: South & East vs. PLA Invasion',
     era: 'Hypothetical',
     year: 2026,
+    startDayOfYear: 100, // Apr 10 (Spring crossing window -> early Summer)
+    durationDays: 60,
+    startHour: 6.5,
     subtitle: 'Hualien / Tainan / Kaohsiung / CVN-76 vs. Occupied North & Invasion Fleet',
     situation:
       'PLA amphibious forces have seized northern Taiwan and established beachheads around Taipei. ROC Air Force and US Navy carrier wings operate from hardened eastern and southern bases (Hualien, Tainan, Kaohsiung, CVN-76) to blunt the invasion fleet and reclaim the skies.',
@@ -246,6 +282,71 @@ export const THEATER_CATALOG: TheaterOption[] = [
 
 export function getTheaterYear(theaterId: TheaterId): number {
   return THEATER_CATALOG.find((t) => t.id === theaterId)?.year ?? 2026;
+}
+
+export function dayOfYearToSeason(dayOfYear: number): 'spring' | 'summer' | 'autumn' | 'winter' {
+  const d = ((Math.round(dayOfYear) - 1) % 365 + 365) % 365 + 1;
+  if (d < 75 || d >= 335) return 'winter';
+  if (d < 166) return 'spring';
+  if (d < 258) return 'summer';
+  return 'autumn';
+}
+
+export function getTheaterClock(profile: PilotProfile, theaterId: TheaterId): TheaterClockState {
+  const saved = profile.theaterClocks?.[theaterId];
+  if (saved && Number.isFinite(saved.timeHours) && Number.isFinite(saved.dayOfYear)) {
+    return {
+      timeHours: ((saved.timeHours % 24) + 24) % 24,
+      dayOfYear: ((Math.round(saved.dayOfYear) - 1) % 365 + 365) % 365 + 1,
+    };
+  }
+  const meta = THEATER_CATALOG.find((t) => t.id === theaterId);
+  return {
+    timeHours: meta?.startHour ?? 7.0,
+    dayOfYear: meta?.startDayOfYear ?? 120,
+  };
+}
+
+export function advanceTheaterClock(
+  profile: PilotProfile,
+  theaterId: TheaterId,
+  totalTargets: number,
+): TheaterClockState {
+  const meta = THEATER_CATALOG.find((t) => t.id === theaterId);
+  const cur = getTheaterClock(profile, theaterId);
+  // Advance time of day by 4.5..7.5 hours so sorties cycle smoothly: night -> morning -> noon -> evening -> night
+  const deltaHours = 4.5 + Math.random() * 3.0;
+  const rawNextHour = cur.timeHours + deltaHours;
+  const nextHour = Math.round((rawNextHour % 24) * 10) / 10;
+
+  // Advance campaign date proportionally to real campaign duration & theater target count (~2 targets per sortie)
+  const expectedSorties = Math.max(4, Math.ceil(Math.max(8, totalTargets) / 2));
+  const durationDays = meta?.durationDays ?? 60;
+  const daysStep = Math.max(rawNextHour >= 24 ? 1 : 0, Math.max(1, Math.round(durationDays / expectedSorties)));
+  const nextDay = ((cur.dayOfYear - 1 + daysStep) % 365) + 1;
+
+  if (!profile.theaterClocks) profile.theaterClocks = {};
+  const nextState: TheaterClockState = { timeHours: nextHour, dayOfYear: nextDay };
+  profile.theaterClocks[theaterId] = nextState;
+  savePilotProfile(profile);
+  return nextState;
+}
+
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+export function formatTheaterClock(clock: TheaterClockState): string {
+  let rem = ((Math.round(clock.dayOfYear) - 1) % 365 + 365) % 365;
+  let m = 0;
+  while (m < 11 && rem >= MONTH_DAYS[m]) {
+    rem -= MONTH_DAYS[m];
+    m++;
+  }
+  const day = rem + 1;
+  const hh = Math.floor(clock.timeHours) % 24;
+  const mm = Math.round((clock.timeHours - Math.floor(clock.timeHours)) * 60) % 60;
+  const season = dayOfYearToSeason(clock.dayOfYear).toUpperCase();
+  return `${MONTH_NAMES[m]} ${String(day).padStart(2, '0')} • ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} • ${season}`;
 }
 
 export function getDefaultTheaterForProfile(profile: PilotProfile): TheaterId {
@@ -422,6 +523,8 @@ export function normalizePilotProfile(raw: Partial<PilotProfile> | null | undefi
     theaterDestroyed:
       parsed.theaterDestroyed && typeof parsed.theaterDestroyed === 'object' ? parsed.theaterDestroyed : {},
     theaterCleared: Array.isArray(parsed.theaterCleared) ? parsed.theaterCleared : [],
+    theaterClocks:
+      parsed.theaterClocks && typeof parsed.theaterClocks === 'object' ? parsed.theaterClocks : {},
     favoritePylons:
       parsed.favoritePylons && typeof parsed.favoritePylons === 'object' ? parsed.favoritePylons : {},
     preferredAircraftId: typeof parsed.preferredAircraftId === 'string' ? parsed.preferredAircraftId : undefined,

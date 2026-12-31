@@ -84,6 +84,7 @@ export async function saveCloudProfile(uid: string, profile: PilotProfile): Prom
       captures: profile.captures,
       theaterDestroyed: profile.theaterDestroyed ?? {},
       theaterCleared: profile.theaterCleared ?? [],
+      theaterClocks: profile.theaterClocks ?? {},
       favoritePylons: profile.favoritePylons ?? {},
       pendingMission: profile.pendingMission ? JSON.parse(JSON.stringify(profile.pendingMission)) : null,
       savedSortie: profile.savedSortie ? JSON.parse(JSON.stringify(profile.savedSortie)) : null,

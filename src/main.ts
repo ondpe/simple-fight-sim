@@ -13,12 +13,15 @@ import { createDefaultLoadout, cycleLoadoutWeapon, getActiveWeaponSpec } from '.
 import { FlightControls } from './input/controls';
 import { detectTouchDevice, MobileFlightController } from './input/mobileControls';
 import {
+  advanceTheaterClock,
   buildLoadoutFromPylons,
+  dayOfYearToSeason,
   DEFAULT_PYLON_LOADOUT,
   evaluateSortie,
   filterAircraftForTheater,
   generateMission,
   getDefaultTheaterForProfile,
+  getTheaterClock,
   getTheaterDestroyedSet,
   loadPilotProfile,
   recordTheaterDestroyed,
@@ -1218,14 +1221,13 @@ async function bootstrap(): Promise<void> {
     pilotProfile.pendingMission = toPendingMissionState(mission);
     savePilotProfile(pilotProfile);
 
-    // Randomize visual weather, season & time of day for each fresh sortie (preserve on failed-mission restart)
+    // Progressive campaign clock: time of day & season follow the theater's real timeline (preserved on restart)
+    const clock = getTheaterClock(pilotProfile, mission.theaterId);
+    sortieTimeHours = clock.timeHours;
+    sortieSeason = dayOfYearToSeason(clock.dayOfYear);
     if (!preserveEnv) {
       const wxChoices = [0, 0, 1, 1, 2, 2, 3, 4, 5, 6];
       sortieWeatherLevel = wxChoices[Math.floor(Math.random() * wxChoices.length)];
-      const timeChoices = [6.2, 8.5, 11.0, 14.5, 17.5, 19.3, 21.5];
-      sortieTimeHours = timeChoices[Math.floor(Math.random() * timeChoices.length)];
-      const seasonChoices: ('spring' | 'summer' | 'autumn' | 'winter')[] = ['spring', 'summer', 'autumn', 'winter'];
-      sortieSeason = seasonChoices[Math.floor(Math.random() * seasonChoices.length)];
     }
     applyTerrainSeason(seasonUniforms, sortieSeason, theaterBiome);
     weather.setLevel(sortieWeatherLevel);
@@ -1343,6 +1345,7 @@ async function bootstrap(): Promise<void> {
     pilotProfile.savedSortie = null;
     if (!fdm.crashed) {
       pilotProfile.pendingMission = null;
+      advanceTheaterClock(pilotProfile, ACTIVE_THEATER, targets.length);
       recordTheaterDestroyed(pilotProfile, ACTIVE_THEATER, avionics.destroyedIds, targets.length);
     } else {
       savePilotProfile(pilotProfile);
