@@ -54,16 +54,197 @@ export interface WindSample {
   fromDeg: number;
 }
 
-interface CloudSeed {
-  x: number;
-  z: number;
-  yOffset: number;
-  sx: number;
-  sy: number;
-  sz: number;
-  yaw: number;
-  rank: number;
-}
+const CLOUD_LAYER_COUNT = 6;
+
+const VOL_CLOUD_VERTEX = /* glsl */ `
+  uniform vec3 uCamPos;
+  varying vec3 vWorldPos;
+  varying float vHorizDist;
+
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec2 dHoriz = wp.xz - uCamPos.xz;
+    // Gentle Earth curvature drop so distant clouds curve naturally into the horizon
+    wp.y -= dot(dHoriz, dHoriz) / 12742000.0;
+    vWorldPos = wp.xyz;
+    vHorizDist = length(dHoriz);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const VOL_CLOUD_FRAGMENT = /* glsl */ `
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform vec3 uTopColor;
+  uniform vec3 uBottomColor;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform vec2 uWindOffset;
+  uniform float uCoverage;
+  uniform float uSliceFrac;
+  uniform float uTwilight;
+  uniform float uStormDark;
+
+  varying vec3 vWorldPos;
+  varying float vHorizDist;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float fbm4(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p = rot * p * 2.03 + vec2(17.1, 31.7);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  float fbm2(vec2 p) {
+    float v = 0.5 * vnoise(p);
+    p = mat2(0.80, -0.60, 0.60, 0.80) * p * 2.12 + vec2(9.3, 13.7);
+    v += 0.25 * vnoise(p);
+    return v;
+  }
+
+  float sampleCloudDensity(vec2 worldXZ, float sliceFrac) {
+    vec2 p = (worldXZ + uWindOffset) * 0.000145;
+    float baseShape = fbm4(p);
+    float detail = fbm2(p * 3.4 + vec2(sliceFrac * 2.3, -sliceFrac * 1.7));
+
+    // Cumulus vertical profile: broad flat base (0.1..0.4), tapering into billowy tops (0.7..1.0)
+    float baseRamp = smoothstep(0.0, 0.16, sliceFrac + 0.06);
+    float topTaper = 1.0 - smoothstep(0.42, 1.0, sliceFrac) * 0.32;
+    float shaped = (baseShape * 0.80 + detail * 0.28 - 0.12) * baseRamp * topTaper;
+
+    // Coverage threshold (0 = CAVOK, 1 = overcast/storm)
+    float threshold = mix(0.80, 0.22, clamp(uCoverage, 0.0, 1.0));
+    float softness = mix(0.14, 0.24, uCoverage);
+    return smoothstep(threshold, threshold + softness, shaped);
+  }
+
+  void main() {
+    if (uCoverage <= 0.008) discard;
+    // Radial edge fade at outer horizon of the 420 km cloud sheet
+    float radialFade = 1.0 - smoothstep(140000.0, 205000.0, vHorizDist);
+    if (radialFade <= 0.004) discard;
+
+    // Smooth proximity fade when flying through a slice (eliminates sharp planar slicing)
+    float camSliceFade = smoothstep(14.0, 115.0, abs(vWorldPos.y - uCamPos.y));
+    if (camSliceFade <= 0.004) discard;
+
+    float d = sampleCloudDensity(vWorldPos.xz, uSliceFrac);
+    if (d <= 0.01) discard;
+
+    // 1-step directional sun self-shadowing sample
+    float sunSample = sampleCloudDensity(vWorldPos.xz + uSunDir.xz * 480.0, min(1.0, uSliceFrac + 0.22));
+    float lit = clamp(1.0 - sunSample * 0.68, 0.22, 1.0);
+    // Darker bases vs bright sunlit tops
+    float heightLight = mix(0.62, 1.08, smoothstep(0.0, 0.85, uSliceFrac));
+    float shade = clamp(lit * heightLight, 0.18, 1.0);
+
+    vec3 col = mix(uBottomColor, uTopColor, shade);
+
+    // Henyey-Greenstein forward scatter "silver lining" on thin cloud edges against the sun
+    vec3 viewDir = normalize(vWorldPos - uCamPos);
+    float sunAlign = max(0.0, dot(viewDir, normalize(uSunDir)));
+    float silverLining = pow(sunAlign, 7.0) * (1.0 - d * 0.55) * (0.48 + 0.45 * uTwilight) * (1.0 - uStormDark * 0.65);
+    col += uSunColor * silverLining;
+
+    // Match scene exponential squared fog cleanly into the horizon
+    float dist = length(vWorldPos - uCamPos);
+    float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist * 0.78);
+    col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.94));
+
+    float layerAlpha = d * radialFade * camSliceFade * mix(0.42, 0.62, uCoverage);
+    gl_FragColor = vec4(col, clamp(layerAlpha, 0.0, 0.88));
+  }
+`;
+
+const CIRRUS_FRAGMENT = /* glsl */ `
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform vec3 uCirrusColor;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform vec2 uWindOffset;
+  uniform float uCoverage;
+  uniform float uTwilight;
+
+  varying vec3 vWorldPos;
+  varying float vHorizDist;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  float stretchedFbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p = mat2(0.92, -0.39, 0.39, 0.92) * p * vec2(2.35, 1.85) + vec2(11.4, 27.3);
+      a *= 0.48;
+    }
+    return v;
+  }
+
+  void main() {
+    float radialFade = 1.0 - smoothstep(135000.0, 205000.0, vHorizDist);
+    float camFade = smoothstep(30.0, 220.0, abs(vWorldPos.y - uCamPos.y));
+    if (radialFade * camFade <= 0.004) discard;
+
+    // Wind-stretched fibrous high-altitude cirrus wisps
+    vec2 wp = (vWorldPos.xz + uWindOffset * 1.45) * 0.000048;
+    vec2 stretched = vec2(wp.x * 2.6 + wp.y * 0.75, wp.y * 0.55 - wp.x * 0.25);
+    float n1 = stretchedFbm(stretched);
+    float n2 = stretchedFbm(stretched * 2.1 + vec2(4.2, -7.8));
+    float wisp = smoothstep(0.54, 0.84, n1 * 0.72 + n2 * 0.36);
+    float alpha = wisp * radialFade * camFade * mix(0.20, 0.36, uCoverage);
+    if (alpha <= 0.006) discard;
+
+    vec3 viewDir = normalize(vWorldPos - uCamPos);
+    float sunGlow = pow(max(0.0, dot(viewDir, normalize(uSunDir))), 5.0);
+    vec3 col = mix(uCirrusColor, uSunColor, clamp(uTwilight * 0.55 + sunGlow * 0.45, 0.0, 0.85));
+
+    float dist = length(vWorldPos - uCamPos);
+    float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist * 0.55);
+    col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.88));
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
 
 // Pre-allocated static sky palette constants (zero per-frame GC allocations)
 const C_DAY_ZENITH = new THREE.Color('#2a6eb5');
@@ -106,7 +287,6 @@ export class WeatherSystem {
   private lastSkyHour = -999;
   private lastSkyDark = -1;
   private lastSkyFlash = -1;
-  private cloudUpdateAccum = 1;
   private currentNightFactor = 0;
 
   private readonly scene: THREE.Scene;
@@ -116,10 +296,18 @@ export class WeatherSystem {
   private readonly skyGeo: THREE.SphereGeometry;
   private readonly skyRadius: number;
 
-  private readonly cloudMesh: THREE.InstancedMesh;
-  private readonly cloudMat: THREE.ShaderMaterial;
-  private readonly cloudSeeds: CloudSeed[] = [];
-  private readonly cloudDummy = new THREE.Object3D();
+  private readonly cloudLayers: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; sliceFrac: number }[] = [];
+  private readonly cirrusMesh: THREE.Mesh;
+  private readonly cirrusMat: THREE.ShaderMaterial;
+  private readonly sortedCloudMeshes: THREE.Mesh[] = [];
+  private readonly cloudUniformCamPos = new THREE.Vector3();
+  private readonly cloudUniformSunDir = new THREE.Vector3(0.4, 0.7, 0.5);
+  private readonly cloudUniformSunCol = new THREE.Color('#fff5e0');
+  private readonly cloudUniformTopCol = new THREE.Color('#ffffff');
+  private readonly cloudUniformBotCol = new THREE.Color('#b8c6d6');
+  private readonly cloudUniformCirrusCol = new THREE.Color('#eef5fc');
+  private readonly cloudUniformFogCol = new THREE.Color('#cde3f5');
+  private readonly cloudUniformWind = new THREE.Vector2();
 
   private readonly rainLines: THREE.LineSegments;
   private readonly rainMat: THREE.LineBasicMaterial;
@@ -154,95 +342,71 @@ export class WeatherSystem {
     this.declRad = 23.44 * DEG_TO_RAD * Math.sin(((2 * Math.PI) / 365) * (this.dayOfYear - 81));
     this.currentSolar = computeSolarAndSidereal(this.state.timeHours, this.dayOfYear, this.declRad);
 
-    // 1. Soft volumetric-mist cloud banks spread wider than the distant terrain (±210 km, 1 draw call)
-    const cloudCount = 520;
-    const puffGeo = new THREE.SphereGeometry(1, 14, 10);
-    this.cloudMat = new THREE.ShaderMaterial({
+    // 1. 6-layer procedural volumetric FBM Cumulus/Stratocumulus deck (420×420 km horizontal curved planes)
+    const cloudPlaneGeo = new THREE.PlaneGeometry(420000, 420000, 24, 24);
+    cloudPlaneGeo.rotateX(-Math.PI / 2);
+
+    for (let i = 0; i < CLOUD_LAYER_COUNT; i++) {
+      const sliceFrac = i / (CLOUD_LAYER_COUNT - 1);
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: VOL_CLOUD_VERTEX,
+        fragmentShader: VOL_CLOUD_FRAGMENT,
+        side: THREE.DoubleSide,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uCamPos: { value: this.cloudUniformCamPos },
+          uSunDir: { value: this.cloudUniformSunDir },
+          uSunColor: { value: this.cloudUniformSunCol },
+          uTopColor: { value: this.cloudUniformTopCol },
+          uBottomColor: { value: this.cloudUniformBotCol },
+          uFogColor: { value: this.cloudUniformFogCol },
+          uFogDensity: { value: 0.000024 },
+          uWindOffset: { value: this.cloudUniformWind },
+          uCoverage: { value: 0.3 },
+          uSliceFrac: { value: sliceFrac },
+          uTwilight: { value: 0.0 },
+          uStormDark: { value: 0.0 },
+        },
+      });
+      const mesh = new THREE.Mesh(cloudPlaneGeo, mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 2 + i;
+      this.scene.add(mesh);
+      this.cloudLayers.push({ mesh, mat, sliceFrac });
+      this.sortedCloudMeshes.push(mesh);
+    }
+
+    // 2. High-altitude stretched-FBM Cirrus layer at ~9600 m (FL315)
+    this.cirrusMat = new THREE.ShaderMaterial({
+      vertexShader: VOL_CLOUD_VERTEX,
+      fragmentShader: CIRRUS_FRAGMENT,
+      side: THREE.DoubleSide,
       transparent: true,
       depthWrite: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color('#ffffff') },
-        uBottomColor: { value: new THREE.Color('#b8c6d6') },
-        uFogColor: { value: new THREE.Color('#cde3f5') },
+        uCamPos: { value: this.cloudUniformCamPos },
+        uSunDir: { value: this.cloudUniformSunDir },
+        uSunColor: { value: this.cloudUniformSunCol },
+        uCirrusColor: { value: this.cloudUniformCirrusCol },
+        uFogColor: { value: this.cloudUniformFogCol },
         uFogDensity: { value: 0.000024 },
-        uOpacity: { value: 0.62 },
-        uMaxDist: { value: 210000.0 },
+        uWindOffset: { value: this.cloudUniformWind },
+        uCoverage: { value: 0.3 },
+        uTwilight: { value: 0.0 },
       },
-      vertexShader: `
-        varying vec3 vNormalView;
-        varying vec3 vViewPos;
-        varying vec3 vWorldPos;
-        varying float vLocalY;
-        void main() {
-          vLocalY = position.y;
-          vec4 worldPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
-          vWorldPos = worldPos.xyz;
-          vec4 mvPos = viewMatrix * worldPos;
-          vViewPos = mvPos.xyz;
-          mat3 instMat3 = mat3(instanceMatrix);
-          vec3 worldNormal = normalize(mat3(modelMatrix) * (instMat3 * normal));
-          vNormalView = normalize(mat3(viewMatrix) * worldNormal);
-          gl_Position = projectionMatrix * mvPos;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uTopColor;
-        uniform vec3 uBottomColor;
-        uniform vec3 uFogColor;
-        uniform float uFogDensity;
-        uniform float uOpacity;
-        uniform float uMaxDist;
-        varying vec3 vNormalView;
-        varying vec3 vViewPos;
-        varying vec3 vWorldPos;
-        varying float vLocalY;
-        void main() {
-          vec3 N = normalize(vNormalView);
-          vec3 V = normalize(-vViewPos);
-          // Soft Fresnel silhouette fade so every cloud puff reads as dense mist instead of hard polygons
-          float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-          float softEdge = pow(ndotv, 1.55);
-          // Gentle world-space mist billow variation
-          float mist = 0.84 + 0.16 * sin(vWorldPos.x * 0.0011 + vWorldPos.z * 0.0009)
-                                   * cos(vWorldPos.z * 0.0013 - vWorldPos.y * 0.004);
-          float dist = length(vViewPos);
-          float outerFade = 1.0 - smoothstep(uMaxDist * 0.68, uMaxDist, dist);
-          float alpha = softEdge * mist * uOpacity * outerFade;
-          if (alpha < 0.01) discard;
-          // Sunlit top vs cool shadowed cloud base
-          float topMix = smoothstep(-0.75, 0.75, vLocalY);
-          vec3 col = mix(uBottomColor, uTopColor, topMix);
-          // Match scene exponential squared fog
-          float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
-          col = mix(col, uFogColor, clamp(fogFactor * 0.85, 0.0, 1.0));
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
     });
-    this.cloudMesh = new THREE.InstancedMesh(puffGeo, this.cloudMat, cloudCount);
-    this.cloudMesh.frustumCulled = false;
-    this.cloudMesh.renderOrder = 2;
+    this.cirrusMesh = new THREE.Mesh(cloudPlaneGeo, this.cirrusMat);
+    this.cirrusMesh.frustumCulled = false;
+    this.cirrusMesh.renderOrder = 2;
+    this.scene.add(this.cirrusMesh);
+    this.sortedCloudMeshes.push(this.cirrusMesh);
 
     let seed = 1337;
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    for (let i = 0; i < cloudCount; i++) {
-      const ang = rand() * Math.PI * 2;
-      const dist = Math.sqrt(rand()) * 210000;
-      this.cloudSeeds.push({
-        x: Math.cos(ang) * dist,
-        z: Math.sin(ang) * dist,
-        yOffset: (rand() - 0.3) * 460,
-        sx: 1200 + rand() * 3400,
-        sy: 160 + rand() * 360,
-        sz: 1100 + rand() * 3200,
-        yaw: rand() * Math.PI * 2,
-        rank: i / cloudCount,
-      });
-    }
-    this.scene.add(this.cloudMesh);
 
     // 2. 3D rain streaks around cockpit camera
     const dropCount = 380;
@@ -317,7 +481,6 @@ export class WeatherSystem {
     this.state.qnhHpa = 1013;
     this.state.level = Math.max(0, Math.min(9, Math.round(level)));
     this.skyDirty = true;
-    this.cloudUpdateAccum = 1;
   }
 
   setMaxVisibilityKm(km: number): void {
@@ -334,12 +497,10 @@ export class WeatherSystem {
     this.state.timeHours = ((pragueTimeHours % 24) + 24) % 24;
     this.state.timeScale = 1;
     this.skyDirty = true;
-    this.cloudUpdateAccum = 1;
   }
 
   setWindFromDeg(deg: number): void {
     this.state.windFromDeg = ((deg % 360) + 360) % 360;
-    this.cloudUpdateAccum = 1;
   }
 
   setTimeHours(hours: number): void {
@@ -458,23 +619,41 @@ export class WeatherSystem {
       this.hemiLight.intensity = 0.22 + 0.65 * dayFactor * (1 - stormDark * 0.35) + this.lightningFlash * 1.1;
 
       const cloudBright = 0.96 - stormDark * 0.55;
-      const nightDim = 0.22 + 0.78 * dayFactor;
+      const nightDim = 0.20 + 0.80 * dayFactor;
       const cVal = Math.min(1, cloudBright * nightDim + this.lightningFlash * 0.5);
-      const u = this.cloudMat.uniforms;
-      (u.uTopColor.value as THREE.Color).setRGB(
+      this.cloudUniformTopCol.setRGB(
         cVal,
-        cVal * (1 - twilightFactor * 0.12),
-        cVal * (1 - twilightFactor * 0.22),
+        cVal * (1 - twilightFactor * 0.14),
+        cVal * (1 - twilightFactor * 0.26),
       );
-      const bVal = cVal * (0.72 - stormDark * 0.16);
-      (u.uBottomColor.value as THREE.Color).setRGB(
-        bVal * (1 - twilightFactor * 0.04),
-        bVal * (1 - twilightFactor * 0.08),
-        Math.min(1, bVal * 1.05 * (1 - twilightFactor * 0.12)),
+      const bVal = cVal * (0.68 - stormDark * 0.18);
+      this.cloudUniformBotCol.setRGB(
+        bVal * (1 - twilightFactor * 0.06),
+        bVal * (1 - twilightFactor * 0.10),
+        Math.min(1, bVal * 1.06 * (1 - twilightFactor * 0.14)),
       );
-      (u.uFogColor.value as THREE.Color).copy(this.cHorizon);
-      u.uFogDensity.value = this.fog.density;
-      u.uOpacity.value = 0.44 + p.cloudDensity * 0.34;
+      const cirVal = Math.min(1, (0.94 - stormDark * 0.30) * (0.24 + 0.76 * dayFactor) + this.lightningFlash * 0.25);
+      this.cloudUniformCirrusCol.setRGB(
+        cirVal,
+        cirVal * (1 - twilightFactor * 0.12),
+        cirVal * (1 - twilightFactor * 0.22),
+      );
+      if (this.currentSolar.dirY > -0.05) {
+        this.cloudUniformSunCol.copy(this.cSun);
+      } else {
+        this.cloudUniformSunCol.set('#4c6b99');
+      }
+      this.cloudUniformFogCol.copy(this.cHorizon);
+
+      for (const layer of this.cloudLayers) {
+        layer.mat.uniforms.uFogDensity.value = this.fog.density;
+        layer.mat.uniforms.uCoverage.value = p.cloudDensity;
+        layer.mat.uniforms.uTwilight.value = twilightFactor;
+        layer.mat.uniforms.uStormDark.value = stormDark;
+      }
+      this.cirrusMat.uniforms.uFogDensity.value = this.fog.density;
+      this.cirrusMat.uniforms.uCoverage.value = Math.max(0.18, p.cloudDensity * 0.85);
+      this.cirrusMat.uniforms.uTwilight.value = twilightFactor;
     }
 
     // Keep sunLight shadow frustum anchored around the aircraft (snapped to prevent shadow shimmer)
@@ -504,38 +683,39 @@ export class WeatherSystem {
       this.sunLight.position.set(tx - 2500, ty + 4500, tz - 3000);
     }
 
-    // Clouds (throttled to ~10 Hz instead of 60 Hz matrix uploads)
-    const showClouds = p.cloudDensity > 0.01;
-    this.cloudMesh.visible = showClouds;
-    if (showClouds) {
-      this.cloudUpdateAccum += dt;
-      if (this.cloudUpdateAccum >= 0.1) {
-        this.cloudUpdateAccum = 0;
-        const fromRad = this.state.windFromDeg * DEG_TO_RAD;
-        const driftX = -Math.sin(fromRad) * p.baseWindKt * KT_TO_MPS * this.simTime * 0.6;
-        const driftZ = Math.cos(fromRad) * p.baseWindKt * KT_TO_MPS * this.simTime * 0.6;
-        const span = 420000;
-        const halfSpan = span * 0.5;
+    // Update 6-layer procedural volumetric cloud deck + FL315 Cirrus plane
+    this.cloudUniformCamPos.copy(cameraPos);
+    if (sol.dirY > -0.05) {
+      this.cloudUniformSunDir.set(sol.dirX, Math.max(0.05, sol.dirY), sol.dirZ).normalize();
+    } else {
+      this.cloudUniformSunDir.set(-0.35, 0.72, -0.58).normalize();
+    }
 
-        for (let i = 0; i < this.cloudSeeds.length; i++) {
-          const c = this.cloudSeeds[i];
-          if (c.rank > p.cloudDensity) {
-            this.cloudDummy.scale.set(0, 0, 0);
-            this.cloudDummy.updateMatrix();
-            this.cloudMesh.setMatrixAt(i, this.cloudDummy.matrix);
-            continue;
-          }
-          const wx = (((c.x + driftX - cameraPos.x + halfSpan) % span) + span) % span - halfSpan + cameraPos.x;
-          const wz = (((c.z + driftZ - cameraPos.z + halfSpan) % span) + span) % span - halfSpan + cameraPos.z;
-          const wy = p.cloudBaseM + c.yOffset;
-          this.cloudDummy.position.set(wx, wy, wz);
-          this.cloudDummy.rotation.set(0, c.yaw, 0);
-          this.cloudDummy.scale.set(c.sx, c.sy, c.sz);
-          this.cloudDummy.updateMatrix();
-          this.cloudMesh.setMatrixAt(i, this.cloudDummy.matrix);
-        }
-        this.cloudMesh.instanceMatrix.needsUpdate = true;
-      }
+    const fromRad = this.state.windFromDeg * DEG_TO_RAD;
+    const cloudWindMps = Math.max(8, p.baseWindKt) * KT_TO_MPS;
+    this.cloudUniformWind.set(
+      Math.sin(fromRad) * cloudWindMps * this.simTime * 0.65,
+      -Math.cos(fromRad) * cloudWindMps * this.simTime * 0.65,
+    );
+
+    const showClouds = p.cloudDensity > 0.01;
+    const thicknessM = 700 + p.cloudDensity * 800; // 700–1500 m deck thickness by density
+    for (let i = 0; i < this.cloudLayers.length; i++) {
+      const layer = this.cloudLayers[i];
+      layer.mesh.visible = showClouds;
+      layer.mesh.position.set(cameraPos.x, p.cloudBaseM + layer.sliceFrac * thicknessM, cameraPos.z);
+    }
+
+    // High-altitude Cirrus sheet at ~9600 m (FL315)
+    this.cirrusMesh.visible = true;
+    this.cirrusMesh.position.set(cameraPos.x, 9600, cameraPos.z);
+
+    // Sort transparent cloud slices + cirrus every frame from farthest to nearest by vertical distance to camera
+    this.sortedCloudMeshes.sort(
+      (a, b) => Math.abs(b.position.y - cameraPos.y) - Math.abs(a.position.y - cameraPos.y),
+    );
+    for (let i = 0; i < this.sortedCloudMeshes.length; i++) {
+      this.sortedCloudMeshes[i].renderOrder = 2 + i;
     }
 
     // 3D Rain streaks around cockpit
