@@ -57,6 +57,8 @@ export interface WindSample {
 const CLOUD_LAYER_COUNT = 6;
 
 const VOL_CLOUD_VERTEX = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   uniform vec3 uCamPos;
   varying vec3 vWorldPos;
   varying float vHorizDist;
@@ -69,10 +71,12 @@ const VOL_CLOUD_VERTEX = /* glsl */ `
     vWorldPos = wp.xyz;
     vHorizDist = length(dHoriz);
     gl_Position = projectionMatrix * viewMatrix * wp;
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const VOL_CLOUD_FRAGMENT = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform vec3 uCamPos;
   uniform vec3 uSunDir;
   uniform vec3 uSunColor;
@@ -142,6 +146,7 @@ const VOL_CLOUD_FRAGMENT = /* glsl */ `
   }
 
   void main() {
+    #include <logdepthbuf_fragment>
     if (uCoverage <= 0.008) discard;
     // Radial edge fade at outer horizon of the 420 km cloud sheet
     float radialFade = 1.0 - smoothstep(140000.0, 205000.0, vHorizDist);
@@ -180,6 +185,7 @@ const VOL_CLOUD_FRAGMENT = /* glsl */ `
 `;
 
 const CIRRUS_FRAGMENT = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform vec3 uCamPos;
   uniform vec3 uSunDir;
   uniform vec3 uSunColor;
@@ -222,6 +228,7 @@ const CIRRUS_FRAGMENT = /* glsl */ `
   }
 
   void main() {
+    #include <logdepthbuf_fragment>
     float radialFade = 1.0 - smoothstep(135000.0, 205000.0, vHorizDist);
     float camFade = smoothstep(30.0, 220.0, abs(vWorldPos.y - uCamPos.y));
     if (radialFade * camFade <= 0.004) discard;

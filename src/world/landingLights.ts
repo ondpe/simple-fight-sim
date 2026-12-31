@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { TerrainQuery } from '../physics/terrainQuery';
 
 const VOL_CONE_VERTEX = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying float vAxial;
@@ -13,16 +15,19 @@ const VOL_CONE_VERTEX = /* glsl */ `
     vNormalView = normalize(normalMatrix * normal);
     vViewDir = normalize(-mvPos.xyz);
     gl_Position = projectionMatrix * mvPos;
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const VOL_CONE_FRAGMENT = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform float uIntensity;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying float vAxial;
 
   void main() {
+    #include <logdepthbuf_fragment>
     if (uIntensity <= 0.004) discard;
     // Smooth Fresnel edge softening eliminates any hard cone silhouette
     float ndotv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
@@ -38,18 +43,23 @@ const VOL_CONE_FRAGMENT = /* glsl */ `
 `;
 
 const GROUND_POOL_VERTEX = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   varying vec2 vUv;
   void main() {
     vUv = uv;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    #include <logdepthbuf_vertex>
   }
 `;
 
 const GROUND_POOL_FRAGMENT = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform float uIntensity;
   varying vec2 vUv;
 
   void main() {
+    #include <logdepthbuf_fragment>
     if (uIntensity <= 0.004) discard;
     // Tapered forward beam pool on runway/terrain: narrow near nose (vUv.y = 0), wide ahead (vUv.y = 1)
     float y = vUv.y;

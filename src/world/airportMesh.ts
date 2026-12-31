@@ -10,16 +10,11 @@ interface PapiUnit {
   z: number;
   dirX: number;
   dirZ: number;
-  group: THREE.Group;
-  lights: THREE.Mesh[];
-  materials: THREE.MeshBasicMaterial[];
-  wasVisible: boolean;
+  baseIdx: number; // starting index of the 4 lights in unified papiPoints buffer
+  lastMask: number; // bitmask of red/white state (-1 = off) for dirty-checking
 }
 
 const PAPI_THRESHOLDS_DEG = [3.5, 3.17, 2.83, 2.5];
-const COLOR_WHITE = new THREE.Color('#fff9e6');
-const COLOR_RED = new THREE.Color('#ff2424');
-const COLOR_OFF = new THREE.Color('#2a2a2a');
 
 interface WindsockUnit {
   x: number;
@@ -122,6 +117,17 @@ export function buildAirportsWorld(
   const papiUnits: PapiUnit[] = [];
   const windsocks: WindsockUnit[] = [];
 
+  const greenLights: number[] = [];
+  const redLights: number[] = [];
+  const edgeLights: number[] = [];
+  const approachLights: number[] = [];
+  const taxiLights: number[] = [];
+  const apronLights: number[] = [];
+  const papiCoords: number[] = [];
+  const papiBoxPos: number[] = [];
+  const papiBoxYaw: number[] = [];
+  const poleCoords: number[] = [];
+
   // 0. High-precision z=14 airport aprons, smooth curved taxiways & yellow centerlines (3 draw calls total)
   if (groundData) {
     const apronPos: number[] = [];
@@ -143,6 +149,22 @@ export function buildAirportsWorld(
           apronPos.push(x0, y, z0, x2, y, z2, x1, y, z1);
         }
       }
+      // Subtle warm flood/perimeter lights around apron edges every ~75 m
+      const nPts = Math.floor(apr.pts.length / 2);
+      let acc = 0;
+      for (let i = 0; i < nPts; i++) {
+        const j = (i + 1) % nPts;
+        const x0 = apr.pts[i * 2], z0 = apr.pts[i * 2 + 1];
+        const x1 = apr.pts[j * 2], z1 = apr.pts[j * 2 + 1];
+        const seg = Math.hypot(x1 - x0, z1 - z0);
+        if (seg < 1) continue;
+        while (acc <= seg) {
+          const t = acc / seg;
+          apronLights.push(x0 + (x1 - x0) * t, apr.elev + 2.4, z0 + (z1 - z0) * t);
+          acc += 75;
+        }
+        acc -= seg;
+      }
     }
     const apronMesh = makeMergedMesh(
       apronPos,
@@ -155,7 +177,10 @@ export function buildAirportsWorld(
       }),
       3,
     );
-    if (apronMesh) group.add(apronMesh);
+    if (apronMesh) {
+      apronMesh.receiveShadow = true;
+      group.add(apronMesh);
+    }
 
     const taxiPos: number[] = [];
     const taxiLinePos: number[] = [];
@@ -165,6 +190,30 @@ export function buildAirportsWorld(
       const yLine = tw.elev + 1.11;
       appendSmoothRibbon(tw.pts, tw.w * 0.5, () => ySurf, taxiPos, 2, 2.5);
       appendSmoothRibbon(tw.pts, 0.35, () => yLine, taxiLinePos, 2, 2.5);
+
+      // Classic aviation blue taxiway edge lights on both sides every ~42 m
+      const halfTw = tw.w * 0.5 + 1.2;
+      const nTw = Math.floor(tw.pts.length / 2);
+      let carry = 14;
+      for (let i = 0; i < nTw - 1; i++) {
+        const x0 = tw.pts[i * 2], z0 = tw.pts[i * 2 + 1];
+        const x1 = tw.pts[(i + 1) * 2], z1 = tw.pts[(i + 1) * 2 + 1];
+        const dx = x1 - x0, dz = z1 - z0;
+        const seg = Math.hypot(dx, dz);
+        if (seg < 1) continue;
+        const nx = -dz / seg;
+        const nz = dx / seg;
+        let d = carry;
+        while (d <= seg) {
+          const t = d / seg;
+          const px = x0 + dx * t;
+          const pz = z0 + dz * t;
+          taxiLights.push(px + nx * halfTw, tw.elev + 1.65, pz + nz * halfTw);
+          taxiLights.push(px - nx * halfTw, tw.elev + 1.65, pz - nz * halfTw);
+          d += 42;
+        }
+        carry = d - seg;
+      }
     }
     const taxiMesh = makeMergedMesh(
       taxiPos,
@@ -178,7 +227,10 @@ export function buildAirportsWorld(
       }),
       4,
     );
-    if (taxiMesh) group.add(taxiMesh);
+    if (taxiMesh) {
+      taxiMesh.receiveShadow = true;
+      group.add(taxiMesh);
+    }
 
     const taxiLineMesh = makeMergedMesh(
       taxiLinePos,
@@ -197,7 +249,7 @@ export function buildAirportsWorld(
     }
   }
 
-  // 1. Merged geometry buckets for all 126 airports' runways, TDZ wear zones, markings & lights
+  // 1. Merged geometry buckets for all airports' runways, TDZ wear zones, markings & lights
   const bPaved: number[] = [];
   const bPavedTdzOut: number[] = [];
   const bPavedTdzCore: number[] = [];
@@ -208,12 +260,6 @@ export function buildAirportsWorld(
   const bGrassTdzCore: number[] = [];
   const bMarking: number[] = [];
 
-  const greenLights: number[] = [];
-  const redLights: number[] = [];
-  const edgeLights: number[] = [];
-  const poleCoords: number[] = [];
-
-  const papiSphereGeom = new THREE.SphereGeometry(1.8, 7, 7);
   const sockRedMat = new THREE.MeshLambertMaterial({ color: '#ef4444', flatShading: true, side: THREE.DoubleSide });
   const sockWhiteMat = new THREE.MeshLambertMaterial({ color: '#f8fafc', flatShading: true, side: THREE.DoubleSide });
   const sockSegGeoms = [
@@ -318,10 +364,21 @@ export function buildAirportsWorld(
             const lx = (i / 3) * (halfW - 1);
             toWorld(lx, 0.6, endSign * (halfL + 1.5), lightBucket);
           }
+
+          // Approach lead-in centerline lights extending 300 m before paved threshold
+          if (rwy.lengthM >= 1200) {
+            for (let d = 60; d <= 300; d += 60) {
+              toWorld(0, 0.9, endSign * (halfL + d), approachLights);
+              if (d === 180) {
+                toWorld(-10, 0.9, endSign * (halfL + d), approachLights);
+                toWorld(10, 0.9, endSign * (halfL + d), approachLights);
+              }
+            }
+          }
         }
 
-        // Runway edge lights along length
-        for (let z = -halfL + 60; z <= halfL - 60; z += 120) {
+        // Runway edge lights along length (every 60 m for crisp night outline)
+        for (let z = -halfL + 40; z <= halfL - 40; z += 60) {
           for (const side of [-1, 1]) {
             toWorld(side * (halfW + 2.5), 0.55, z, edgeLights);
           }
@@ -381,7 +438,7 @@ export function buildAirportsWorld(
         }
       }
 
-      // Dynamic 4-light PAPI units (distance-culled in updatePapi)
+      // Dynamic 4-light PAPI units (optical point lights + small dark fixture boxes, zero giant spheres!)
       for (const end of rwy.ends) {
         if (!end.papi) continue;
         const rad = end.headingDeg * DEG_TO_RAD;
@@ -393,27 +450,17 @@ export function buildAirportsWorld(
         const tdzDist = Math.min(300, rwy.lengthM * 0.16);
         const papiCenterX = end.x + dirX * tdzDist - rightX * (halfW + 20);
         const papiCenterZ = end.z + dirZ * tdzDist - rightZ * (halfW + 20);
-        const papiY = rwy.elevationM + 2.4;
-
-        const papiGroup = new THREE.Group();
-        papiGroup.visible = false;
-        const lights: THREE.Mesh[] = [];
-        const materials: THREE.MeshBasicMaterial[] = [];
+        const papiY = rwy.elevationM + 1.85;
+        const baseIdx = Math.floor(papiCoords.length / 3);
 
         for (let i = 0; i < 4; i++) {
           const offsetLeft = (3 - i) * 9;
-          const mat = new THREE.MeshBasicMaterial({ color: COLOR_WHITE.clone() });
-          const mesh = new THREE.Mesh(papiSphereGeom, mat);
-          mesh.position.set(
-            papiCenterX - rightX * offsetLeft,
-            papiY,
-            papiCenterZ - rightZ * offsetLeft,
-          );
-          papiGroup.add(mesh);
-          lights.push(mesh);
-          materials.push(mat);
+          const lx = papiCenterX - rightX * offsetLeft;
+          const lz = papiCenterZ - rightZ * offsetLeft;
+          papiCoords.push(lx, papiY + 0.45, lz);
+          papiBoxPos.push(lx, rwy.elevationM + 1.45, lz);
+          papiBoxYaw.push(-rad);
         }
-        group.add(papiGroup);
 
         papiUnits.push({
           x: papiCenterX,
@@ -421,10 +468,8 @@ export function buildAirportsWorld(
           z: papiCenterZ,
           dirX,
           dirZ,
-          group: papiGroup,
-          lights,
-          materials,
-          wasVisible: false,
+          baseIdx,
+          lastMask: -99,
         });
       }
     }
@@ -481,17 +526,61 @@ export function buildAirportsWorld(
     }
   }
 
-  // Emit unified THREE.Points additive optical shader for all runway threshold/end/edge lights (no glowing spheres!)
-  const rwyLightCount = Math.floor((greenLights.length + redLights.length + edgeLights.length) / 3);
+  const OPTICAL_POINT_VERT = /* glsl */ `
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    attribute float aSize;
+    attribute vec3 aColor;
+    uniform float uPixelRatio;
+    uniform float uMaxRange;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      float dist = max(1.0, -mvPos.z);
+      gl_Position = projectionMatrix * mvPos;
+      #include <logdepthbuf_vertex>
+      float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
+      float ptSize = (aSize * 300.0 * uPixelRatio) / dist;
+      float active = step(0.01, aSize) * step(0.005, distFade);
+      gl_PointSize = clamp(ptSize, 2.4 * uPixelRatio, 28.0 * uPixelRatio) * active;
+      vColor = aColor;
+      vAlpha = distFade * active;
+    }
+  `;
+
+  const OPTICAL_POINT_FRAG = /* glsl */ `
+    #include <logdepthbuf_pars_fragment>
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      #include <logdepthbuf_fragment>
+      if (vAlpha <= 0.005) discard;
+      vec2 p = gl_PointCoord - vec2(0.5);
+      float r2 = dot(p, p);
+      if (r2 > 0.25) discard;
+      float r = sqrt(r2) * 2.0;
+      float core = exp(-r * r * 18.0);
+      float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.62;
+      float intensity = (core + halo) * 1.25;
+      vec3 col = mix(vColor, vec3(1.0, 0.98, 0.94), core * 0.36);
+      gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
+    }
+  `;
+
+  // Emit unified THREE.Points additive optical shader for runway threshold/end/edge/approach + blue taxiway + apron lights
+  const rwyLightCount = Math.floor(
+    (greenLights.length + redLights.length + edgeLights.length + approachLights.length + taxiLights.length + apronLights.length) / 3,
+  );
   if (rwyLightCount > 0) {
     const lPos = new Float32Array(rwyLightCount * 3);
     const lCol = new Float32Array(rwyLightCount * 3);
     const lSize = new Float32Array(rwyLightCount);
     let ptr = 0;
-    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number) => {
+    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number, yBoost = 0.55) => {
       for (let i = 0; i + 2 < arr.length; i += 3) {
         lPos[ptr * 3] = arr[i];
-        lPos[ptr * 3 + 1] = arr[i + 1] + 0.55;
+        lPos[ptr * 3 + 1] = arr[i + 1] + yBoost;
         lPos[ptr * 3 + 2] = arr[i + 2];
         lCol[ptr * 3] = r;
         lCol[ptr * 3 + 1] = g;
@@ -500,9 +589,12 @@ export function buildAirportsWorld(
         ptr++;
       }
     };
-    pushLights(greenLights, 0.22, 1.0, 0.52, 24.0);
-    pushLights(redLights, 1.0, 0.24, 0.24, 24.0);
-    pushLights(edgeLights, 1.0, 0.90, 0.62, 19.0);
+    pushLights(greenLights, 0.22, 1.0, 0.52, 26.0);
+    pushLights(redLights, 1.0, 0.24, 0.24, 26.0);
+    pushLights(edgeLights, 1.0, 0.92, 0.68, 22.0);
+    pushLights(approachLights, 1.0, 0.96, 0.85, 25.0);
+    pushLights(taxiLights, 0.16, 0.52, 1.0, 15.0, 0.1);
+    pushLights(apronLights, 1.0, 0.78, 0.44, 18.0, 0.2);
 
     const rwyLightGeom = new THREE.BufferGeometry();
     rwyLightGeom.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
@@ -511,42 +603,10 @@ export function buildAirportsWorld(
     const rwyLightMat = new THREE.ShaderMaterial({
       uniforms: {
         uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
-        uMaxRange: { value: 22000.0 },
+        uMaxRange: { value: 24000.0 },
       },
-      vertexShader: /* glsl */ `
-        attribute float aSize;
-        attribute vec3 aColor;
-        uniform float uPixelRatio;
-        uniform float uMaxRange;
-        varying vec3 vColor;
-        varying float vAlpha;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          float dist = max(1.0, -mvPos.z);
-          gl_Position = projectionMatrix * mvPos;
-          float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
-          float ptSize = (aSize * 290.0 * uPixelRatio) / dist;
-          gl_PointSize = clamp(ptSize, 2.2 * uPixelRatio, 26.0 * uPixelRatio) * step(0.005, distFade);
-          vColor = aColor;
-          vAlpha = distFade;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        varying vec3 vColor;
-        varying float vAlpha;
-        void main() {
-          if (vAlpha <= 0.005) discard;
-          vec2 p = gl_PointCoord - vec2(0.5);
-          float r2 = dot(p, p);
-          if (r2 > 0.25) discard;
-          float r = sqrt(r2) * 2.0;
-          float core = exp(-r * r * 18.0);
-          float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.58;
-          float intensity = (core + halo) * 1.15;
-          vec3 col = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.35);
-          gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
-        }
-      `,
+      vertexShader: OPTICAL_POINT_VERT,
+      fragmentShader: OPTICAL_POINT_FRAG,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -555,6 +615,55 @@ export function buildAirportsWorld(
     rwyLightPoints.frustumCulled = false;
     rwyLightPoints.renderOrder = 10;
     group.add(rwyLightPoints);
+  }
+
+  // Emit unified THREE.Points optical PAPI system + small dark matte ground housings (zero giant glowing spheres!)
+  const papiTotal = Math.floor(papiCoords.length / 3);
+  const papiColArr = new Float32Array(papiTotal * 3);
+  const papiSizeArr = new Float32Array(papiTotal);
+  let papiColAttr: THREE.BufferAttribute | null = null;
+  let papiSizeAttr: THREE.BufferAttribute | null = null;
+
+  if (papiTotal > 0) {
+    const papiGeom = new THREE.BufferGeometry();
+    papiGeom.setAttribute('position', new THREE.Float32BufferAttribute(papiCoords, 3));
+    papiColAttr = new THREE.BufferAttribute(papiColArr, 3);
+    papiColAttr.setUsage(THREE.DynamicDrawUsage);
+    papiSizeAttr = new THREE.BufferAttribute(papiSizeArr, 1);
+    papiSizeAttr.setUsage(THREE.DynamicDrawUsage);
+    papiGeom.setAttribute('aColor', papiColAttr);
+    papiGeom.setAttribute('aSize', papiSizeAttr);
+
+    const papiMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
+        uMaxRange: { value: 16000.0 },
+      },
+      vertexShader: OPTICAL_POINT_VERT,
+      fragmentShader: OPTICAL_POINT_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const papiPoints = new THREE.Points(papiGeom, papiMat);
+    papiPoints.frustumCulled = false;
+    papiPoints.renderOrder = 11;
+    group.add(papiPoints);
+
+    // Small dark matte housing boxes on the ground beneath each PAPI optical emitter
+    const boxGeom = new THREE.BoxGeometry(1.4, 0.7, 1.1);
+    const boxMat = new THREE.MeshLambertMaterial({ color: '#1e242b', flatShading: true });
+    const boxMesh = new THREE.InstancedMesh(boxGeom, boxMat, papiTotal);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < papiTotal; i++) {
+      dummy.position.set(papiBoxPos[i * 3], papiBoxPos[i * 3 + 1], papiBoxPos[i * 3 + 2]);
+      dummy.rotation.set(0, papiBoxYaw[i], 0);
+      dummy.updateMatrix();
+      boxMesh.setMatrixAt(i, dummy.matrix);
+    }
+    boxMesh.instanceMatrix.needsUpdate = true;
+    boxMesh.computeBoundingSphere();
+    group.add(boxMesh);
   }
 
   const poleGeom = new THREE.CylinderGeometry(0.16, 0.24, 9.5, 6);
@@ -566,44 +675,48 @@ export function buildAirportsWorld(
   if (poleMesh) group.add(poleMesh);
 
   function updatePapi(aircraftPos: THREE.Vector3): void {
+    if (!papiColAttr || !papiSizeAttr) return;
+    let dirty = false;
+
     for (let i = 0; i < papiUnits.length; i++) {
       const p = papiUnits[i];
       const rx = aircraftPos.x - p.x;
       const rz = aircraftPos.z - p.z;
       const distSq = rx * rx + rz * rz;
 
-      // Distance-cull PAPI outside 14 km (zero GPU/CPU work for distant Czech airports)
-      if (distSq > 14000 * 14000) {
-        if (p.wasVisible) {
-          p.group.visible = false;
-          p.wasVisible = false;
+      let mask = -1;
+      if (distSq <= 15000 * 15000) {
+        const distAhead = -(rx * p.dirX + rz * p.dirZ);
+        if (distAhead >= 20) {
+          const angleDeg = Math.atan2(aircraftPos.y - p.y, distAhead) * RAD_TO_DEG;
+          mask = 0;
+          for (let k = 0; k < 4; k++) {
+            if (angleDeg >= PAPI_THRESHOLDS_DEG[k]) mask |= 1 << k;
+          }
         }
-        continue;
       }
 
-      if (!p.wasVisible) {
-        p.group.visible = true;
-        p.wasVisible = true;
-      }
-
-      const distAhead = -(rx * p.dirX + rz * p.dirZ);
-      const horizDist = Math.sqrt(distSq);
-
-      if (distAhead < 20 || horizDist > 12000) {
-        for (let k = 0; k < 4; k++) {
-          p.materials[k].color.copy(COLOR_OFF);
-          p.lights[k].scale.setScalar(1);
-        }
-        continue;
-      }
-
-      const angleDeg = Math.atan2(aircraftPos.y - p.y, distAhead) * RAD_TO_DEG;
-      const visScale = Math.max(1, Math.min(7.5, horizDist / 750));
+      if (mask === p.lastMask) continue;
+      p.lastMask = mask;
+      dirty = true;
 
       for (let k = 0; k < 4; k++) {
-        p.materials[k].color.copy(angleDeg >= PAPI_THRESHOLDS_DEG[k] ? COLOR_WHITE : COLOR_RED);
-        p.lights[k].scale.setScalar(visScale);
+        const idx = p.baseIdx + k;
+        if (mask < 0) {
+          papiSizeArr[idx] = 0.0;
+        } else {
+          const isWhite = (mask & (1 << k)) !== 0;
+          papiSizeArr[idx] = 34.0;
+          papiColArr[idx * 3] = isWhite ? 1.0 : 1.0;
+          papiColArr[idx * 3 + 1] = isWhite ? 0.96 : 0.16;
+          papiColArr[idx * 3 + 2] = isWhite ? 0.84 : 0.14;
+        }
       }
+    }
+
+    if (dirty) {
+      papiColAttr.needsUpdate = true;
+      papiSizeAttr.needsUpdate = true;
     }
   }
 

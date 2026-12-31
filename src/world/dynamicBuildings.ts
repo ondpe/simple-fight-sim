@@ -204,21 +204,26 @@ export class DynamicCzechBuildingsStreamer {
       uNightFactor: { value: 0.0 },
     },
     vertexShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec2 vUv;
       void main() {
         vUv = uv;
         vec4 worldPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * viewMatrix * worldPos;
+        #include <logdepthbuf_vertex>
       }
     `,
     fragmentShader: /* glsl */ `
+      #include <logdepthbuf_pars_fragment>
       uniform float uNightFactor;
       varying vec2 vUv;
       void main() {
+        #include <logdepthbuf_fragment>
         if (uNightFactor <= 0.01) discard;
         // vUv.y = 0 at building facade, 1 at outer street spill edge; interior roof is completely hollow
         float spill = pow(max(0.0, 1.0 - vUv.y), 1.9);
-        float alpha = spill * 0.42 * uNightFactor;
+        float alpha = spill * 0.55 * uNightFactor;
         vec3 col = mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.84, 0.48), spill * 0.6);
         gl_FragColor = vec4(col * alpha, alpha);
       }
@@ -421,11 +426,16 @@ export class DynamicCzechBuildingsStreamer {
         if (!tile.mesh) continue;
         if (!showBuildings || dist > maxBldgDist) {
           tile.mesh.visible = false;
+          if (tile.glowMesh) tile.glowMesh.visible = false;
         } else {
           const distFactor = Math.max(0.3, Math.min(1.0, 1.2 - dist / (maxBldgDist + 1500)));
           const count = Math.max(1, Math.floor(tile.totalCount * this.adaptiveDensity * distFactor));
           tile.mesh.count = count;
           tile.mesh.visible = true;
+          if (tile.glowMesh) {
+            tile.glowMesh.count = count;
+            tile.glowMesh.visible = true;
+          }
           shown += count;
         }
       }

@@ -48,6 +48,8 @@ function pointInRing(x: number, z: number, flat: number[]): boolean {
 }
 
 const LIGHT_VERTEX_SHADER = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   attribute float aSize;
   attribute vec3 aColor;
   uniform float uPixelRatio;
@@ -64,6 +66,7 @@ const LIGHT_VERTEX_SHADER = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     float dist = max(1.0, -mvPos.z);
     gl_Position = projectionMatrix * mvPos;
+    #include <logdepthbuf_vertex>
 
     // Smoothly attenuate to zero at realistic uMaxRange so distant lights never pop or flicker
     float distFade = smoothstep(uMaxRange, uMaxRange * 0.56, dist);
@@ -78,12 +81,14 @@ const LIGHT_VERTEX_SHADER = /* glsl */ `
 `;
 
 const LIGHT_FRAGMENT_SHADER = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
   uniform float uGain;
   uniform float uCoreSharpness;
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
+    #include <logdepthbuf_fragment>
     if (vAlpha <= 0.005) discard;
     vec2 p = gl_PointCoord - vec2(0.5);
     float r2 = dot(p, p);
@@ -99,6 +104,8 @@ const LIGHT_FRAGMENT_SHADER = /* glsl */ `
 `;
 
 const BEACON_VERTEX_SHADER = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
   attribute float aSize;
   attribute float aPhase;
   uniform float uPixelRatio;
@@ -113,6 +120,7 @@ const BEACON_VERTEX_SHADER = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
     float dist = max(1.0, -mvPos.z);
     gl_Position = projectionMatrix * mvPos;
+    #include <logdepthbuf_vertex>
 
     float distFade = smoothstep(uMaxRange, uMaxRange * 0.55, dist);
     float pulse = 0.28 + 0.72 * pow(0.5 + 0.5 * sin(uTime * 2.4 + aPhase), 2.2);
@@ -256,15 +264,18 @@ export class NightWorldSystem {
     this.gridH = Math.ceil((terrain.meta.halfSizeZ * 2) / URBAN_GRID_CELL_M) + 2;
     this.urbanMask = new Uint8Array(this.gridW * this.gridH);
 
-    // Calm, steady paired street lamps with crisp core + atmospheric scatter & 20 km smooth falloff
-    this.lampMat = createLightShaderMaterial(pixelRatio, 2.2, 9.0, 0.34, 18.0, 290.0, 20000.0);
+    // Calm, steady paired street lamps with crisp core + atmospheric scatter & 22 km smooth falloff
+    this.lampMat = createLightShaderMaterial(pixelRatio, 2.4, 10.5, 0.62, 18.0, 310.0, 22000.0);
     // Wide, completely steady warm gold-white atmospheric city haze visible to 65 km (zero pulsing)
-    this.cityGlowMat = createLightShaderMaterial(pixelRatio, 22.0, 128.0, 0.058, 2.8, 620.0, 65000.0);
+    this.cityGlowMat = createLightShaderMaterial(pixelRatio, 24.0, 140.0, 0.095, 2.8, 660.0, 65000.0);
     // Crisp moving headlights & taillights on roads (14 km smooth falloff)
-    this.carMat = createLightShaderMaterial(pixelRatio, 1.9, 11.5, 0.85, 18.0, 340.0, 14000.0);
+    this.carMat = createLightShaderMaterial(pixelRatio, 2.0, 12.0, 0.92, 18.0, 340.0, 14000.0);
     // Pulsing red aviation obstruction beacons on tall structures, chimneys, towers & carriers
     this.beaconMat = createBeaconShaderMaterial(pixelRatio);
 
+    this.lampGroup.visible = false;
+    this.dynamicGlowGroup.visible = false;
+    this.dynamicLampGroup.visible = false;
     this.group.add(this.lampGroup, this.dynamicGlowGroup, this.dynamicLampGroup, this.beaconGroup);
 
     this.maxCars = isTouch ? 135 : 230;
@@ -302,8 +313,8 @@ export class NightWorldSystem {
 
     this.carPoints = new THREE.Points(carGeo, this.carMat);
     this.carPoints.frustumCulled = false;
+    this.carPoints.visible = false;
     this.group.add(this.carPoints);
-    this.group.visible = false;
   }
 
   private markUrbanCell(x: number, z: number, padCells = 1): void {
@@ -371,9 +382,12 @@ export class NightWorldSystem {
     }
   }
 
-  /** Build nationwide urban settlement street lights from cover.json polygons */
+  /** Build nationwide urban settlement street lights & ambient skyglow from cover/overview polygons */
   setCoverData(cover: CoverData): void {
     const chunks = new Map<string, { pos: number[]; col: number[]; size: number[] }>();
+    const glowPos: number[] = [];
+    const glowCol: number[] = [];
+    const glowSize: number[] = [];
     const getChunk = (x: number, z: number) => {
       const k = `${Math.floor(x / CHUNK_SIZE_M)}_${Math.floor(z / CHUNK_SIZE_M)}`;
       let c = chunks.get(k);
@@ -416,8 +430,17 @@ export class NightWorldSystem {
         }
       }
 
-      // Scatter street-grid lamps inside the urban footprint
+      const cx = (minX + maxX) * 0.5;
+      const cz = (minZ + maxZ) * 0.5;
       const span = Math.max(maxX - minX, maxZ - minZ);
+      if (span >= 350) {
+        const gy = this.terrain.sampleRawHeight(cx, cz) + 42;
+        glowPos.push(cx, gy, cz);
+        glowCol.push(1.0, 0.72, 0.36);
+        glowSize.push(Math.min(460, Math.max(110, span * 0.24)));
+      }
+
+      // Scatter street-grid lamps inside the urban footprint
       const step = span > 4500 ? 290 : span > 1500 ? 245 : 210;
       const gx0 = Math.floor(minX / step) * step;
       const gz0 = Math.floor(minZ / step) * step;
@@ -443,8 +466,6 @@ export class NightWorldSystem {
 
       // Guarantee at least a warm cluster in small settlements
       if (placed === 0) {
-        const cx = (minX + maxX) * 0.5;
-        const cz = (minZ + maxZ) * 0.5;
         this.markUrbanCell(cx, cz, 1);
         const ly = this.terrain.sampleRawHeight(cx, cz) + 8.5;
         const [r, g, b] = pickStreetLampColor(hash2(cx, cz));
@@ -459,6 +480,8 @@ export class NightWorldSystem {
       const pts = buildPointsFromBuffers(ch.pos, ch.col, ch.size, this.lampMat);
       if (pts) this.lampGroup.add(pts);
     }
+    const staticGlows = buildPointsFromBuffers(glowPos, glowCol, glowSize, this.cityGlowMat);
+    if (staticGlows) this.lampGroup.add(staticGlows);
 
     this.urbanReady = true;
     if (this.staticInfra && !this.staticRoadLampsBuilt) {
