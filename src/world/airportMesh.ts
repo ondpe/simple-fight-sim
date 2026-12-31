@@ -466,7 +466,7 @@ export function buildAirportsWorld(
 
       // Dynamic 4-light PAPI units (optical point lights + small dark fixture boxes, zero giant spheres!)
       for (const end of rwy.ends) {
-        if (!end.papi) continue;
+        if (!end.papi && !(rwy.surface === 'paved' && rwy.lengthM >= 1000)) continue;
         const rad = end.headingDeg * DEG_TO_RAD;
         const dirX = Math.sin(rad);
         const dirZ = -Math.cos(rad);
@@ -474,17 +474,18 @@ export function buildAirportsWorld(
         const rightZ = dirX;
 
         const tdzDist = Math.min(300, rwy.lengthM * 0.16);
-        const papiCenterX = end.x + dirX * tdzDist - rightX * (halfW + 20);
-        const papiCenterZ = end.z + dirZ * tdzDist - rightZ * (halfW + 20);
-        const papiY = rwy.elevationM + 1.85;
+        const papiCenterX = end.x + dirX * tdzDist - rightX * (halfW + 18);
+        const papiCenterZ = end.z + dirZ * tdzDist - rightZ * (halfW + 18);
+        const papiY = rwy.elevationM + 2.25;
         const baseIdx = Math.floor(papiCoords.length / 3);
 
         for (let i = 0; i < 4; i++) {
           const offsetLeft = (3 - i) * 9;
           const lx = papiCenterX - rightX * offsetLeft;
           const lz = papiCenterZ - rightZ * offsetLeft;
-          papiCoords.push(lx, papiY + 0.45, lz);
-          papiBoxPos.push(lx, rwy.elevationM + 1.45, lz);
+          // Place optical emitter slightly in front of (toward approach) & above the dark housing box
+          papiCoords.push(lx - dirX * 0.7, papiY, lz - dirZ * 0.7);
+          papiBoxPos.push(lx, rwy.elevationM + 1.5, lz);
           papiBoxYaw.push(-rad);
         }
 
@@ -677,17 +678,60 @@ export function buildAirportsWorld(
     const papiMat = new THREE.ShaderMaterial({
       uniforms: {
         uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
-        uMaxRange: { value: 16000.0 },
+        uMaxRange: { value: 20000.0 },
       },
-      vertexShader: OPTICAL_POINT_VERT,
-      fragmentShader: OPTICAL_POINT_FRAG,
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <logdepthbuf_pars_vertex>
+        attribute float aSize;
+        attribute vec3 aColor;
+        uniform float uPixelRatio;
+        uniform float uMaxRange;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          float dist = max(1.0, -mvPos.z);
+          gl_Position = projectionMatrix * mvPos;
+          #include <logdepthbuf_vertex>
+          #ifdef USE_LOGDEPTHBUF
+            vFragDepth = max(1.0, 1.0 + gl_Position.w * 0.996);
+          #endif
+          float distFade = 1.0 - smoothstep(uMaxRange * 0.6, uMaxRange, dist);
+          float ptSize = (aSize * 380.0 * uPixelRatio) / dist;
+          float active = step(0.01, aSize) * step(0.005, distFade);
+          gl_PointSize = clamp(ptSize, 4.0 * uPixelRatio, 38.0 * uPixelRatio) * active;
+          vColor = aColor;
+          vAlpha = distFade * active;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        #include <logdepthbuf_pars_fragment>
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          #include <logdepthbuf_fragment>
+          if (vAlpha <= 0.005) discard;
+          vec2 p = gl_PointCoord - vec2(0.5);
+          float r2 = dot(p, p);
+          if (r2 > 0.25) discard;
+          float r = sqrt(r2) * 2.0;
+          float core = exp(-r * r * 14.0);
+          float halo = exp(-r * r * 3.4) * pow(max(0.0, 1.0 - r), 1.6) * 0.72;
+          float alpha = clamp((core * 1.15 + halo) * vAlpha, 0.0, 1.0);
+          if (alpha <= 0.01) discard;
+          // Crisp saturated red/white core + warm halo visible both day & night
+          vec3 col = mix(vColor, vec3(1.0, 0.97, 0.92), core * 0.22);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     });
     const papiPoints = new THREE.Points(papiGeom, papiMat);
     papiPoints.frustumCulled = false;
-    papiPoints.renderOrder = 11;
+    papiPoints.renderOrder = 12;
     group.add(papiPoints);
 
     // Small dark matte housing boxes on the ground beneath each PAPI optical emitter
@@ -725,10 +769,11 @@ export function buildAirportsWorld(
       const distSq = rx * rx + rz * rz;
 
       let mask = -1;
-      if (distSq <= 15000 * 15000) {
+      if (distSq <= 20000 * 20000) {
         const distAhead = -(rx * p.dirX + rz * p.dirZ);
-        if (distAhead >= 20) {
-          const angleDeg = Math.atan2(aircraftPos.y - p.y, distAhead) * RAD_TO_DEG;
+        if (distAhead >= -15) {
+          const effDist = Math.max(20, distAhead);
+          const angleDeg = Math.atan2(aircraftPos.y - p.y, effDist) * RAD_TO_DEG;
           mask = 0;
           for (let k = 0; k < 4; k++) {
             if (angleDeg >= PAPI_THRESHOLDS_DEG[k]) mask |= 1 << k;
@@ -746,10 +791,10 @@ export function buildAirportsWorld(
           papiSizeArr[idx] = 0.0;
         } else {
           const isWhite = (mask & (1 << k)) !== 0;
-          papiSizeArr[idx] = 34.0;
+          papiSizeArr[idx] = 44.0;
           papiColArr[idx * 3] = isWhite ? 1.0 : 1.0;
-          papiColArr[idx * 3 + 1] = isWhite ? 0.96 : 0.16;
-          papiColArr[idx * 3 + 2] = isWhite ? 0.84 : 0.14;
+          papiColArr[idx * 3 + 1] = isWhite ? 0.97 : 0.14;
+          papiColArr[idx * 3 + 2] = isWhite ? 0.86 : 0.12;
         }
       }
     }
