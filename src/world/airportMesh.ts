@@ -553,53 +553,111 @@ export function buildAirportsWorld(
     }
   }
 
-  const OPTICAL_POINT_VERT = /* glsl */ `
+  const buildOpticalBillboardGeometry = (
+    positions: Float32Array,
+    colors: Float32Array,
+    sizes: Float32Array,
+    dynamic = false,
+  ): {
+    geom: THREE.InstancedBufferGeometry;
+    colAttr: THREE.InstancedBufferAttribute;
+    sizeAttr: THREE.InstancedBufferAttribute;
+  } => {
+    const base = new THREE.PlaneGeometry(1, 1);
+    const geom = new THREE.InstancedBufferGeometry();
+    geom.index = base.index;
+    geom.attributes.position = base.attributes.position;
+    geom.attributes.uv = base.attributes.uv;
+    geom.instanceCount = sizes.length;
+
+    const posAttr = new THREE.InstancedBufferAttribute(positions, 3);
+    const colAttr = new THREE.InstancedBufferAttribute(colors, 3);
+    const sizeAttr = new THREE.InstancedBufferAttribute(sizes, 1);
+    if (dynamic) {
+      colAttr.setUsage(THREE.DynamicDrawUsage);
+      sizeAttr.setUsage(THREE.DynamicDrawUsage);
+    }
+    geom.setAttribute('aOffset', posAttr);
+    geom.setAttribute('aColor', colAttr);
+    geom.setAttribute('aSize', sizeAttr);
+    return { geom, colAttr, sizeAttr };
+  };
+
+  const OPTICAL_BILLBOARD_VERT = /* glsl */ `
     #include <common>
     #include <logdepthbuf_pars_vertex>
-    attribute float aSize;
+    attribute vec3 aOffset;
     attribute vec3 aColor;
-    uniform float uPixelRatio;
+    attribute float aSize;
     uniform float uMaxRange;
+    uniform float uDistGrow;
+    varying vec2 vUv;
     varying vec3 vColor;
     varying float vAlpha;
     void main() {
-      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-      float dist = max(1.0, -mvPos.z);
+      vUv = uv;
+      vec4 mvCenter = modelViewMatrix * vec4(aOffset, 1.0);
+      float dist = -mvCenter.z;
+      if (aSize <= 0.01 || dist <= 0.5 || dist >= uMaxRange) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        vColor = vec3(0.0);
+        vAlpha = 0.0;
+        return;
+      }
+      float distFade = 1.0 - smoothstep(uMaxRange * 0.55, uMaxRange, dist);
+      // Camera-facing billboard with gentle distance growth so lights stay crisp up close and visible 15+ km out
+      float worldDiam = min(140.0, aSize + dist * uDistGrow);
+      vec4 mvPos = mvCenter;
+      mvPos.xy += position.xy * worldDiam;
       gl_Position = projectionMatrix * mvPos;
       #include <logdepthbuf_vertex>
-      #ifdef USE_LOGDEPTHBUF
-        // Tiny forward depth bias so low-mounted runway/centerline lights never clip into polygonOffset runways
-        vFragDepth = max(1.0, 1.0 + gl_Position.w * 0.9985);
-      #endif
-      float distFade = 1.0 - smoothstep(uMaxRange * 0.55, uMaxRange, dist);
-      float ptSize = (aSize * 340.0 * uPixelRatio) / dist;
-      float active = step(0.01, aSize) * step(0.005, distFade);
-      gl_PointSize = clamp(ptSize, 2.6 * uPixelRatio, 30.0 * uPixelRatio) * active;
       vColor = aColor;
-      vAlpha = distFade * active;
+      vAlpha = distFade;
     }
   `;
 
-  const OPTICAL_POINT_FRAG = /* glsl */ `
+  const OPTICAL_BILLBOARD_FRAG_ADDITIVE = /* glsl */ `
     #include <logdepthbuf_pars_fragment>
+    varying vec2 vUv;
     varying vec3 vColor;
     varying float vAlpha;
     void main() {
       #include <logdepthbuf_fragment>
       if (vAlpha <= 0.005) discard;
-      vec2 p = gl_PointCoord - vec2(0.5);
+      vec2 p = vUv - vec2(0.5);
       float r2 = dot(p, p);
       if (r2 > 0.25) discard;
       float r = sqrt(r2) * 2.0;
       float core = exp(-r * r * 18.0);
-      float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.65;
+      float halo = exp(-r * r * 3.6) * pow(max(0.0, 1.0 - r), 1.8) * 0.68;
       float intensity = (core + halo) * 1.35;
-      vec3 col = mix(vColor, vec3(1.0, 0.98, 0.94), core * 0.36);
+      vec3 col = mix(vColor, vec3(1.0, 0.98, 0.94), core * 0.35);
       gl_FragColor = vec4(col * intensity * vAlpha, intensity * vAlpha);
     }
   `;
 
-  // Emit unified THREE.Points additive optical shader for runway threshold/end/edge/centerline/approach + blue taxiway + apron lights
+  const OPTICAL_BILLBOARD_FRAG_PAPI = /* glsl */ `
+    #include <logdepthbuf_pars_fragment>
+    varying vec2 vUv;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      #include <logdepthbuf_fragment>
+      if (vAlpha <= 0.005) discard;
+      vec2 p = vUv - vec2(0.5);
+      float r2 = dot(p, p);
+      if (r2 > 0.25) discard;
+      float r = sqrt(r2) * 2.0;
+      float core = exp(-r * r * 14.0);
+      float halo = exp(-r * r * 3.4) * pow(max(0.0, 1.0 - r), 1.6) * 0.72;
+      float alpha = clamp((core * 1.2 + halo) * vAlpha, 0.0, 1.0);
+      if (alpha <= 0.01) discard;
+      vec3 col = mix(vColor, vec3(1.0, 0.97, 0.92), core * 0.22);
+      gl_FragColor = vec4(col, alpha);
+    }
+  `;
+
+  // Emit unified instanced camera-facing optical billboards for runway edge/centerline/threshold/end/approach + blue taxiway + apron lights
   const rwyLightCount = Math.floor(
     (greenLights.length +
       redLights.length +
@@ -616,7 +674,7 @@ export function buildAirportsWorld(
     const lCol = new Float32Array(rwyLightCount * 3);
     const lSize = new Float32Array(rwyLightCount);
     let ptr = 0;
-    const pushLights = (arr: number[], r: number, g: number, b: number, sz: number, yBoost = 0.35) => {
+    const pushLights = (arr: number[], r: number, g: number, b: number, diamM: number, yBoost = 0.55) => {
       for (let i = 0; i + 2 < arr.length; i += 3) {
         lPos[ptr * 3] = arr[i];
         lPos[ptr * 3 + 1] = arr[i + 1] + yBoost;
@@ -624,115 +682,67 @@ export function buildAirportsWorld(
         lCol[ptr * 3] = r;
         lCol[ptr * 3 + 1] = g;
         lCol[ptr * 3 + 2] = b;
-        lSize[ptr] = sz;
+        lSize[ptr] = diamM;
         ptr++;
       }
     };
-    pushLights(greenLights, 0.18, 1.0, 0.48, 28.0);
-    pushLights(redLights, 1.0, 0.20, 0.20, 28.0);
-    pushLights(edgeLights, 1.0, 0.94, 0.78, 24.0);
-    pushLights(cautionEdgeLights, 1.0, 0.72, 0.18, 24.0);
-    pushLights(centerlineLights, 0.96, 0.98, 1.0, 17.0, 0.20);
-    pushLights(approachLights, 1.0, 0.96, 0.86, 27.0);
-    pushLights(taxiLights, 0.16, 0.54, 1.0, 16.0, 0.15);
-    pushLights(apronLights, 1.0, 0.78, 0.44, 18.0, 0.25);
+    pushLights(greenLights, 0.18, 1.0, 0.48, 3.6);
+    pushLights(redLights, 1.0, 0.20, 0.20, 3.6);
+    pushLights(edgeLights, 1.0, 0.94, 0.78, 3.2);
+    pushLights(cautionEdgeLights, 1.0, 0.72, 0.18, 3.2);
+    pushLights(centerlineLights, 0.96, 0.98, 1.0, 2.1, 0.45);
+    pushLights(approachLights, 1.0, 0.96, 0.86, 3.8);
+    pushLights(taxiLights, 0.16, 0.54, 1.0, 2.2, 0.35);
+    pushLights(apronLights, 1.0, 0.78, 0.44, 2.8, 0.45);
 
-    const rwyLightGeom = new THREE.BufferGeometry();
-    rwyLightGeom.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
-    rwyLightGeom.setAttribute('aColor', new THREE.BufferAttribute(lCol, 3));
-    rwyLightGeom.setAttribute('aSize', new THREE.BufferAttribute(lSize, 1));
+    const { geom: rwyLightGeom } = buildOpticalBillboardGeometry(lPos, lCol, lSize, false);
     const rwyLightMat = new THREE.ShaderMaterial({
       uniforms: {
-        uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
         uMaxRange: { value: 24000.0 },
+        uDistGrow: { value: 0.0085 },
       },
-      vertexShader: OPTICAL_POINT_VERT,
-      fragmentShader: OPTICAL_POINT_FRAG,
+      vertexShader: OPTICAL_BILLBOARD_VERT,
+      fragmentShader: OPTICAL_BILLBOARD_FRAG_ADDITIVE,
       transparent: true,
       depthWrite: false,
+      side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
     });
-    const rwyLightPoints = new THREE.Points(rwyLightGeom, rwyLightMat);
-    rwyLightPoints.frustumCulled = false;
-    rwyLightPoints.renderOrder = 10;
-    group.add(rwyLightPoints);
+    const rwyLightMesh = new THREE.Mesh(rwyLightGeom, rwyLightMat);
+    rwyLightMesh.frustumCulled = false;
+    rwyLightMesh.renderOrder = 10;
+    group.add(rwyLightMesh);
   }
 
-  // Emit unified THREE.Points optical PAPI system + small dark matte ground housings (zero giant glowing spheres!)
+  // Emit unified instanced optical billboard PAPI system + small dark matte ground housings
   const papiTotal = Math.floor(papiCoords.length / 3);
+  const papiPosArr = new Float32Array(papiCoords);
   const papiColArr = new Float32Array(papiTotal * 3);
   const papiSizeArr = new Float32Array(papiTotal);
-  let papiColAttr: THREE.BufferAttribute | null = null;
-  let papiSizeAttr: THREE.BufferAttribute | null = null;
+  let papiColAttr: THREE.InstancedBufferAttribute | null = null;
+  let papiSizeAttr: THREE.InstancedBufferAttribute | null = null;
 
   if (papiTotal > 0) {
-    const papiGeom = new THREE.BufferGeometry();
-    papiGeom.setAttribute('position', new THREE.Float32BufferAttribute(papiCoords, 3));
-    papiColAttr = new THREE.BufferAttribute(papiColArr, 3);
-    papiColAttr.setUsage(THREE.DynamicDrawUsage);
-    papiSizeAttr = new THREE.BufferAttribute(papiSizeArr, 1);
-    papiSizeAttr.setUsage(THREE.DynamicDrawUsage);
-    papiGeom.setAttribute('aColor', papiColAttr);
-    papiGeom.setAttribute('aSize', papiSizeAttr);
+    const built = buildOpticalBillboardGeometry(papiPosArr, papiColArr, papiSizeArr, true);
+    papiColAttr = built.colAttr;
+    papiSizeAttr = built.sizeAttr;
 
     const papiMat = new THREE.ShaderMaterial({
       uniforms: {
-        uPixelRatio: { value: Math.min(2, window.devicePixelRatio || 1) },
         uMaxRange: { value: 20000.0 },
+        uDistGrow: { value: 0.011 },
       },
-      vertexShader: /* glsl */ `
-        #include <common>
-        #include <logdepthbuf_pars_vertex>
-        attribute float aSize;
-        attribute vec3 aColor;
-        uniform float uPixelRatio;
-        uniform float uMaxRange;
-        varying vec3 vColor;
-        varying float vAlpha;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          float dist = max(1.0, -mvPos.z);
-          gl_Position = projectionMatrix * mvPos;
-          #include <logdepthbuf_vertex>
-          #ifdef USE_LOGDEPTHBUF
-            vFragDepth = max(1.0, 1.0 + gl_Position.w * 0.996);
-          #endif
-          float distFade = 1.0 - smoothstep(uMaxRange * 0.6, uMaxRange, dist);
-          float ptSize = (aSize * 380.0 * uPixelRatio) / dist;
-          float active = step(0.01, aSize) * step(0.005, distFade);
-          gl_PointSize = clamp(ptSize, 4.0 * uPixelRatio, 38.0 * uPixelRatio) * active;
-          vColor = aColor;
-          vAlpha = distFade * active;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        #include <logdepthbuf_pars_fragment>
-        varying vec3 vColor;
-        varying float vAlpha;
-        void main() {
-          #include <logdepthbuf_fragment>
-          if (vAlpha <= 0.005) discard;
-          vec2 p = gl_PointCoord - vec2(0.5);
-          float r2 = dot(p, p);
-          if (r2 > 0.25) discard;
-          float r = sqrt(r2) * 2.0;
-          float core = exp(-r * r * 14.0);
-          float halo = exp(-r * r * 3.4) * pow(max(0.0, 1.0 - r), 1.6) * 0.72;
-          float alpha = clamp((core * 1.15 + halo) * vAlpha, 0.0, 1.0);
-          if (alpha <= 0.01) discard;
-          // Crisp saturated red/white core + warm halo visible both day & night
-          vec3 col = mix(vColor, vec3(1.0, 0.97, 0.92), core * 0.22);
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+      vertexShader: OPTICAL_BILLBOARD_VERT,
+      fragmentShader: OPTICAL_BILLBOARD_FRAG_PAPI,
       transparent: true,
       depthWrite: false,
+      side: THREE.DoubleSide,
       blending: THREE.NormalBlending,
     });
-    const papiPoints = new THREE.Points(papiGeom, papiMat);
-    papiPoints.frustumCulled = false;
-    papiPoints.renderOrder = 12;
-    group.add(papiPoints);
+    const papiMesh = new THREE.Mesh(built.geom, papiMat);
+    papiMesh.frustumCulled = false;
+    papiMesh.renderOrder = 12;
+    group.add(papiMesh);
 
     // Small dark matte housing boxes on the ground beneath each PAPI optical emitter
     const boxGeom = new THREE.BoxGeometry(1.4, 0.7, 1.1);
@@ -791,8 +801,8 @@ export function buildAirportsWorld(
           papiSizeArr[idx] = 0.0;
         } else {
           const isWhite = (mask & (1 << k)) !== 0;
-          papiSizeArr[idx] = 44.0;
-          papiColArr[idx * 3] = isWhite ? 1.0 : 1.0;
+          papiSizeArr[idx] = 4.6;
+          papiColArr[idx * 3] = 1.0;
           papiColArr[idx * 3 + 1] = isWhite ? 0.97 : 0.14;
           papiColArr[idx * 3 + 2] = isWhite ? 0.86 : 0.12;
         }
